@@ -28,6 +28,9 @@ enum RustProjectTemplate: String, CaseIterable, Identifiable, Sendable {
     case visual
     case webPage
     case rustWeb
+    case tokio
+    case axum
+    case sqlite
 
     var id: String { rawValue }
 
@@ -41,6 +44,9 @@ enum RustProjectTemplate: String, CaseIterable, Identifiable, Sendable {
         case .visual: "Visual Canvas"
         case .webPage: "Web Page"
         case .rustWeb: "Rust Web Generator"
+        case .tokio: "Tokio Tasks"
+        case .axum: "Axum Router (in memory)"
+        case .sqlite: "SQLite App"
         }
     }
 
@@ -54,6 +60,9 @@ enum RustProjectTemplate: String, CaseIterable, Identifiable, Sendable {
         case .visual: "Draw a native pixel canvas from an editable Rust program"
         case .webPage: "HTML, CSS and JavaScript · live offline preview"
         case .rustWeb: "Generate a static site with Rust, then run its JavaScript locally"
+        case .tokio: "Channels, shutdown and a JoinSet on a current-thread Tokio runtime · downloads Tokio on the first build"
+        case .axum: "Routes, state and extractors answered in memory with tower oneshot · the first build takes about two minutes; TCP serving is desktop-only"
+        case .sqlite: "Migrations and parameterized queries against this project's app.db · std only, no downloads"
         }
     }
 
@@ -66,6 +75,9 @@ enum RustProjectTemplate: String, CaseIterable, Identifiable, Sendable {
         case .packages: "shippingbox.fill"
         case .visual: "paintpalette.fill"
         case .webPage, .rustWeb: "globe"
+        case .tokio: "arrow.triangle.branch"
+        case .axum: "point.3.connected.trianglepath.dotted"
+        case .sqlite: "cylinder.split.1x2.fill"
         }
     }
 
@@ -77,6 +89,8 @@ enum RustProjectTemplate: String, CaseIterable, Identifiable, Sendable {
         case .packages: .application
         case .visual: .visual
         case .webPage, .rustWeb: .application
+        case .tokio: .experiment
+        case .axum, .sqlite: .application
         }
     }
 }
@@ -1077,11 +1091,18 @@ final class CompilerViewModel: ObservableObject {
         projectFiles[project.entryPath] = project.main
         let (compilerProject, harnessRun) = lessonCompilation(of: project, mode: mode)
         var invocationInput = programInput
+        let manifestSource = manifestSource(in: project)
         if mode == .running, harnessRun != nil, activeLessonContent?.challenge?.usesSQL == true {
             do { invocationInput.database = try ProjectSQLDatabase() }
             catch { activity = .idle; result = .failure(phase: .setup, detail: error.localizedDescription); return }
+        } else if mode == .running, harnessRun == nil, invocationInput.database == nil,
+                  let name = ProjectTerminalCommands.declaredDatabase(inManifest: manifestSource) {
+            // A manifest-declared database lets the Run button reach the same
+            // project-local file as `sqlite3 name.db` and `cargo run --database`.
+            do { invocationInput.database = try ProjectSQLDatabase.open(projectID: projectID, name: name) }
+            catch { activity = .idle; result = .failure(phase: .setup, detail: error.localizedDescription); return }
+            appendBuildStage("Run attaches the project database \(name)")
         }
-        let manifestSource = manifestSource(in: project)
         let lockfileSource = project.entryPath == "Cargo.lock"
             ? project.main
             : project.supporting["Cargo.lock"]
@@ -2164,6 +2185,18 @@ final class CompilerViewModel: ObservableObject {
             var site = Dictionary(uniqueKeysWithValues: WebProjectSamples.files.map { ("web/" + $0.key, $0.value) })
             site["src/main.rs"] = WebProjectSamples.rustGenerator
             files = site
+        case .tokio:
+            files = [
+                "src/main.rs": TokioProjectSamples.main,
+                "Cargo.lock": TokioProjectSamples.lockfile(name: name),
+            ]
+        case .axum:
+            files = [
+                "src/main.rs": AxumProjectSamples.main,
+                "Cargo.lock": AxumProjectSamples.lockfile(name: name),
+            ]
+        case .sqlite:
+            files = SQLiteProjectSamples.files
         }
 
         let dependencies = switch request.template {
@@ -2172,16 +2205,22 @@ final class CompilerViewModel: ObservableObject {
             smallvec = "1"
             log = "0.4"
             """
+        case .tokio:
+            TokioProjectSamples.dependencies
+        case .axum:
+            AxumProjectSamples.dependencies
         default:
             ""
         }
+        // Run attaches the database a manifest declares (ProjectTerminalCommands).
+        let metadata = request.template == .sqlite ? SQLiteProjectSamples.manifestMetadata + "\n\n" : ""
         let manifest = """
         [package]
         name = "\(name)"
         version = "0.1.0"
         edition = "2024"
 
-        [dependencies]
+        \(metadata)[dependencies]
         \(dependencies)
         """
         var projectFiles = files

@@ -1120,11 +1120,8 @@ private struct TerminalDockContent: View {
     var onBrowserCommand: ((BrowserProjectCommand) -> Void)? = nil
     let autoFocus: Bool
 
-    private var quickCommands: [String] {
-        if project.files.keys.contains(where: { ($0 as NSString).lastPathComponent == "package.json" }) {
-            return ["help", "ls", "tree", "history", "npm install", "npm ci", "npm run build", "npm run dev", "clear"]
-        }
-        return ["help", "ls", "tree", "history", "cargo check", "cargo build", "cargo test", "cargo fmt --check", "cargo tree", "cargo metadata", "cargo run", "clear"]
+    private var quickCommands: [ProjectTerminalCommand] {
+        ProjectTerminalCommands.suggestions(for: project.files)
     }
 
     var body: some View {
@@ -1153,21 +1150,21 @@ private struct TerminalDockContent: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 7) {
-                    ForEach(quickCommands, id: \.self) { command in
+                    ForEach(quickCommands) { command in
+                        let tint = command.line == "clear" ? CrabrixTheme.coral
+                            : command.needsArgument ? CrabrixTheme.mint : CrabrixTheme.blue
                         Button {
-                            run(command)
+                            if command.needsArgument { fill(command.line) } else { run(command.line) }
                         } label: {
-                            Text(command)
+                            Text(command.title)
                                 .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                                .foregroundStyle(command == "clear" ? CrabrixTheme.coral : CrabrixTheme.blue)
+                                .foregroundStyle(tint)
                                 .padding(.horizontal, 10)
                                 .frame(height: 30)
-                                .background(
-                                    (command == "clear" ? CrabrixTheme.coral : CrabrixTheme.blue).opacity(0.09),
-                                    in: Capsule()
-                                )
+                                .background(tint.opacity(0.09), in: Capsule())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityHint(command.needsArgument ? "Fills the prompt; add arguments, then return" : "")
                     }
                 }
                 .padding(.horizontal, 12)
@@ -1271,6 +1268,12 @@ private struct TerminalDockContent: View {
     private func run(_ command: String) {
         terminal.command = command
         submit()
+        keyboard.focus()
+    }
+
+    /// Commands that need arguments go into the prompt for the user to finish.
+    private func fill(_ command: String) {
+        terminal.command = command
         keyboard.focus()
     }
 
