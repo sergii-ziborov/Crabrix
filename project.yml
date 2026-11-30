@@ -360,6 +360,17 @@ schemes:
             - PlaygroundRuntimeInputTests
             - PlaygroundRuntimeTransportTests
             - RustDebuggerTests/testActualTokioAsyncPollStacksAndLocalsOffline
+  CrabrixDatabaseBrowserGate:
+    build:
+      targets:
+        Crabrix: all
+        CrabrixScreenshotTests: [test]
+    test:
+      gatherCoverageData: false
+      targets:
+        - name: CrabrixScreenshotTests
+          selectedTests:
+            - DatabaseBrowserUITests
   CrabrixBuildWorkspaceGate:
     build:
       targets:

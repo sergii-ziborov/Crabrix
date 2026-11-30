@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		009994261D14A5AB525D7C4B /* ProjectTerminalSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB2D37D461D0EDF4F84DD855 /* ProjectTerminalSession.swift */; };
 		01C468DFEA1B78C4CC42D0EE /* AtlasReplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF80F54BFA59501ADCB52C45 /* AtlasReplayTests.swift */; };
+		02DDB7CD839D02F127C3A8EE /* SQLiteBrowserTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B43695447F2DA7846367300A /* SQLiteBrowserTypes.swift */; };
 		03886B8D78DCEDCE1A159287 /* AlgorithmCourseCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F2B8BCB656C03FB95DB696 /* AlgorithmCourseCatalog.swift */; };
 		065B0EBFBC4EBF2A7F238592 /* LearningBackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFDF4C5AC05F84A2C6DF092D /* LearningBackupTests.swift */; };
 		06E261C9EDD1565A7E0C336D /* OfflineWebPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 421B0B354AC6593A4245C63D /* OfflineWebPreview.swift */; };
@@ -32,9 +33,11 @@
 		15911FD867B868D0B48AE299 /* basics.descriptor.json in Resources */ = {isa = PBXBuildFile; fileRef = 3B621FFEC5BAF1FC182B7701 /* basics.descriptor.json */; };
 		161F065843C9BB96E2399159 /* PlaygroundRelayConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5A2D94257A41AF39A8D7B7A /* PlaygroundRelayConfiguration.swift */; };
 		168F68F03C1D7878723D2E35 /* swift-log-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 9F5105E60F4F01CBE3743844 /* swift-log-LICENSE.txt */; };
+		17009B0A7F2BDCA063085FE6 /* ProjectDatabasesSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = E26D347977E8F27C679B46CA /* ProjectDatabasesSection.swift */; };
 		17388DFEEB0DD2E645DDFCBD /* AtlasReplayCatalog.json in Resources */ = {isa = PBXBuildFile; fileRef = 3F3BA50A6921633958491F69 /* AtlasReplayCatalog.json */; };
 		174103D1F25E41077BC10B8C /* CargoManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D750FF719EB5B0AC11A7ECBF /* CargoManifestTests.swift */; };
 		176D4AA2F72B07A0A78FCB1E /* CrateArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16E77E8ACA6B7156FA97662E /* CrateArchive.swift */; };
+		185E0E1B08717D412197F102 /* ProjectDatabaseDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = D86B3295B1D8B4BDDC2FCD75 /* ProjectDatabaseDirectory.swift */; };
 		19698524933302A424041804 /* ShowcaseModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79C55C8AFA6C00D3918A5941 /* ShowcaseModels.swift */; };
 		199E67B984EED84DD378903F /* AcademyAI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60AD4C845582F590C4E70400 /* AcademyAI.swift */; };
 		1A03C1DF3670BA9ED3556693 /* CratePackageManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF144EE0C3990D3E4191546A /* CratePackageManifest.swift */; };
@@ -80,6 +83,7 @@
 		312D5829B94096271C1B6361 /* AtlasReplay in Resources */ = {isa = PBXBuildFile; fileRef = 038C6DCF9B99F84403896D09 /* AtlasReplay */; };
 		312FD492DE626CCEA198B41C /* BrowserTypeScriptCheckerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D99AE47DD410C8942EAA227 /* BrowserTypeScriptCheckerTests.swift */; };
 		31B1EA3B72D4096B6C3B60F8 /* LegalDocuments.json in Resources */ = {isa = PBXBuildFile; fileRef = 9A5377845C2374FBE4F05922 /* LegalDocuments.json */; };
+		31D51E7CC83D6101BEAAA2EF /* DatabaseResultGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 455683A5816715528AA5D372 /* DatabaseResultGrid.swift */; };
 		32196C3370B0C09B1AE046F8 /* ProjectImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB34A35CD75A3A08E600A35 /* ProjectImportTests.swift */; };
 		32A6F3F90EC3568CBDFBD0D0 /* TOMLValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40429472D2BAD0BF75F1C46A /* TOMLValue.swift */; };
 		32B478C4A654B86DA659E1C4 /* PlaygroundRuntimePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EFDC14402E84F059E2C45EA /* PlaygroundRuntimePolicy.swift */; };
@@ -91,6 +95,7 @@
 		34C2A6E05F15C2E91CE62E7F /* libgit2-NOTICE.txt in Resources */ = {isa = PBXBuildFile; fileRef = CCE2E81E088C7B397DCF7E8F /* libgit2-NOTICE.txt */; };
 		3504D6529B169202FB4FDC61 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6166C001764BC9D14984D241 /* PrivacyInfo.xcprivacy */; };
 		3678B1AFA13BEEC4505BA950 /* AppleIntelligenceDiagnosticAdvisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F573D6026476C150C5CA1696 /* AppleIntelligenceDiagnosticAdvisor.swift */; };
+		36A319FF025D3ABF0E2C58D2 /* DatabaseSchemaAndSQLPanes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E9E044B9388B046C4B56C93 /* DatabaseSchemaAndSQLPanes.swift */; };
 		36B5591AC18D4EBD9B032A3E /* PlaygroundRuntimeHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4101AF6DC7086F9AA01A303 /* PlaygroundRuntimeHost.swift */; };
 		376D4021B4FB4071CAD1B8C1 /* CratesIOClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D1D5EDD67676C767C0FF0E3 /* CratesIOClientTests.swift */; };
 		3BD2CC466071F1AEE79D6F6D /* RustCanvasOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1893C7EE28568FD5B41AC3 /* RustCanvasOutput.swift */; };
@@ -184,6 +189,7 @@
 		75C7785DC26F26DAE60C59E2 /* LocalAvatarStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C47D79BBDE68DFCC732EF6AC /* LocalAvatarStoreTests.swift */; };
 		76680E04E311A68F3E8CA7FD /* BuildWorkflowControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4416BEF4A5157F2F6D4E2B2F /* BuildWorkflowControls.swift */; };
 		76F7AEB7C15B305154445346 /* AILearningState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B1E167A670BF7D367E3029 /* AILearningState.swift */; };
+		77417CC4DB5E4960E44ACB67 /* SQLiteBrowserConnection+Tables.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DAB01BB1834CC80571BB749 /* SQLiteBrowserConnection+Tables.swift */; };
 		7797091FFE0B77E9E323A452 /* LocalExecutionReason.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A289E9F850F47AAA42B5E0 /* LocalExecutionReason.swift */; };
 		77C9A62FCFC3C6C0B4D8B183 /* CargoLockfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54941194910930A95296DE96 /* CargoLockfile.swift */; };
 		784BA51F294FD0353AB53A19 /* RustLessonDepth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3DEBE91E458885CE146E62 /* RustLessonDepth.swift */; };
@@ -199,7 +205,9 @@
 		7EB7008B336CBB4C106E6720 /* SemanticVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50CA9CE9D5823AC1D63033E5 /* SemanticVersion.swift */; };
 		7F265841AD28E48F5E48C8F8 /* PlaygroundEncryption.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FB7C46C669C95EE0D5F7ECB /* PlaygroundEncryption.swift */; };
 		80256634DBDBD9C0C47CBAF8 /* EditorHorizontalScrollTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8433FE86ED600CDD3649695 /* EditorHorizontalScrollTests.swift */; };
+		8084D32A5AAF600660220450 /* ProjectDatabaseBrowserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4712AFE114D6C9E250C210A /* ProjectDatabaseBrowserTests.swift */; };
 		8127BE2514BE0657F1C36AD2 /* CodeRecallDeck.swift in Sources */ = {isa = PBXBuildFile; fileRef = A964892281A3B80AA39A7C5B /* CodeRecallDeck.swift */; };
+		814C210D6A42474E0FC4C390 /* SQLiteBrowserConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F3DBBDA16D85D4460F475E6 /* SQLiteBrowserConnection.swift */; };
 		815BED44E65F83E4D11176E2 /* PackageTransferProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42FDF389242383BD6EFFA464 /* PackageTransferProgress.swift */; };
 		81DDFC09A81157B2A1D218E4 /* FlashcardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B98998F880D00A6AECC9B5C9 /* FlashcardsView.swift */; };
 		82315E3E61B9E98F566089CD /* SemanticCore in Resources */ = {isa = PBXBuildFile; fileRef = A7ABB1DBF1BBC20516798576 /* SemanticCore */; };
@@ -215,6 +223,7 @@
 		8774C7F4897814F164353FA7 /* AlgorithmVerificationData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 162A3B2789B3CD0F65472A4E /* AlgorithmVerificationData.swift */; };
 		882405AEECB2A66226DF9C77 /* LearningProgressArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEE1B78ACCF980AE04EC0EED /* LearningProgressArchive.swift */; };
 		8B678C990963068100469C8D /* AcademyAIStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CE7C425A42B6770AD725476 /* AcademyAIStatus.swift */; };
+		8B7C9A5CA57DD364FE1911F6 /* DatabaseRowEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73F46E5A283B0CF3562D3145 /* DatabaseRowEditor.swift */; };
 		8BEE3AD2A033A121F471F851 /* TermMatchTrainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 559E456A8AD38F60E3A9BAD2 /* TermMatchTrainView.swift */; };
 		8C261E44759C5A230B315A0F /* LocalExecutionReasonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96485679F9396CEA42E3FB4 /* LocalExecutionReasonTests.swift */; };
 		8D487FD86C6E957664E46DE4 /* MarkdownRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1812450C699363664714AC3A /* MarkdownRenderer.swift */; };
@@ -300,6 +309,7 @@
 		C3CA45450B96E3FB111628E9 /* RustSemanticWorkspaceBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9ABD2AE049F66C2AC20A6CA /* RustSemanticWorkspaceBuilder.swift */; };
 		C3E7EC12C47849AA14FD1964 /* RustLearningPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7455D4C092EC1F4E6EBF847A /* RustLearningPath.swift */; };
 		C40C409476063ACBD40EA9E3 /* ProjectFilePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB1A73C28417FEDEEA4BE1B /* ProjectFilePolicy.swift */; };
+		C4277B5C26360C5C9276DFA4 /* DatabaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 788D66DFE468DB40942F6AC1 /* DatabaseView.swift */; };
 		C49F1387D78CE2E9B25D5157 /* CrabrixGit in Frameworks */ = {isa = PBXBuildFile; productRef = 6EE5FF6675FF3282625EA72B /* CrabrixGit */; };
 		C50003B9B0A9DC1873A06326 /* AILearningFlags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BCF182067314AE342BB1861 /* AILearningFlags.swift */; };
 		C53ABD73F0DA4F22450B6886 /* WasmSandboxPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8832CBE2C15F09166CBB610F /* WasmSandboxPolicyTests.swift */; };
@@ -322,6 +332,7 @@
 		D181A2147A44EC4C2E0E5BF6 /* TerminalKeyboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D111D533F55B983FC047F784 /* TerminalKeyboardTests.swift */; };
 		D20492B36080AEDD1B45CF7A /* AppearanceRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A766BDDD55FB6BEBD30B38 /* AppearanceRenderingTests.swift */; };
 		D244136DFB4BDBC64690F600 /* ProjectTerminalSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44ABFA97B5DA7FD2FADA63C6 /* ProjectTerminalSessionTests.swift */; };
+		D2E27BC3543129F87530E89B /* DatabaseBrowserModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC159500B3E04E163777CB55 /* DatabaseBrowserModel.swift */; };
 		D332759C9A40ED02EFCFF621 /* babel-standalone-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7B3F13A7DE7204F3C4BE384B /* babel-standalone-LICENSE.txt */; };
 		D49C98DD06AD42D9BD560349 /* CrabrixProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = C17305CBAACACB768E537F24 /* CrabrixProgress.swift */; };
 		D4D661BD52CBBCEA2290672F /* RustToolsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ACD874BCD4D6C936B47D0CF /* RustToolsTests.swift */; };
@@ -355,6 +366,7 @@
 		E7F3D58D0786DA999CE36A49 /* RustDebuggerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459D0EA1C860A20CA5D1F489 /* RustDebuggerViews.swift */; };
 		E9DE48FFE0787C402B2B8475 /* PlaygroundDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3547C51F8AB034BAFB46B4B /* PlaygroundDocument.swift */; };
 		EB81AD60B278FAA2FEF472B9 /* CargoResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 970CA0FF8CF731730722B227 /* CargoResolver.swift */; };
+		EBD62547FBE19AA474A2AA89 /* DatabaseBrowserUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6843A9ADE3412ACF7473854D /* DatabaseBrowserUITests.swift */; };
 		ED1B7ECE4EA6C8519B9A2BE4 /* WasmProceduralMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B7DEC5BEFC801A5493DF69D /* WasmProceduralMacroTests.swift */; };
 		EDD602BB2F5547C82174AD00 /* AppToolchainReleaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24851507366B69E1C89A070E /* AppToolchainReleaseTests.swift */; };
 		EF101C40AFF5C8D91F8EA769 /* CourseBootstrapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CFF7795F63D1B35CF6A62BE /* CourseBootstrapTests.swift */; };
@@ -371,6 +383,7 @@
 		F8376E6F8802C3726DDFEF8B /* BrowserReactTypes.json in Resources */ = {isa = PBXBuildFile; fileRef = 6144900292EBA554C0536077 /* BrowserReactTypes.json */; };
 		F854EAE56C7933A6BD8FDBE6 /* LearningProgressBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = DED1B0F6E3BBB918EDB180CE /* LearningProgressBackup.swift */; };
 		F8F1E02965F5C0146D69DD89 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CA5866457924F7521705CCD1 /* Assets.xcassets */; };
+		F9FAEFF9B0217033471FFA04 /* ProjectDatabaseNavigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9D4C8E80D111830AD7E75B /* ProjectDatabaseNavigator.swift */; };
 		FA6604AE42D256B00E00939A /* AppLockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73C1FC8A2234B8B8C0D7C08C /* AppLockTests.swift */; };
 		FA6B3D430B69957FC2E7A2AA /* ReleaseScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E560EAA1E9DC2387BE92ED56 /* ReleaseScreenshotTests.swift */; };
 		FAE74B70FF6B9FB281864E75 /* AtlasValueView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E20A77FEDA44BB55308AB2E /* AtlasValueView.swift */; };
@@ -509,6 +522,7 @@
 		440F8A69955722EBA7560482 /* PlaygroundRuntimeProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundRuntimeProtocolTests.swift; sourceTree = "<group>"; };
 		4416BEF4A5157F2F6D4E2B2F /* BuildWorkflowControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildWorkflowControls.swift; sourceTree = "<group>"; };
 		44ABFA97B5DA7FD2FADA63C6 /* ProjectTerminalSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectTerminalSessionTests.swift; sourceTree = "<group>"; };
+		455683A5816715528AA5D372 /* DatabaseResultGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseResultGrid.swift; sourceTree = "<group>"; };
 		4574D10D2917B923B4BB6F0E /* RustDebuggerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustDebuggerTests.swift; sourceTree = "<group>"; };
 		459D0EA1C860A20CA5D1F489 /* RustDebuggerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustDebuggerViews.swift; sourceTree = "<group>"; };
 		46B1E167A670BF7D367E3029 /* AILearningState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AILearningState.swift; sourceTree = "<group>"; };
@@ -519,6 +533,8 @@
 		4C552F2CEA08713116E71EC3 /* ProjectCreationViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectCreationViews.swift; sourceTree = "<group>"; };
 		4CE7C425A42B6770AD725476 /* AcademyAIStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcademyAIStatus.swift; sourceTree = "<group>"; };
 		4CEB138148FDAC5C6E8A3DC4 /* FlashcardBank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashcardBank.swift; sourceTree = "<group>"; };
+		4DAB01BB1834CC80571BB749 /* SQLiteBrowserConnection+Tables.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SQLiteBrowserConnection+Tables.swift"; sourceTree = "<group>"; };
+		4E9E044B9388B046C4B56C93 /* DatabaseSchemaAndSQLPanes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseSchemaAndSQLPanes.swift; sourceTree = "<group>"; };
 		4F3DEBE91E458885CE146E62 /* RustLessonDepth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustLessonDepth.swift; sourceTree = "<group>"; };
 		50CA9CE9D5823AC1D63033E5 /* SemanticVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SemanticVersion.swift; sourceTree = "<group>"; };
 		50F06F8C4B5D398A9DEF9557 /* CrateGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrateGuide.swift; sourceTree = "<group>"; };
@@ -530,6 +546,7 @@
 		56AA1284DFED9057782C150A /* BundledCompilerGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledCompilerGateTests.swift; sourceTree = "<group>"; };
 		5764C24D7A7235B9C83EC0F1 /* AdaptiveFold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveFold.swift; sourceTree = "<group>"; };
 		5A72A15781FCE77B7709379C /* yjs-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "yjs-LICENSE.txt"; sourceTree = "<group>"; };
+		5A9D4C8E80D111830AD7E75B /* ProjectDatabaseNavigator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDatabaseNavigator.swift; sourceTree = "<group>"; };
 		5B1EB6F0B52A3B0F7E5BF901 /* CompilerPerformanceProbeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompilerPerformanceProbeTests.swift; sourceTree = "<group>"; };
 		5B270F1FF867630900E5AA2C /* ProjectFileTree.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectFileTree.swift; sourceTree = "<group>"; };
 		5CAC5B86C54D56DCAC398E6A /* LessonDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonDetailView.swift; sourceTree = "<group>"; };
@@ -552,6 +569,7 @@
 		640C78A6920D8B504F90A7E4 /* CrabrixScreenshotTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CrabrixScreenshotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		646F773F58C7B624AE941CE3 /* Rust-LICENSE-APACHE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Rust-LICENSE-APACHE.txt"; sourceTree = "<group>"; };
 		67D67D2D0A1619040A96DC9A /* AchievementTierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementTierTests.swift; sourceTree = "<group>"; };
+		6843A9ADE3412ACF7473854D /* DatabaseBrowserUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseBrowserUITests.swift; sourceTree = "<group>"; };
 		68A15F83CEFC441BA39AF0FC /* basics-1.0.1.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; path = "basics-1.0.1.zip"; sourceTree = "<group>"; };
 		68F186A0D0CF091F824D05EE /* PlaygroundCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundCodec.swift; sourceTree = "<group>"; };
 		6ACD874BCD4D6C936B47D0CF /* RustToolsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustToolsTests.swift; sourceTree = "<group>"; };
@@ -566,16 +584,19 @@
 		6E42868B52F7E467F9905F3B /* PackageDownloadSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageDownloadSheet.swift; sourceTree = "<group>"; };
 		6E974AA588AEAB526FF75C14 /* CoursePackVerifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoursePackVerifierTests.swift; sourceTree = "<group>"; };
 		6F09B817D126DD9CA0A7B4C3 /* LearnWithAIUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnWithAIUITests.swift; sourceTree = "<group>"; };
+		6F3DBBDA16D85D4460F475E6 /* SQLiteBrowserConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteBrowserConnection.swift; sourceTree = "<group>"; };
 		6FE873D7DECE2525A58DA2CA /* PlaygroundRuntimeTransportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundRuntimeTransportTests.swift; sourceTree = "<group>"; };
 		72C0A9DB161BABC0D5AC50DA /* GitHubRepositoryReferenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubRepositoryReferenceTests.swift; sourceTree = "<group>"; };
 		72DC4FCC3E4B95BAE6574E1C /* CargoManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CargoManifest.swift; sourceTree = "<group>"; };
 		73C1FC8A2234B8B8C0D7C08C /* AppLockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockTests.swift; sourceTree = "<group>"; };
 		73CFA57D3BA2CCAB16D8C48E /* WasmKit-NOTICE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "WasmKit-NOTICE.txt"; sourceTree = "<group>"; };
 		73F18DAD70C0709D48AC363D /* RustcRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustcRuntime.swift; sourceTree = "<group>"; };
+		73F46E5A283B0CF3562D3145 /* DatabaseRowEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseRowEditor.swift; sourceTree = "<group>"; };
 		7455D4C092EC1F4E6EBF847A /* RustLearningPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustLearningPath.swift; sourceTree = "<group>"; };
 		7531DAE2F4A321871F1FDA9E /* RustCanvasOutputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustCanvasOutputTests.swift; sourceTree = "<group>"; };
 		7540BDB82103EC848B1FCC61 /* RustSourcePatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustSourcePatchTests.swift; sourceTree = "<group>"; };
 		75ADA71DF8A09BEC810A1049 /* LearningLinkTutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningLinkTutor.swift; sourceTree = "<group>"; };
+		788D66DFE468DB40942F6AC1 /* DatabaseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseView.swift; sourceTree = "<group>"; };
 		791FEBF16BDA5999BCA244DF /* swift-log-NOTICE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "swift-log-NOTICE.txt"; sourceTree = "<group>"; };
 		79C55C8AFA6C00D3918A5941 /* ShowcaseModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowcaseModels.swift; sourceTree = "<group>"; };
 		79E25647259ABABE1E3D1288 /* CrateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrateStore.swift; sourceTree = "<group>"; };
@@ -671,6 +692,7 @@
 		AF263BC0BDACD405CDF0BAFF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B2888F23BE9517E3AC3CA427 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B2D86CD1511B6A01233B4C9B /* wasm-rustc-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "wasm-rustc-LICENSE.txt"; sourceTree = "<group>"; };
+		B43695447F2DA7846367300A /* SQLiteBrowserTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteBrowserTypes.swift; sourceTree = "<group>"; };
 		B46F92CEEBDC8BB435442587 /* LocalAvatarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalAvatarStore.swift; sourceTree = "<group>"; };
 		B5027E80C0376645BB780AC1 /* MigrationCoursePacks */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MigrationCoursePacks; path = Crabrix/Resources/MigrationCoursePacks; sourceTree = SOURCE_ROOT; };
 		B52C3D8CDBE822289F79CF8C /* AtlasReplayLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtlasReplayLibrary.swift; sourceTree = "<group>"; };
@@ -684,6 +706,7 @@
 		BA151D9B7D5D9B22BDE4D855 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		BA65AFEB199694D19CE89F6E /* lezer-common-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "lezer-common-LICENSE.txt"; sourceTree = "<group>"; };
 		BB6A473947081519B4129602 /* ProjectPreflight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectPreflight.swift; sourceTree = "<group>"; };
+		BC159500B3E04E163777CB55 /* DatabaseBrowserModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseBrowserModel.swift; sourceTree = "<group>"; };
 		BCD7933FC639F6724ED46072 /* WorkspaceRevision.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceRevision.swift; sourceTree = "<group>"; };
 		BE1CA198E7A3ADFE5C61CBE2 /* CrabrixProject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrabrixProject.swift; sourceTree = "<group>"; };
 		BEE8D71E8F886A79DC5EF3FD /* AlgorithmCourseData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlgorithmCourseData.swift; sourceTree = "<group>"; };
@@ -724,6 +747,7 @@
 		D36DAB1C755D61A62E455241 /* PlaygroundCodec.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = PlaygroundCodec.js; sourceTree = "<group>"; };
 		D376BDE5EA96F1A57F8E37A5 /* CourseDeliveryGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseDeliveryGateTests.swift; sourceTree = "<group>"; };
 		D4479B42763852BA1B452D60 /* CourseModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseModels.swift; sourceTree = "<group>"; };
+		D4712AFE114D6C9E250C210A /* ProjectDatabaseBrowserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDatabaseBrowserTests.swift; sourceTree = "<group>"; };
 		D591E30A006C14FE27CF6866 /* LearningLinkCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningLinkCrypto.swift; sourceTree = "<group>"; };
 		D5A2D94257A41AF39A8D7B7A /* PlaygroundRelayConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundRelayConfiguration.swift; sourceTree = "<group>"; };
 		D5C4401F3E6BD7322DD00970 /* ProjectPreflightEvidenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectPreflightEvidenceTests.swift; sourceTree = "<group>"; };
@@ -731,6 +755,7 @@
 		D6F4F8745EED70B20DA5D125 /* LessonNavigationFooterVisibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonNavigationFooterVisibilityTests.swift; sourceTree = "<group>"; };
 		D750FF719EB5B0AC11A7ECBF /* CargoManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CargoManifestTests.swift; sourceTree = "<group>"; };
 		D78CFC64D85AAA456A17738E /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		D86B3295B1D8B4BDDC2FCD75 /* ProjectDatabaseDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDatabaseDirectory.swift; sourceTree = "<group>"; };
 		D9DCC4288BCBC22B167ACD45 /* RustCourseCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustCourseCatalog.swift; sourceTree = "<group>"; };
 		DA2F19A34ACE4A06486B48E5 /* AtlasSourceIndices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtlasSourceIndices.swift; sourceTree = "<group>"; };
 		DB2D37D461D0EDF4F84DD855 /* ProjectTerminalSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectTerminalSession.swift; sourceTree = "<group>"; };
@@ -746,6 +771,7 @@
 		E0C3BDD5967E4251001E6D75 /* NativeCompilerWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeCompilerWorker.swift; sourceTree = "<group>"; };
 		E15AF611D0815ED4D2805F0C /* ProblemReportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProblemReportTests.swift; sourceTree = "<group>"; };
 		E1684BC1B80A2330923EB7D1 /* LearnWithAITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnWithAITests.swift; sourceTree = "<group>"; };
+		E26D347977E8F27C679B46CA /* ProjectDatabasesSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDatabasesSection.swift; sourceTree = "<group>"; };
 		E28616F40A43EF200A8D0265 /* InspectorViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorViews.swift; sourceTree = "<group>"; };
 		E4B798EE784275F9C194D9B5 /* swift-system-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "swift-system-LICENSE.txt"; sourceTree = "<group>"; };
 		E4D08AA163586E6C07EFEC1D /* ToolchainNoticesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolchainNoticesView.swift; sourceTree = "<group>"; };
@@ -890,6 +916,7 @@
 			isa = PBXGroup;
 			children = (
 				43765472F62AA839D3A84D07 /* Compiler */,
+				E8ACD6D661902DF76AC1723B /* Database */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -1000,6 +1027,7 @@
 			children = (
 				A42F9E4CE0ACDDFFC8ABDE3C /* BorrowExplanation.swift */,
 				83162DA802CA86A5A232D638 /* CompilerViewModel.swift */,
+				D86B3295B1D8B4BDDC2FCD75 /* ProjectDatabaseDirectory.swift */,
 				383BF5A77A159E435B3711B1 /* ProjectGitCommand.swift */,
 				DB2D37D461D0EDF4F84DD855 /* ProjectTerminalSession.swift */,
 				AD3B8F31B605424785CE3D36 /* ProjectWorkflowTools.swift */,
@@ -1027,6 +1055,18 @@
 				9FD8A8E41F5D3410569C78D0 /* UI */,
 			);
 			path = Crabrix;
+			sourceTree = "<group>";
+		};
+		5519D95FF3CDFF3C9630344B /* Database */ = {
+			isa = PBXGroup;
+			children = (
+				455683A5816715528AA5D372 /* DatabaseResultGrid.swift */,
+				73F46E5A283B0CF3562D3145 /* DatabaseRowEditor.swift */,
+				4E9E044B9388B046C4B56C93 /* DatabaseSchemaAndSQLPanes.swift */,
+				788D66DFE468DB40942F6AC1 /* DatabaseView.swift */,
+				E26D347977E8F27C679B46CA /* ProjectDatabasesSection.swift */,
+			);
+			path = Database;
 			sourceTree = "<group>";
 		};
 		5E897EBC761D1DFCA4EE85D7 /* Playground */ = {
@@ -1184,6 +1224,7 @@
 				E15AF611D0815ED4D2805F0C /* ProblemReportTests.swift */,
 				3EA05660FAC54CECF075853F /* ProgressAndTrainTests.swift */,
 				95560270A1A9BA1DCE96A9AB /* ProjectAuthoringTests.swift */,
+				D4712AFE114D6C9E250C210A /* ProjectDatabaseBrowserTests.swift */,
 				1CB34A35CD75A3A08E600A35 /* ProjectImportTests.swift */,
 				D5C4401F3E6BD7322DD00970 /* ProjectPreflightEvidenceTests.swift */,
 				2F5089E47835EFE071964B31 /* ProjectPreflightTests.swift */,
@@ -1279,6 +1320,7 @@
 				021BBD5B7249F757CA8B5ED1 /* TerminalKeyboardController.swift */,
 				559E456A8AD38F60E3A9BAD2 /* TermMatchTrainView.swift */,
 				E4D08AA163586E6C07EFEC1D /* ToolchainNoticesView.swift */,
+				5519D95FF3CDFF3C9630344B /* Database */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -1337,6 +1379,18 @@
 			path = Progress;
 			sourceTree = "<group>";
 		};
+		E8ACD6D661902DF76AC1723B /* Database */ = {
+			isa = PBXGroup;
+			children = (
+				BC159500B3E04E163777CB55 /* DatabaseBrowserModel.swift */,
+				5A9D4C8E80D111830AD7E75B /* ProjectDatabaseNavigator.swift */,
+				6F3DBBDA16D85D4460F475E6 /* SQLiteBrowserConnection.swift */,
+				4DAB01BB1834CC80571BB749 /* SQLiteBrowserConnection+Tables.swift */,
+				B43695447F2DA7846367300A /* SQLiteBrowserTypes.swift */,
+			);
+			path = Database;
+			sourceTree = "<group>";
+		};
 		E8C4BDCE02556729FBDBF1EF /* build */ = {
 			isa = PBXGroup;
 			children = (
@@ -1386,6 +1440,7 @@
 			children = (
 				112BF83F7F871D6B6FFB835B /* BridgeCourseTests.swift */,
 				5CEBD152D5381C70622EDD87 /* BuildWorkspaceTests.swift */,
+				6843A9ADE3412ACF7473854D /* DatabaseBrowserUITests.swift */,
 				DE1AF72549816139EA476063 /* LearningLinkUITests.swift */,
 				92509975E0A6F8E0AEB9E86F /* LearnLibrarySwipeUITests.swift */,
 				AEB36E53467412A41B290EA3 /* LearnWithAIDesignUITests.swift */,
@@ -1651,6 +1706,7 @@
 			files = (
 				A05F1E60A4E67D0A249A9429 /* BridgeCourseTests.swift in Sources */,
 				D62CE9F33D5CD754B6052DB4 /* BuildWorkspaceTests.swift in Sources */,
+				EBD62547FBE19AA474A2AA89 /* DatabaseBrowserUITests.swift in Sources */,
 				4B1D2BE75AA5AEABC18AF113 /* LearnLibrarySwipeUITests.swift in Sources */,
 				D59BB77DDAAC3DAE5B904268 /* LearnWithAIDesignUITests.swift in Sources */,
 				5CFBF3B211BA40CE2D797CAC /* LearnWithAIUITests.swift in Sources */,
@@ -1746,6 +1802,11 @@
 				B96F56CFCB21EACE91C06C10 /* CrateSourceView.swift in Sources */,
 				2325740CAF2FEF917DDC3453 /* CrateStore.swift in Sources */,
 				C554687050F486FE98581C6B /* CratesIOClient.swift in Sources */,
+				D2E27BC3543129F87530E89B /* DatabaseBrowserModel.swift in Sources */,
+				31D51E7CC83D6101BEAAA2EF /* DatabaseResultGrid.swift in Sources */,
+				8B7C9A5CA57DD364FE1911F6 /* DatabaseRowEditor.swift in Sources */,
+				36A319FF025D3ABF0E2C58D2 /* DatabaseSchemaAndSQLPanes.swift in Sources */,
+				C4277B5C26360C5C9276DFA4 /* DatabaseView.swift in Sources */,
 				08CA3D0D4FD1367DC21D5281 /* FeatureResolver.swift in Sources */,
 				CA825F034341FB119243B066 /* FlashcardBank.swift in Sources */,
 				73C40BF9A53E2824F7CA102C /* FlashcardDeck.swift in Sources */,
@@ -1807,6 +1868,9 @@
 				1CF734CD1755A66BD4C6936A /* ProfileView.swift in Sources */,
 				7B3A8E22CA37C0245FF282D5 /* ProgressViews.swift in Sources */,
 				6D06A6E58BA0D059E0420243 /* ProjectCreationViews.swift in Sources */,
+				185E0E1B08717D412197F102 /* ProjectDatabaseDirectory.swift in Sources */,
+				F9FAEFF9B0217033471FFA04 /* ProjectDatabaseNavigator.swift in Sources */,
+				17009B0A7F2BDCA063085FE6 /* ProjectDatabasesSection.swift in Sources */,
 				B7D9BF29FE1B2E511D890C5C /* ProjectFileIcon.swift in Sources */,
 				9EA4E146FBE64B0A444DF050 /* ProjectFilePolicy.swift in Sources */,
 				79E46C75D12D9A21771A58C5 /* ProjectFileTree.swift in Sources */,
@@ -1841,6 +1905,9 @@
 				C3CA45450B96E3FB111628E9 /* RustSemanticWorkspaceBuilder.swift in Sources */,
 				9679960EF2BB40E7F7457FB9 /* RustUnitTestRunner.swift in Sources */,
 				E2DCA1B908BDDD547C3AED33 /* RustcRuntime.swift in Sources */,
+				77417CC4DB5E4960E44ACB67 /* SQLiteBrowserConnection+Tables.swift in Sources */,
+				814C210D6A42474E0FC4C390 /* SQLiteBrowserConnection.swift in Sources */,
+				02DDB7CD839D02F127C3A8EE /* SQLiteBrowserTypes.swift in Sources */,
 				7EB7008B336CBB4C106E6720 /* SemanticVersion.swift in Sources */,
 				595AC021BD0F0125EC04C24D /* SettingsView.swift in Sources */,
 				B73F617DF5D444F78AFFFCF5 /* SharedImportQueue.swift in Sources */,
@@ -1933,6 +2000,7 @@
 				D70ECFBCDF8636B011990335 /* ProblemReportTests.swift in Sources */,
 				8DF2028D53ED7094662A0AB2 /* ProgressAndTrainTests.swift in Sources */,
 				4A293E482B338DF5756C828C /* ProjectAuthoringTests.swift in Sources */,
+				8084D32A5AAF600660220450 /* ProjectDatabaseBrowserTests.swift in Sources */,
 				32196C3370B0C09B1AE046F8 /* ProjectImportTests.swift in Sources */,
 				90594131FDA111E219A90DA1 /* ProjectPreflightEvidenceTests.swift in Sources */,
 				468F08687B3D6D7D223A40AF /* ProjectPreflightTests.swift in Sources */,
