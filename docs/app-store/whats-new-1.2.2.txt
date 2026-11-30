@@ -1,0 +1,8 @@
+Three new courses for building your own app:
+- Tokio in Practice: bound a queue, see where the producer waits, and shut down without losing a message.
+- SQLite for Your App: migrate a schema without losing rows, and choose a composite index using EXPLAIN QUERY PLAN.
+- Axum: build a router with State and Path, and test 200, 404 and 409 responses in memory.
+
+New project templates: Tokio Tasks, Axum Router (in memory) and SQLite App. The terminal now offers one-tap commands for each project.
+
+SQLite databases are now part of your project: create one from the file list, browse tables, edit rows, check the schema and run SQL.

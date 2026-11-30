@@ -1,5 +1,23 @@
 # Changelog
 
+## 30 November — 1.2.2: Tokio, SQLite and Axum
+
+- Three new courses, bundled through signed catalog 28 (packs are in the
+  `tokio-sqlite-axum-2026-11-30` pre-release): Tokio in Practice (12 lessons),
+  SQLite for Your App (11) and Axum: Routers, State and Extractors (11). They use
+  only capabilities 1.1.8 already supports.
+- New templates: Tokio Tasks (tokio 1.54.1 `rt` + `sync`, bounded mpsc, watch
+  shutdown, JoinSet), Axum Router (in memory) (axum 0.8.9 with the measured 22-crate
+  lockfile, State, `Path` on `/tasks/{id}`, 200/201/404/409 through `oneshot`) and
+  SQLite App (migrations, a small `db.rs` over the SQL bridge, tests). A project whose
+  `Cargo.toml` declares `[package.metadata.crabrix] database = "app.db"` gets that
+  database on Run and on `cargo run`.
+- Terminal: one-tap commands come from the project files (cargo run/test/check/fmt,
+  `sqlite3 <db> .read <migration>`); commands that need arguments fill the prompt.
+- SQLite browser: a DATABASES section in the file navigator, New SQLite Database,
+  Data / Schema / SQL views, row editing with NULL and typed values, and Open in the
+  Terminal. The terminal and the browser share the same database names and paths.
+
 ## 23 November — Rust at a glance and What Rust Is
 
 - Both bridge courses (1.0.1) open with "Rust at a glance": compiled ahead of time,

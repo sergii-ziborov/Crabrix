@@ -1,0 +1,8 @@
+Crabrix 1.2.2 adds three courses, three project templates and a SQLite database browser. Everything from 1.2.1 is unchanged.
+
+Please check:
+- Learn: download Tokio in Practice, SQLite for Your App and Axum. Open a lab, for example "Final Lab: Producer Faster than Consumer", "Migrate v1 to v2 Without Losing Rows" or "Lab: Tasks with State, Path, 200, 404 and 409". Run it and confirm it passes once your code is right. Axum labs take about two minutes for the first build.
+- Projects → New: the Tokio Tasks, Axum Router (in memory) and SQLite App templates. Each should run. The terminal shows one-tap commands such as cargo run, cargo test and the sqlite3 migration.
+- SQLite App: Run uses the project's own app.db. Open DATABASES in the file list and pick app.db: browse a table, edit or add a row, check the schema, run SQL. "Open in the Terminal" types sqlite3 app.db for you.
+- The add-file menu has "New SQLite Database". Long-press a database to delete it.
+- Dark mode and large text sizes.

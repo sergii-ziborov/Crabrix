@@ -372,6 +372,17 @@ schemes:
         - name: CrabrixScreenshotTests
           selectedTests:
             - DatabaseBrowserUITests
+  CrabrixNewCoursesGate:
+    build:
+      targets:
+        Crabrix: all
+        CrabrixScreenshotTests: [test]
+    test:
+      gatherCoverageData: false
+      targets:
+        - name: CrabrixScreenshotTests
+          selectedTests:
+            - NewCoursesUITests
   CrabrixBuildWorkspaceGate:
     build:
       targets:

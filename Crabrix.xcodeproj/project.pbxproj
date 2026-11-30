@@ -310,6 +310,7 @@
 		C215FA0F05EB8E120EBA36F5 /* WebProjectSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 191A981A3E28B4A99AAA3556 /* WebProjectSamples.swift */; };
 		C26827466278567D30C8869C /* ToolchainVendorIndex.json in Resources */ = {isa = PBXBuildFile; fileRef = 902C61FA14DA8017D91F487A /* ToolchainVendorIndex.json */; };
 		C2A8F121E27B65F414DABB3A /* RustSemanticRuntimeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4D961B5410E5C22D8E26F23 /* RustSemanticRuntimeTests.swift */; };
+		C3900DEAB2B05042351C9595 /* NewCoursesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95FD3AE071D601F383225D9B /* NewCoursesUITests.swift */; };
 		C3CA45450B96E3FB111628E9 /* RustSemanticWorkspaceBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9ABD2AE049F66C2AC20A6CA /* RustSemanticWorkspaceBuilder.swift */; };
 		C3E7EC12C47849AA14FD1964 /* RustLearningPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7455D4C092EC1F4E6EBF847A /* RustLearningPath.swift */; };
 		C40C409476063ACBD40EA9E3 /* ProjectFilePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB1A73C28417FEDEEA4BE1B /* ProjectFilePolicy.swift */; };
@@ -655,6 +656,7 @@
 		94610724CE9EE75AAFF01F90 /* FlashcardDeckTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashcardDeckTests.swift; sourceTree = "<group>"; };
 		94D9DD4F59BC0FCBE094E718 /* TargetCfgExpression.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetCfgExpression.swift; sourceTree = "<group>"; };
 		95560270A1A9BA1DCE96A9AB /* ProjectAuthoringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectAuthoringTests.swift; sourceTree = "<group>"; };
+		95FD3AE071D601F383225D9B /* NewCoursesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewCoursesUITests.swift; sourceTree = "<group>"; };
 		96FB9D4640A39CECD01C382F /* highlight.js-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "highlight.js-LICENSE.txt"; sourceTree = "<group>"; };
 		970CA0FF8CF731730722B227 /* CargoResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CargoResolver.swift; sourceTree = "<group>"; };
 		97FD8CA70654ACB3785EB91F /* LearningBackupCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningBackupCoordinator.swift; sourceTree = "<group>"; };
@@ -1462,6 +1464,7 @@
 				92509975E0A6F8E0AEB9E86F /* LearnLibrarySwipeUITests.swift */,
 				AEB36E53467412A41B290EA3 /* LearnWithAIDesignUITests.swift */,
 				6F09B817D126DD9CA0A7B4C3 /* LearnWithAIUITests.swift */,
+				95FD3AE071D601F383225D9B /* NewCoursesUITests.swift */,
 				9889F0283337FBF2D615B9EF /* PlaygroundRuntimeTests.swift */,
 				CF7DB287D36ACF2B45D2CA19 /* PlaygroundTests.swift */,
 				06614134DD568BF158434078 /* ProjectTemplateRunUITests.swift */,
@@ -1729,6 +1732,7 @@
 				D59BB77DDAAC3DAE5B904268 /* LearnWithAIDesignUITests.swift in Sources */,
 				5CFBF3B211BA40CE2D797CAC /* LearnWithAIUITests.swift in Sources */,
 				DB2D1A01C9AF4421BE1F3839 /* LearningLinkUITests.swift in Sources */,
+				C3900DEAB2B05042351C9595 /* NewCoursesUITests.swift in Sources */,
 				601D6B01C57DB6E81DE36A68 /* PlaygroundCodec.swift in Sources */,
 				256049342F025616B4A8483E /* PlaygroundDocument.swift in Sources */,
 				7F265841AD28E48F5E48C8F8 /* PlaygroundEncryption.swift in Sources */,
