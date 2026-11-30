@@ -969,7 +969,7 @@ private struct CourseLibraryView: View {
 
     private static func order(_ id: String) -> Int {
         ["basics", "rust-for-c-developers", "rust-for-nodejs-developers", "ownership", "projects",
-         "concurrency", "systems", "interview", "algorithms"]
+         "concurrency", "tokio", "sqlite", "axum", "systems", "interview", "algorithms"]
             .firstIndex(of: id) ?? Int.max
     }
 
@@ -982,6 +982,9 @@ private struct CourseLibraryView: View {
         case "systems": ("Macros & Systems Rust", "Unsafe, FFI and performance", "cpu.fill")
         case "interview": ("Rust Interview Prep", "Explain and practise core ideas", "person.crop.rectangle.stack.fill")
         case "algorithms": ("Algorithm Atlas", "200 patterns and Rust challenges", "square.grid.3x3.fill")
+        case "tokio": ("Tokio in Practice", "Bounded queues, backpressure and clean shutdown", "bolt.horizontal.circle.fill")
+        case "sqlite": ("SQLite for Your App", "Migrations, indexes and query plans", "cylinder.split.1x2.fill")
+        case "axum": ("Axum", "Routers, State and Path, tested in memory", "point.3.connected.trianglepath.dotted")
         case "rust-for-c-developers":
             ("Rust for C Developers", "Bridges · C habits next to Rust, credits known lessons", "arrow.left.arrow.right")
         case "rust-for-nodejs-developers":
