@@ -72,6 +72,9 @@
                   Identifier = "ProjectTerminalSessionTests">
                </Test>
                <Test
+                  Identifier = "ProjectTemplateTests">
+               </Test>
+               <Test
                   Identifier = "SyntaxHighlighterTests">
                </Test>
                <Test

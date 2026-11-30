@@ -310,6 +310,7 @@ schemes:
           selectedTests:
             - WorkflowRouteTests
             - ProjectTerminalSessionTests
+            - ProjectTemplateTests
             - SyntaxHighlighterTests
             - CoursePackVerifierTests
             - GitWorkspaceTests
