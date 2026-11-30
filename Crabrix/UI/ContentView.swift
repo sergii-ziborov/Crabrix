@@ -109,6 +109,7 @@ struct ContentView: View {
     @StateObject private var model = CompilerViewModel()
     @StateObject private var completion = RustCompletionController()
     @StateObject private var terminal = ProjectTerminalSession()
+    @StateObject private var databases = ProjectDatabaseNavigator()
     @StateObject private var editorKeyboard = RustEditorKeyboardBridge()
     @EnvironmentObject private var progress: CrabrixProgressStore
     @EnvironmentObject private var appLock: AppLockController
@@ -378,6 +379,7 @@ struct ContentView: View {
         .sheet(isPresented: $isCargoCatalogPresented) {
             CargoDependencyCatalogSheet(onAdd: model.addCargoDependency)
         }
+        .projectDatabaseSheets(databases, onOpenInTerminal: openDatabaseInTerminal)
         .sheet(isPresented: $model.isPackageProgressPresented) {
             PackageDownloadSheet(model: model)
         }
@@ -712,6 +714,11 @@ struct ContentView: View {
             guard let lessonID = model.resumableLessonID else { return }
             Task { await resumeLesson(lessonID) }
         }
+        .onChange(of: model.projectID, initial: true) { _, projectID in
+            databases.attach(projectID: projectID)
+        }
+        // `sqlite3 new.db …` in the terminal can create a database.
+        .onChange(of: terminal.lines.count) { _, _ in databases.refresh() }
         .onChange(of: model.projectID) { _, _ in
             unseenOutputCount = 0
             unseenTerminalCount = 0
@@ -861,6 +868,16 @@ struct ContentView: View {
         } else {
             selectedDestination = .projects
         }
+    }
+
+    /// Leaves the database browser for the project terminal with
+    /// `sqlite3 name.db ` typed in, ready for SQL.
+    private func openDatabaseInTerminal(_ name: String) {
+        databases.opened = nil
+        isCompactProjectDrawerPresented = false
+        terminal.attach(to: model.exportProject())
+        terminal.command = "sqlite3 \(name) "
+        withAnimation(.easeOut(duration: 0.18)) { selectedBuildDockTab = .terminal }
     }
 
     private func openCodeWorkspace() {
@@ -1232,6 +1249,7 @@ struct ContentView: View {
                                     projectItemParentPath = path
                                     projectItemCreation = .moduleFolder
                                 },
+                                databases: databases,
                                 onResolvePackages: model.isBrowserProject ? model.downloadDependenciesForOffline : model.refreshCargoWorkspace,
                                 onPinPackages: model.pinDependenciesForOffline,
                                 onAddPackage: { isCargoCatalogPresented = true },
@@ -1365,6 +1383,7 @@ struct ContentView: View {
                                 projectItemParentPath = path
                                 projectItemCreation = .moduleFolder
                             },
+                            databases: databases,
                             onResolvePackages: model.isBrowserProject ? model.downloadDependenciesForOffline : model.refreshCargoWorkspace,
                             onPinPackages: model.pinDependenciesForOffline,
                             onAddPackage: { isCargoCatalogPresented = true },
@@ -2012,6 +2031,7 @@ private struct ProjectSidebar: View {
     let onNewFile: (String) -> Void
     let onNewTextFile: (String) -> Void
     let onNewFolder: (String) -> Void
+    @ObservedObject var databases: ProjectDatabaseNavigator
     let onResolvePackages: () -> Void
     let onPinPackages: () -> Void
     let onAddPackage: () -> Void
@@ -2056,10 +2076,16 @@ private struct ProjectSidebar: View {
                             Button { onNewFolder("") } label: {
                                 Label("New Module Folder", systemImage: "folder.badge.plus")
                             }
+                            Divider()
+                            Button { databases.isCreating = true } label: {
+                                Label("New SQLite Database", systemImage: "cylinder.split.1x2")
+                            }
                         } label: {
                             Image(systemName: "plus.circle.fill")
                                 .foregroundStyle(CrabrixTheme.mint)
                         }
+                        .accessibilityLabel("Add to project")
+                        .accessibilityIdentifier("project-add-menu")
                     }
                     .padding(.bottom, 4)
 
@@ -2071,6 +2097,9 @@ private struct ProjectSidebar: View {
                         onNewTextFileIn: onNewTextFile,
                         onNewFolderIn: onNewFolder
                     )
+
+                    Divider().overlay(CrabrixTheme.border).padding(.vertical, 6)
+                    ProjectDatabasesSection(navigator: databases)
 
                     if let manifest {
                         Divider().overlay(CrabrixTheme.border).padding(.vertical, 8)

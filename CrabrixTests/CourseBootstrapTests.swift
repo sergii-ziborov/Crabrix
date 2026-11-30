@@ -56,7 +56,12 @@ final class CourseBootstrapTests: XCTestCase {
         let installed = try await bootstrap.activateBundledBaseline(for: .newLearner)
         XCTAssertTrue(installed.courses.isEmpty)
         let activeCatalog = try bootstrap.bundledCatalog()
-        XCTAssertEqual(activeCatalog.courses.count, 10)
+        XCTAssertEqual(activeCatalog.courses.count, 13)
+        for course in ["tokio", "sqlite", "axum"] {
+            let entry = try XCTUnwrap(activeCatalog.courses.first { $0.courseID == course }, course)
+            XCTAssertEqual(entry.requiredCapabilities.sorted(),
+                           ["coursepack-v1", "lesson-illustrations-v1", "workflow-terminal-v1"], course)
+        }
         for bridge in ["rust-for-c-developers", "rust-for-nodejs-developers"] {
             XCTAssertTrue(try XCTUnwrap(activeCatalog.courses.first { $0.courseID == bridge })
                 .requiredCapabilities.contains("bridge-lessons-v1"), bridge)

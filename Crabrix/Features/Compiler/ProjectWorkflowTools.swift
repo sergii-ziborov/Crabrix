@@ -20,21 +20,14 @@ final class ProjectSQLDatabase: Equatable, @unchecked Sendable {
     private static let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
     struct Result: Sendable { let columns: [String]; let rows: [[String?]]; let changes: Int }
 
-    static func open(projectID: UUID, name: String) throws -> ProjectSQLDatabase {
-        guard !name.isEmpty, name.utf8.count <= 80,
-              name.range(of: "^[A-Za-z0-9_-]+(?:\\.(?:db|sqlite))?$", options: .regularExpression) != nil else {
-            throw ProjectWorkflowFailure("Use a database name such as tasks.db, without directories.")
-        }
-        let root = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-            appropriateFor: nil, create: true).appending(path: "Crabrix/TerminalDatabases/" + projectID.uuidString)
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        return try ProjectSQLDatabase(path: root.appending(path: name).path)
+    /// Names and paths are shared with the database browser through
+    /// `ProjectDatabaseDirectory`, so both open the same files.
+    static func open(projectID: UUID, name: String, base: URL? = nil) throws -> ProjectSQLDatabase {
+        try ProjectSQLDatabase(path: ProjectDatabaseDirectory.url(projectID: projectID, name: name, base: base).path)
     }
 
     static func remove(projectID: UUID) throws {
-        guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return }
-        let root = support.appending(path: "Crabrix/TerminalDatabases/" + projectID.uuidString)
-        if FileManager.default.fileExists(atPath: root.path) { try FileManager.default.removeItem(at: root) }
+        try ProjectDatabaseDirectory.removeAll(projectID: projectID)
     }
 
     init(path: String = ":memory:") throws {

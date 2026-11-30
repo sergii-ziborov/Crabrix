@@ -296,6 +296,69 @@ final class ProjectTerminalSessionTests: XCTestCase {
             provenance: nil
         )
     }
+
+    func testSQLiteChipCommandsMigrateAndQueryTheProjectDatabase() async throws {
+        let terminal = ProjectTerminalSession()
+        let project = CrabrixProject(name: "notes", files: SQLiteProjectSamples.files, entryFile: "src/main.rs", provenance: nil)
+        defer { try? ProjectSQLDatabase.remove(projectID: project.id) }
+        func send(_ command: String, until text: String) async {
+            terminal.command = command
+            terminal.submit(project: project, isBusy: false, onCheck: {}, onRun: {})
+            for _ in 0..<100 where !terminal.lines.contains(where: { $0.text.contains(text) }) {
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+        }
+        await send("sqlite3 app.db .read migrations/001_init.sql", until: "row(s) changed")
+        // Run keeps its own connection to the same file while the terminal queries it.
+        let run = try ProjectSQLDatabase.open(projectID: project.id, name: "app.db")
+        _ = try run.json(Data(#"{"sql":"INSERT INTO notes (title) VALUES (?1)","params":["chip"]}"#.utf8))
+        await send("sqlite3 app.db \"SELECT 'notes=' || count(*) FROM notes\"", until: "notes=1")
+        XCTAssertTrue(terminal.lines.contains { $0.text.contains("notes=1") }, terminal.lines.map(\.text).joined(separator: "\n"))
+        XCTAssertFalse(terminal.lines.contains { $0.kind == .error }, terminal.lines.map(\.text).joined(separator: "\n"))
+    }
+
+    func testCommandChipsFollowTheProjectFiles() {
+        let cargo = ProjectTerminalCommands.suggestions(for: ["Cargo.toml": "[package]\nname = \"a\"", "src/main.rs": "fn main(){}"])
+        XCTAssertEqual(Array(cargo.prefix(5)).map(\.line), ["cargo run", "cargo test", "cargo check", "cargo fmt --check", "cargo run -- "])
+        XCTAssertEqual(cargo.filter(\.needsArgument).map(\.line), ["cargo run -- "])
+        XCTAssertFalse(cargo.contains { $0.line.hasPrefix("sqlite3") })
+        XCTAssertEqual(cargo.last?.line, "clear")
+
+        let npm = ProjectTerminalCommands.suggestions(for: ["web/package.json": "{}", "src/main.rs": "fn main(){}"])
+        XCTAssertTrue(npm.contains { $0.line == "npm run build" })
+        XCTAssertFalse(npm.contains { $0.line.hasPrefix("cargo") })
+
+        let page = ProjectTerminalCommands.suggestions(for: ["index.html": "<p>hi</p>"])
+        XCTAssertFalse(page.contains { $0.line.hasPrefix("cargo") || $0.line.hasPrefix("sqlite3") })
+    }
+
+    func testCommandChipsOfferMigrationsAndTheDatabaseRunAttaches() {
+        var files = SQLiteProjectSamples.files
+        files["Cargo.toml"] = "[package]\nname = \"notes\"\n\n" + SQLiteProjectSamples.manifestMetadata + "\n\n[dependencies]\n"
+        let declared = ProjectTerminalCommands.suggestions(for: files)
+        XCTAssertTrue(declared.contains(ProjectTerminalCommand(line: "sqlite3 app.db .read migrations/001_init.sql")))
+        XCTAssertTrue(declared.contains(ProjectTerminalCommand(line: "sqlite3 app.db ", needsArgument: true)))
+        // Run already attaches the declared database.
+        XCTAssertFalse(declared.contains { $0.line.contains("--database") })
+
+        let undeclared = ProjectTerminalCommands.suggestions(for: [
+            "src/main.rs": "fn main(){}", "migrations/002_seed.sql": "", "migrations/001_init.sql": "",
+            "docs/migrations.sql": "", "db/migrations/old/003.sql": "",
+        ])
+        XCTAssertEqual(undeclared.filter { $0.line.contains(".read") }.map(\.line), [
+            "sqlite3 app.db .read migrations/001_init.sql", "sqlite3 app.db .read migrations/002_seed.sql",
+        ])
+        XCTAssertTrue(undeclared.contains { $0.line == "cargo run --database app.db" && !$0.needsArgument })
+        XCTAssertEqual(ProjectTerminalCommand(line: "sqlite3 app.db ", needsArgument: true).title, "sqlite3 app.db …")
+    }
+
+    func testManifestDeclaresTheRunDatabase() {
+        XCTAssertEqual(ProjectTerminalCommands.declaredDatabase(inManifest: "[package]\nname = \"a\"\n\n[package.metadata.crabrix]\ndatabase = \"tasks.db\"\n"), "tasks.db")
+        XCTAssertNil(ProjectTerminalCommands.declaredDatabase(inManifest: "[package]\nname = \"a\"\n[package.metadata.other]\ndatabase = \"x.db\"\n"))
+        XCTAssertNil(ProjectTerminalCommands.declaredDatabase(inManifest: "[package.metadata.crabrix]\ndatabase = \"\"\n"))
+        XCTAssertNil(ProjectTerminalCommands.declaredDatabase(inManifest: "not toml = = crabrix"))
+        XCTAssertNil(ProjectTerminalCommands.declaredDatabase(inManifest: nil))
+    }
 }
 
 final class ProjectTerminalCargoTreeTests: XCTestCase {
