@@ -180,6 +180,7 @@ struct LearningHubView: View {
                     completedLessonIDs: learnedLessonIDs,
                     creditLabels: creditLabels,
                     unlockScope: course.id == "algorithms" ? .independentUnits : .course,
+                    overview: CourseOverview.forCourse(course.id),
                     onResetProgress: {
                         onResetCourseProgress(Set(course.units.flatMap(\.lessons).map(\.id)))
                     },
@@ -320,6 +321,11 @@ private struct CourseLibraryView: View {
     @State private var pendingRemoval: (id: String, title: String)?
     /// The one library card whose swipe actions are showing.
     @State private var openSwipeCard: String?
+    /// Courses downloaded from "Explore courses". Once installed, a course moves up
+    /// to "My courses" while the list stays where it was, so the card the learner
+    /// was watching seemed to vanish. The list follows it there instead.
+    @State private var revealAfterInstall: Set<String> = []
+    @State private var highlightedCourse: String?
     let completedLessonIDs: Set<String>
     let showsPractice: Bool
     let onOpenWeakTopic: (String) -> Void
@@ -371,6 +377,7 @@ private struct CourseLibraryView: View {
     }
 
     var body: some View {
+        ScrollViewReader { scroller in
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 if showsPractice && AcademyAIFeature.isEnabled && !learningLink.tutorPlan.isEmpty,
@@ -392,6 +399,13 @@ private struct CourseLibraryView: View {
                         Text("My courses").font(.title2.bold())
                         ForEach(installed) { course in
                             installedRow(course, showsSwipeHint: course.id == installed.first?.id)
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .stroke(course.theme.primaryColor, lineWidth: 2.5)
+                                        .opacity(highlightedCourse == course.id ? 1 : 0)
+                                        .allowsHitTesting(false)
+                                }
+                                .id(Self.installedAnchor(course.id))
                         }
                     }
                 }
@@ -443,6 +457,24 @@ private struct CourseLibraryView: View {
             .padding(.vertical, 20)
             .crabrixPageContent()
         }
+        .onChange(of: installed.map(\.id)) { old, new in
+            let arrived = Set(new).subtracting(old).intersection(revealAfterInstall)
+            guard let courseID = new.first(where: arrived.contains) else { return }
+            revealAfterInstall.subtract(arrived)
+            Task { @MainActor in
+                // One layout pass first, so the row exists where it is scrolled to.
+                await Task.yield()
+                withAnimation(.easeInOut(duration: 0.45)) {
+                    scroller.scrollTo(Self.installedAnchor(courseID), anchor: .center)
+                }
+                withAnimation(.easeIn(duration: 0.2)) { highlightedCourse = courseID }
+                try? await Task.sleep(for: .seconds(1.8))
+                if highlightedCourse == courseID {
+                    withAnimation(.easeOut(duration: 0.6)) { highlightedCourse = nil }
+                }
+            }
+        }
+        }
         .refreshable { await academy.checkForUpdates() }
         // Like list rows: scrolling the library closes an open card.
         .onScrollPhaseChange { _, phase in
@@ -489,6 +521,7 @@ private struct CourseLibraryView: View {
         ) {
             if let entry = pendingDownload {
                 Button("\(pendingIsUpdate ? "Update" : "Download") \(ByteCountFormatter.string(fromByteCount: Int64(entry.archiveBytes), countStyle: .file))") {
+                    if !pendingIsUpdate { revealAfterInstall.insert(entry.courseID) }
                     academy.download(entry)
                     pendingDownload = nil
                 }
@@ -966,6 +999,8 @@ private struct CourseLibraryView: View {
             }
         }
     }
+
+    private static func installedAnchor(_ courseID: String) -> String { "installed-\(courseID)" }
 
     private static func order(_ id: String) -> Int {
         ["basics", "rust-for-c-developers", "rust-for-nodejs-developers", "ownership", "projects",
