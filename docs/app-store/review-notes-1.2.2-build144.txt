@@ -1,0 +1,13 @@
+Crabrix is a Rust programming and learning environment. No account or sign-in is required. Rust source is visible and editable; compilation and execution use the bundled local compiler and bounded WASI runtime.
+
+What is new in 1.2.2 (no new permissions or data use):
+
+1. Learn: three new optional courses, downloaded on request from the signed course catalog: Tokio in Practice (22 lessons), SQLite for Your App (21 lessons), and Axum: Routers, State and Extractors (21 lessons). Every course path now starts with a short overview. Lessons and labs are local Rust programs run by the bundled compiler. Course packs are signed content (text, images and Rust source), not executable code from outside the app.
+
+2. Projects → New: three new templates — Tokio Tasks, Axum Router (in memory) and SQLite App. Axum requests are sent to the router in memory; the app opens no network server for them. The first build of the Axum template downloads its Rust packages from crates.io, as other projects with dependencies already do, and takes about two minutes.
+
+3. SQLite databases in projects: the project file list has a DATABASES section and "New SQLite Database". A database can be browsed (Data / Schema / SQL), its rows edited, and SQL run against it. Databases are stored only on the device, inside the app's sandbox.
+
+To review quickly: Projects → New → SQLite App → Create → Run; then open DATABASES → app.db in the file list to see the rows the program wrote. Learn → SQLite for Your App → Download opens the new course.
+
+Existing progress, answers, projects, Flashcards and Atlas recordings are retained after the update. Apart from the optional, user-initiated Connect my progress (unchanged from 1.2.0: encrypted, deletable at any time), the app sends no personal data; the rest of the app works offline.

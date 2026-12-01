@@ -110,12 +110,13 @@ extension CourseOverview {
             ]
         ),
         "tokio": CourseOverview(
-            about: "Async Rust in production with Tokio: you build the runtime yourself, own every task you spawn, bound your queues, apply backpressure, shut down without losing messages and debug a stuck task.",
+            about: "Async Rust in production with Tokio: you build the runtime yourself, own every task you spawn, bound your queues, apply backpressure, share state across tasks, fan work out to a pool, retry within a budget, shut down without losing messages and debug a stuck task.",
             outcomes: [
-                "Choose and build a runtime, spawn tasks and keep their handles",
-                "Bound channels and cap work in flight with a semaphore",
-                "Shut down cleanly and know which futures are cancel-safe",
-                "Find a task that blocks the runtime",
+                "Choose and build a runtime, spawn tasks and handle their failures",
+                "Bound channels, batch messages and cap work in flight with a semaphore",
+                "Pick the right lock across .await: Mutex, RwLock, Notify, OnceCell",
+                "Fan out with broadcast and a worker pool, retry with an attempt budget",
+                "Shut down cleanly, know which futures are cancel-safe, find a stuck task",
             ],
             why: [
                 "Tokio is the runtime most of the Rust network stack is built on: Axum, Hyper, Tonic, reqwest and sqlx all run on it, so learning it pays off in every server you write.",
@@ -135,12 +136,13 @@ extension CourseOverview {
             footnote: "Tokio is not faster at computing; it is cheaper at waiting. CPU-heavy work still belongs on threads, which the course shows with spawn_blocking."
         ),
         "axum": CourseOverview(
-            about: "HTTP services in Rust with Axum: routers, handlers, typed extractors, shared state, responses and error types, middleware and tests. You test services in memory on iPhone and serve them on desktop.",
+            about: "HTTP services in Rust with Axum: routers and nested routers, typed extractors and your own extractor, shared state, responses, status codes and content types, middleware, and a full in-memory API with CRUD, pagination and table-driven tests. You test services in memory on iPhone and serve them on desktop.",
             outcomes: [
-                "Route requests to plain async functions",
-                "Extract paths, queries, JSON bodies and shared state with types the compiler checks",
-                "Turn errors into proper HTTP responses",
-                "Test a service without opening a port",
+                "Route requests to plain async functions and nest routers under a prefix",
+                "Validate paths and queries, check an API key, limit body size",
+                "Return the right status: 201, 204, 400, 401, 404, 409, 413, 415",
+                "Build a CRUD API with pagination and request IDs",
+                "Test a whole API in memory with table-driven tests",
             ],
             why: [
                 "Axum and Next.js do different jobs. Next.js is a React framework for building web pages with a server attached. Axum is a backend library for APIs and services. If you need a fast, small API behind any front end, mobile app included, Axum fits; if you need server-rendered React pages, Next.js does.",
@@ -168,12 +170,14 @@ extension CourseOverview {
             footnote: "Measured 1 Dec 2026 on an Apple M4: one JSON endpoint, ApacheBench with 20,000 requests at 50 concurrent. Axum 0.8.9 on Tokio 1.54 against Next.js 15.5 (next start). Plain Express 5 on the same test: 58 MB idle, 10,794 requests per second. Next.js also renders pages, which this test does not use; the numbers show the cost of the runtime, not a verdict on the framework."
         ),
         "sqlite": CourseOverview(
-            about: "SQLite as your app's database: constraints, bound parameters, transactions, typed rows, foreign keys, upserts, migrations that keep every row, and indexes you prove with EXPLAIN QUERY PLAN.",
+            about: "SQLite as your app's database: constraints, bound parameters, transactions, typed rows, foreign keys, upserts, migrations that keep every row, indexes you prove with EXPLAIN QUERY PLAN, then the queries apps really run (joins, aggregates, recursive CTEs, window functions, cursor pagination) and the features inside the database: views, triggers, JSON and full-text search.",
             outcomes: [
                 "Design a schema the database itself keeps correct",
                 "Query safely with bound parameters and transactions",
                 "Migrate a live schema without losing data",
-                "Read a query plan and add the index it needs",
+                "Read a query plan, add the index it needs, page with a cursor",
+                "Answer real questions with joins, GROUP BY, CTEs and window functions",
+                "Use views, triggers, JSON columns and full-text search",
             ],
             why: [
                 "SQLite is a library inside your program, not a server. There is nothing to install, configure or keep running, and the whole database is one file you can copy.",

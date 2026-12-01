@@ -1,5 +1,22 @@
 # Changelog
 
+## 1 December — 1.2.2 build 144: longer courses, course overviews, Learn fixes
+
+- Signed catalog 29 replaces 28. Tokio, SQLite and Axum move to 1.1.0, with 22, 21
+  and 21 lessons; the packs are in the `tokio-sqlite-axum-1.1-2026-12-01`
+  pre-release. Each course opens with a "Why" lesson that uses measured numbers.
+  An installed 1.0.0 course shows Update, and lesson IDs and progress are kept.
+- Every course path has "About this course" (`CourseOverview`). Tokio, Axum and
+  SQLite also explain why they were chosen and compare themselves with OS threads,
+  Next.js and PostgreSQL (`docs/course-overview-benchmarks.md`).
+- Lessons: a horizontal swipe that starts on a code block scrolls the code instead
+  of turning the page.
+- Library: after a download finishes, the list scrolls to the course in My courses
+  and outlines it.
+- Course path: the lesson number is gone and titles wrap to two lines, using the
+  room beside the node.
+- New gate: `CrabrixLearnFeedbackGate`.
+
 ## 30 November — 1.2.2: Tokio, SQLite and Axum
 
 - Three new courses, bundled through signed catalog 28 (packs are in the
