@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Browses and edits one project database: its tables' rows, their schema,
 /// and SQL. Changes made in the terminal appear after Reload, and the
@@ -10,6 +11,14 @@ struct DatabaseView: View {
     @StateObject private var model: DatabaseBrowserModel
     @Environment(\.dismiss) private var dismiss
     @State private var confirmingDelete = false
+    private enum Designer: Identifiable {
+        case newTable, addColumn(String)
+        var id: String { switch self { case .newTable: "new"; case let .addColumn(table): "add-" + table } }
+    }
+    @State private var designer: Designer?
+    @State private var choosingImport = false
+    @State private var pendingCSV: (name: String, table: CSVTable)?
+    @State private var importFailure: String?
 
     init(entry: ProjectDatabaseDirectory.Entry, onOpenInTerminal: @escaping () -> Void, onDelete: (() -> Void)? = nil) {
         self.entry = entry
@@ -40,6 +49,38 @@ struct DatabaseView: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
+        .sheet(item: $designer, onDismiss: nil) { purpose in
+            switch purpose {
+            case .newTable:
+                DatabaseTableDesigner(purpose: .newTable, targets: model.graph.nodes,
+                                      onCreate: { await model.createTable($0) })
+            case let .addColumn(table):
+                DatabaseTableDesigner(purpose: .addColumn(table: table), targets: model.graph.nodes,
+                                      onAddColumn: { column in
+                                          await model.change("Added column \(column.name).") { try $0.addColumn(column, to: table) }
+                                      })
+            }
+        }
+        .sheet(isPresented: Binding(get: { pendingCSV != nil }, set: { if !$0 { pendingCSV = nil } })) {
+            if let pendingCSV {
+                DatabaseImportSheet(fileName: pendingCSV.name, csv: pendingCSV.table, tables: model.tables,
+                                    selected: model.selectedTable?.name) { target in
+                    await model.importCSV(pendingCSV.table, into: target)
+                }
+            }
+        }
+        .fileImporter(isPresented: $choosingImport, allowedContentTypes: UTType.databaseImports) { result in
+            Task { await openImport(result) }
+        }
+        .alert("Cannot import", isPresented: Binding(get: { importFailure != nil }, set: { if !$0 { importFailure = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(importFailure ?? "")
+        }
+        .onChange(of: model.mode) { _, mode in
+            model.notice = nil
+            if mode == .diagram { Task { await model.loadGraph() } }
+        }
         .alert("Delete \(entry.name)?", isPresented: $confirmingDelete) {
             Button("Delete", role: .destructive) { onDelete?() }
             Button("Cancel", role: .cancel) {}
@@ -52,6 +93,11 @@ struct DatabaseView: View {
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarLeading) {
             Menu {
+                Button("New Table…", systemImage: "plus.rectangle.on.rectangle") { openDesigner(.newTable) }
+                    .accessibilityIdentifier("database-new-table")
+                Button("Import CSV or SQL File…", systemImage: "square.and.arrow.down") { choosingImport = true }
+                    .accessibilityIdentifier("database-import")
+                Divider()
                 Button("Open in the Terminal", systemImage: "terminal", action: onOpenInTerminal)
                 ShareLink(item: entry.url) { Label("Share Database File", systemImage: "square.and.arrow.up") }
                 if onDelete != nil {
@@ -81,18 +127,82 @@ struct DatabaseView: View {
             ContentUnavailableView {
                 Label("No tables yet", systemImage: "tablecells")
             } description: {
-                Text("Create one in the SQL tab, or run sqlite3 \(entry.name) 'CREATE TABLE …' in the terminal.")
+                Text("Design a table, import a CSV or .sql file, or write SQL. The terminal opens the same file with sqlite3 \(entry.name).")
             } actions: {
+                Button("Create Table") { openDesigner(.newTable) }
+                    .buttonStyle(.borderedProminent).tint(CrabrixTheme.cyan).foregroundStyle(CrabrixTheme.onAccent)
+                    .accessibilityIdentifier("database-empty-create-table")
+                Button("Import CSV or SQL File") { choosingImport = true }
                 Button("Write SQL") { model.mode = .sql }
-                    .buttonStyle(.borderedProminent).tint(CrabrixTheme.blue).foregroundStyle(CrabrixTheme.onAccent)
-                Button("Open in the Terminal", action: onOpenInTerminal)
             }
         } else {
-            switch model.mode {
-            case .data: dataPane
-            case .schema: DatabaseSchemaPane(table: model.selectedTable, columns: model.columns)
-            case .sql: DatabaseSQLPane(model: model)
+            VStack(spacing: 0) {
+                if let notice = model.notice {
+                    HStack(spacing: 8) {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(CrabrixTheme.mint)
+                        Text(notice).font(.system(size: 13, weight: .medium)).lineLimit(3)
+                        Spacer(minLength: 0)
+                        Button { model.notice = nil } label: { Image(systemName: "xmark") }
+                            .buttonStyle(.plain).foregroundStyle(CrabrixTheme.muted)
+                            .accessibilityLabel("Dismiss")
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(CrabrixTheme.mint.opacity(0.10))
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("database-notice")
+                }
+                switch model.mode {
+                case .data: dataPane
+                case .schema:
+                    DatabaseSchemaPane(model: model, onAddColumn: {
+                        if let table = model.selectedTable?.name { openDesigner(.addColumn(table)) }
+                    })
+                case .diagram:
+                    DatabaseDiagramView(graph: model.graph, selected: model.selectedTable?.name) { table in
+                        Task {
+                            await model.select(table)
+                            model.mode = .data
+                        }
+                    }
+                case .sql: DatabaseSQLPane(model: model)
+                }
             }
+        }
+    }
+
+    /// The designer lists tables as foreign key targets, so they are read first.
+    private func openDesigner(_ purpose: Designer) {
+        Task {
+            await model.loadGraph()
+            designer = purpose
+        }
+    }
+
+    private func openImport(_ result: Result<URL, any Error>) async {
+        guard case let .success(url) = result else {
+            if case let .failure(error) = result { importFailure = error.localizedDescription }
+            return
+        }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let values = try url.resourceValues(forKeys: [.fileSizeKey])
+            guard (values.fileSize ?? 0) <= 8 * 1024 * 1024 else {
+                importFailure = "The file is larger than 8 MB, the most a project database holds."
+                return
+            }
+            let data = try Data(contentsOf: url)
+            guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else {
+                importFailure = "The file is not text."
+                return
+            }
+            if url.pathExtension.lowercased() == "sql" {
+                if let message = await model.runScript(text, named: url.lastPathComponent) { importFailure = message }
+            } else {
+                pendingCSV = (url.lastPathComponent, try CSVTable.parse(text))
+            }
+        } catch {
+            importFailure = error.localizedDescription
         }
     }
 
@@ -101,6 +211,8 @@ struct DatabaseView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Menu {
+                Button("New Table…", systemImage: "plus") { openDesigner(.newTable) }
+                Divider()
                 ForEach(model.tables) { table in
                     Button { Task { await model.select(table.name) } } label: {
                         Label("\(table.name)  (\(table.rows))",
@@ -129,7 +241,6 @@ struct DatabaseView: View {
                 .frame(height: 36)
                 .crabrixPanel(cornerRadius: 9)
             }
-            .disabled(model.tables.isEmpty)
             .accessibilityLabel("Table: \(model.selectedTable?.name ?? "none")")
             .accessibilityIdentifier("database-table-picker")
             Picker("View", selection: $model.mode) {
@@ -185,7 +296,12 @@ struct DatabaseView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
             }
-            DatabaseResultGrid(result: model.page.result, onTap: model.canEditRows ? { model.startEditing(row: $0) } : nil)
+            DatabaseResultGrid(
+                result: model.page.result,
+                onTap: model.canEditRows ? { model.startEditing(row: $0) } : nil,
+                onDuplicate: model.canEditRows ? { index in Task { model.failureNotice(await model.duplicate(row: index)) } } : nil,
+                onDelete: model.canEditRows ? { index in Task { model.failureNotice(await model.delete(row: index)) } } : nil
+            )
             if model.canShowMore {
                 Button("Show \(SQLiteBrowserConnection.pageSize) More") { Task { await model.showMore() } }
                     .font(.system(size: 14, weight: .semibold))

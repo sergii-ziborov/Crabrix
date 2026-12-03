@@ -129,7 +129,7 @@ enum SyntaxHighlighter {
         switch language {
         case .sql:
             options.insert(.caseInsensitive)
-            pattern = #"(?<comment>--[^\n]*|/\*[\s\S]*?\*/)|(?<string>'(?:''|[^'])*'|"(?:""|[^"])*"|`[^`]*`)|(?<keyword>\b(?:select|from|where|and|or|not|is|null|as|join|left|right|inner|outer|on|group|by|order|having|limit|offset|asc|desc|create|table|index|unique|primary|key|foreign|references|check|default|insert|into|values|update|set|delete|begin|immediate|commit|rollback|savepoint|release|explain|query|plan|if|exists|drop|alter|add|conflict|do|returning|distinct|case|when|then|else|end)\b)|(?<type>\b(?:integer|int|bigint|text|varchar|real|blob|boolean|numeric|timestamp)\b)|(?<attribute>[:@$][A-Za-z_]\w*|\?[0-9]*)|(?<number>\b\d+(?:\.\d+)?\b)"#
+            pattern = #"(?<comment>--[^\n]*|/\*[\s\S]*?\*/)|(?<string>'(?:''|[^'])*'|"(?:""|[^"])*"|`[^`]*`)|(?<keyword>\b(?:select|from|where|and|or|not|is|null|as|join|left|right|inner|outer|on|group|by|order|having|limit|offset|asc|desc|create|table|index|unique|primary|key|foreign|references|check|default|insert|into|values|update|set|delete|begin|immediate|commit|rollback|savepoint|release|explain|query|plan|if|exists|drop|alter|add|conflict|do|returning|distinct|case|when|then|else|end|with|recursive|union|all|except|intersect|cross|natural|full|using|over|partition|window|rows|range|between|like|glob|in|cast|collate|trigger|view|virtual|rename|column|to|without|rowid|strict|temp|temporary|replace|ignore|abort|fail|cascade|restrict|no|action|deferrable|initially|deferred|exclusive|transaction|before|after|instead|of|each|row|for|autoincrement|constraint|generated|always|stored|analyze|vacuum|pragma|reindex|attach|detach|true|false|current_timestamp|current_date|current_time|nulls|first|last|filter|escape|match|regexp|isnull|notnull|indexed)\b)|(?<type>\b(?:integer|int|bigint|text|varchar|real|blob|boolean|numeric|timestamp)\b)|(?<macro>\b(?:count|sum|avg|min|max|total|group_concat|string_agg|coalesce|ifnull|nullif|iif|length|lower|upper|trim|ltrim|rtrim|substr|substring|replace|instr|printf|format|round|abs|random|typeof|date|time|datetime|julianday|strftime|unixepoch|json|json_extract|json_object|json_array|json_each|json_group_array|json_group_object|row_number|rank|dense_rank|ntile|lag|lead|first_value|last_value|last_insert_rowid|changes|hex|quote|likelihood)\b(?=\s*\())|(?<attribute>[:@$][A-Za-z_]\w*|\?[0-9]*)|(?<number>\b\d+(?:\.\d+)?\b)"#
         case .shell, .dotenv:
             pattern = #"(?<comment>(?:^|(?<=\s))#[^\n]*)|(?<string>'[^']*'|"(?:\\.|[^"\\])*")|(?<attribute>\$\{[^}]*\}|\$[A-Za-z_][A-Za-z_0-9]*|--?[A-Za-z][\w-]*)|(?<key>\b[A-Za-z_][A-Za-z_0-9]*(?==))|(?<keyword>\b(?:git|cargo|rustfmt|curl|http|sqlite3|sql|env|echo|cat|grep|head|tail|wc|pwd|cd|ls|mkdir|cp|mv|rm|touch|sh|bash|docker|npm|crabrix|if|then|else|fi|for|in|do|done|export|set|exit|printf)\b)|(?<section>&&|\|\||[|<>;])|(?<number>\b\d+\b)"#
         case .dockerfile:
@@ -143,7 +143,7 @@ enum SyntaxHighlighter {
         }
         return matches(pattern: pattern, source: source, options: options, groups: [
             ("comment", .comment), ("string", .string), ("keyword", .keyword),
-            ("type", .type), ("number", .number), ("attribute", .attribute),
+            ("type", .type), ("macro", .macro), ("number", .number), ("attribute", .attribute),
             ("section", .section), ("key", .key),
         ].filter { pattern.contains("?<" + $0.0 + ">") })
     }

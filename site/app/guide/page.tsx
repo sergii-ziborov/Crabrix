@@ -2,15 +2,16 @@ import Link from "next/link";
 import { pageMetadata, pageUrl, breadcrumbs } from "@/lib/seo";
 import { StructuredData } from "@/components/structured-data";
 import { SyntaxCode } from "@/components/SyntaxCode";
-import download from "@/lib/mcp-download.json";
+import { sdkRelease as download } from "@/lib/sdk-release";
 import { screenshotAsset } from "@/lib/screenshots";
+import { publishedCounts } from "@/lib/courses";
 
 export const metadata = pageMetadata({
   title: "Crabrix Guide: Offline Rust, Shared Playgrounds and AI Agents",
   description: "Build Rust and web projects locally, review lesson flashcards, back up learning to iCloud or Files, share Playgrounds and connect AI agents with Crabrix.",
   path: "/guide/", image: screenshotAsset("duo-laptop").src,
   imageAlt: "Crabrix Duo editor with project search, code tabs, helper keys and keyboard",
-  kind: "article", modifiedDate: "2026-11-18",
+  kind: "article", modifiedDate: "2026-12-03",
 });
 
 const contents = [
@@ -23,7 +24,7 @@ const contents = [
   ["git", "Git history, GitHub and full repository copies"],
   ["web", "Local HTML, CSS and JavaScript"],
   ["typescript", "Real offline TypeScript checking"],
-  ["terminal", "The project terminal"], ["learn", "Lessons and examples"],
+  ["terminal", "The project terminal"], ["sqlite", "SQLite databases in a project"], ["learn", "Lessons and examples"],
   ["flashcards", "Flashcards and learning backup"],
   ["atlas", "Offline Algorithm Atlas replay"],
   ["devices", "iPhone, iPad and Duo"], ["limits", "Compiler and runtime boundaries"],
@@ -49,11 +50,12 @@ function Screenshot({ name, alt, caption, width = 1320, height = 2868 }: {
 }
 
 export default function GuidePage() {
+  const counts = publishedCounts();
   return <div className="site-shell article-page">
     <StructuredData data={{ "@context": "https://schema.org", "@graph": [
       { "@type": "TechArticle", headline: "Crabrix user guide", description: metadata.description,
         mainEntityOfPage: pageUrl("/guide/"), inLanguage: "en", isAccessibleForFree: true,
-        dateModified: "2026-11-06",
+        dateModified: "2026-12-03",
         author: { "@type": "Person", name: "Serhii Ziborov", url: pageUrl("/about/") },
         image: [pageUrl(screenshotAsset("duo-laptop").src), pageUrl(screenshotAsset("iphone-build").src)],
       }, breadcrumbs([{ name: "Crabrix", path: "/" }, { name: "User guide", path: "/guide/" }]),
@@ -63,7 +65,7 @@ export default function GuidePage() {
       <h1>From your first Rust file to an offline project.</h1>
       <p className="lede">Create, edit, check and run Rust on your device. This guide shows where each part of Crabrix lives, how to prepare dependencies before going offline, and how to tell a code error from a platform requirement.</p>
       <p>Compilation and program execution take place on the device. Crabrix does not upload your project to a remote compiler. Downloading a public repository, a new crate or a course update needs a connection; using material already prepared on the device does not require an app account.</p>
-      <p><strong>App Store baseline: Crabrix 1.1.6 (build 129), updated 6 November 2026.</strong> This guide covers <strong>Connect AI agent</strong> in a shared room, files renamed by another participant and deleted edits in the website&rsquo;s Recovery list. A shared project that cannot run opens read only with an explanation. The offline compiler, web lab, TypeScript checking, local Git, Rust symbols, unit tests, rustfmt, source Debug, course downloads and Algorithm Atlas playback retain their existing workflows.</p>
+      <p><strong>App Store version: Crabrix 1.2.2.</strong> Crabrix 1.2 added the Rust for C and Rust for Node.js courses, whose lessons mark the Academy lessons they cover as known, and Learn with AI with Connect my progress. 1.2.2 added the Tokio, SQLite and Axum courses, project templates for them and <a href="#sqlite">SQLite databases in a project</a>. The offline compiler, web lab, TypeScript checking, local Git, Rust symbols, unit tests, rustfmt, source Debug, course downloads and Algorithm Atlas playback retain their existing workflows.</p>
       <p>Check your installed version in Settings: App Store and TestFlight builds can differ. <strong>Flashcards and private learning backup require 1.1.7 (build 130) or newer</strong>; their section is labelled separately. The website and <strong>Crabrix MCP {download.version}</strong> have their own release versions. Instructions below identify earlier native feature requirements where relevant. Compiler experiments are listed separately on the <Link href="/technology/">Technology page</Link>.</p>
       <nav className="article-toc" aria-label="Guide contents"><strong>In this guide</strong><ol>{contents.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ol></nav>
     </div>
@@ -242,8 +244,12 @@ export default function GuidePage() {
         <p>Choose <strong>Terminal</strong> and enter a supported command, or use a command chip. Start with <code>help</code> to see the commands available in your installed version. Commands such as <code>tree</code>, <code>cargo metadata</code>, <code>cargo check</code> and <code>cargo run</code> inspect or operate on the current project. For a browser project, the command chips offer <code>npm install</code>, <code>npm ci</code>, <code>npm run build</code> and <code>npm run dev</code>. The keyboard Send key submits the command; the keyboard toggle and Code/Problems/Output/Terminal layout retain their existing behavior.</p>
         <p>This terminal is a project command interface. It does not expose a general iOS shell, install arbitrary host executables or make external command-line tools available to build scripts. A repository instruction that invokes Bash, a native C compiler or a platform SDK therefore needs a separate compatibility assessment.</p>
         <p>When you switch to Terminal, focus belongs in its command input. On Duo, the keyboard-dismiss control beside the code tabs lets you reclaim space when needed. The editor helper keys and keyboard layout are adapted to the device; the terminal's commands still operate on the same saved project.</p>
+        <h3 id="sqlite">SQLite databases in a project</h3>
+        <p><strong>Crabrix 1.2.2:</strong> a SQLite database is a file in your project. Create one from the file list, with a name ending in <code>.db</code> or <code>.sqlite</code>, then open it to browse tables, edit rows, check the schema and run SQL. The SQLite App template starts a Rust project that uses one. On iPhone, 1.2.2 cannot open a database; Crabrix 1.2.3 fixes that.</p>
+        <p><strong>Crabrix 1.2.3</strong> adds a table designer (columns with primary key, NOT NULL, AUTOINCREMENT and STRICT, references to other tables, and indexes), import of a CSV or SQL file into a new or existing table, highlighted SQL, a diagram of the tables and their relations, and <strong>Explain</strong>, which shows SQLite&rsquo;s query plan for a statement.</p>
       </section>
       <section id="learn"><h2>7. Move from a lesson to your own project</h2>
+        <p>The Academy has {counts.courses} courses: {counts.rustLessons} Rust lessons, from a first program to the Tokio, SQLite and Axum courses, and the Algorithm Atlas with {counts.atlasPatterns} patterns in {counts.atlasSteps} steps. {counts.codeCheckedPractices} practices are checked by compiling and running your code; the other lessons end with a checked question. The separate Examples download has {counts.examples} editable projects.</p>
         <p>In <strong>Learn</strong>, download a course and open its lessons offline. A signed course update can replace lesson explanations, starters and media while retaining your learning progress. Refresh installed courses to look for updates; use the course's Update action or Update all when an update is offered.</p>
         <p><strong>Open in Code</strong> creates or opens an editable project for an example or lesson. That project is a durable copy. Updating the course does not silently rewrite your edited project. If you want the newer starter too, open it separately and compare the source before replacing your own work.</p>
         <p>Some challenges validate a particular behavior through a private harness; a program compiling successfully is not always the same as passing the challenge. Read the lesson's expected outcome and feedback. Code Examples also include descriptions and illustrations that explain what the program is meant to demonstrate.</p>
@@ -279,7 +285,7 @@ export default function GuidePage() {
           <tr><th scope="row">Standard-library learning programs</th><td>Use the local compiler and supported WASI operations. Check and Run remain separate checks.</td></tr>
           <tr><th scope="row">Cargo features and versions</th><td>Compatibility belongs to the exact resolved graph. An optional feature may introduce native code or an unavailable runtime service.</td></tr>
           <tr><th scope="row">Code-generating build.rs</th><td>The offline host supports standard-library scripts with isolated generated files and selected Cargo instructions. Separate build-dependency graphs, subprocesses and native linker directives remain distinct requirements.</td></tr>
-          <tr><th scope="row">Procedural macros</th><td>Host procedural-macro execution is not bundled. An explicit macro-free profile may work; Crabrix does not silently rewrite a project's requested features.</td></tr>
+          <tr><th scope="row">Procedural macros</th><td>A proc-macro crate is compiled to WASI and runs in the app&rsquo;s bounded macro sandbox, which can read the project&rsquo;s sources but not change them. Tested: <code>serde</code> with <code>derive</code> and <code>serde_json</code>, and a 32-package Kameo project with five macro crates (<code>serde_derive</code>, <code>tokio-macros</code>, <code>futures-macro</code>, <code>tracing-attributes</code>, <code>kameo_macros</code>). A macro that loads a native library or starts a host process cannot run. The browser Playground runs no procedural macros.</td></tr>
           <tr><th scope="row">C, C++ and native libraries</th><td>The toolchain includes its WASI sysroot, not a general on-device Clang installation or arbitrary native iOS/Linux libraries. A crate that invokes cc or links a system library needs additional compiler/runtime work or a documented portable implementation.</td></tr>
           <tr><th scope="row">Tokio and Axum</th><td>Single-threaded scheduling, timers and channels are different from TCP sockets, process spawning and a server runtime. Consult exact tested profiles; a router handling an in-process request is not a listening TCP server.</td></tr>
           <tr><th scope="row">Networking and external services</th><td>The program sandbox has no network imports. Downloading a package through the app does not give that package's program access to the internet.</td></tr>
@@ -360,7 +366,7 @@ export default function GuidePage() {
         <ul>
           <li><strong>&ldquo;This agent link works only with Crabrix MCP on the agent&rsquo;s computer&rdquo;</strong>: a link from the Crabrix app was added as a remote MCP server. Install Crabrix MCP and paste the link into the chat, or get a link from Connect AI on the website.</li>
           <li><strong>&ldquo;This Crabrix agent link is incomplete&rdquo;</strong>: copy the entire link, including everything after <code>#</code>.</li>
-          <li><strong>Crabrix MCP does not accept the agent link</strong>: update it to {download.version} or newer. Earlier versions take only person links.</li>
+          <li><strong>Crabrix MCP does not accept the agent link</strong>: update it to {download.version}. Versions before 0.5.0 take only person links.</li>
           <li><strong>The room is full</strong>: a room holds up to four participants, people and agents together. Someone has to leave first.</li>
           <li><strong>Anything else</strong>: run <code>npx -y crabrix@{download.version} doctor</code>. It checks Node, DNS, TLS and the relay without opening a room.</li>
         </ul>

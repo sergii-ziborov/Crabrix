@@ -95,7 +95,7 @@ pnpm build
 ```
 
 `pnpm test` covers credential/session handling, recovery rotation, account
-deletion, backup restoration, all 771 complete lessons and steps and the blog content requirements
+deletion, backup restoration, every published lesson and Atlas step, the blog content requirements
 (length, publication dates, unique prose and image assets). `scripts/test-account-flow.mjs` runs the browser account lifecycle
 against a running site and deletes its isolated test account. It needs an
 installed Chrome and the `PLAYWRIGHT_MODULE` path or a local Playwright install.
@@ -104,14 +104,30 @@ registration captures without credentials or recovery codes.
 
 ## Content and synchronization
 
-`content/courses.json` is the pinned 771-lesson curriculum from the course
-repository, including all 171 Rust lessons and 600 Algorithm Atlas steps.
-Refresh both lesson JSON and the the lesson media files with:
+`content/courses.json` is the pinned curriculum from the course repository:
+every learning course in the app's active catalog (`COURSE_IDS` and
+`BRIDGE_COURSE_IDS` in the sync script), with its `sourceCommit`, `sourceRef`
+and the Academy API's `catalogVersion`. The Examples package is not a course;
+its projects are `content/academy-examples.json`. Refresh the lesson JSON,
+lesson media, learning paths and Examples with:
 
 ```sh
 python3 scripts/sync-course-content.py /path/to/crabrix-courses
 pnpm build
 ```
+
+The script refuses a course in the source checkout that it does not publish.
+`tests/catalog-consistency.test.mjs` decodes the app's bundled
+`Crabrix/Resources/ActiveCourseCatalog/catalog.v1.json` and fails when one of
+its courses (other than Examples) is missing or older on the site, or when a
+learning path, bridge credit or practice copy names a missing lesson.
+
+Visible counts are computed from the snapshot, never typed into a page
+(`lib/catalog-counts.ts`; legacy HTML uses `<span data-count="rust-lessons">`):
+courses (learning courses, Atlas and bridge courses included), Rust lessons,
+Atlas steps (patterns × 3), code-checked practices (Cargo labs, exact-output
+challenges and diagnostic repairs the app checks by compiling and running the
+learner's code) and Examples projects.
 
 Lesson sources and images live under `content/`, never `public/`. The complete
 Academy is public without registration: explanation, code, exercises, answers,

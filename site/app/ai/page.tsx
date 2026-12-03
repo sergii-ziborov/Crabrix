@@ -2,7 +2,7 @@ import Link from "next/link";
 import { pageMetadata, breadcrumbs } from "@/lib/seo";
 import { StructuredData } from "@/components/structured-data";
 import { SyntaxCode } from "@/components/SyntaxCode";
-import download from "@/lib/mcp-download.json";
+import { sdkRelease as download } from "@/lib/sdk-release";
 import { screenshotAsset } from "@/lib/screenshots";
 import "./mcp.css";
 
@@ -21,8 +21,10 @@ export default function ConnectAIPage() {
       <div><p className="eyebrow">Your AI. Your editor. One shared Playground.</p>
         <h1>Ask your agent.<br /><span className="mcp-gradient">See it in Crabrix.</span></h1>
         <p className="lede">Give your agent its own link to an end-to-end encrypted Rust workspace. It edits next to you in the browser or the Crabrix app, and code runs on your device only when you allow it. Works with Claude, Codex, Cursor, Grok and other MCP clients.</p>
-        <div className="cta-row"><a className="btn" href={download.url} download>Download SDK + MCP ↓</a><a className="btn ghost" href="#setup">Set up MCP →</a></div>
-        <p className="mcp-download-note">v{download.version} · {download.sizeLabel} · Node.js 22+ · MIT SDK code · no account</p>
+        <div className="cta-row">{download.archive
+          ? <a className="btn" href={download.archive.url} download>Download SDK + MCP ↓</a>
+          : <a className="btn" href={download.npmUrl} target="_blank" rel="noreferrer">SDK + MCP on npm ↗</a>}<a className="btn ghost" href="#setup">Set up MCP →</a></div>
+        <p className="mcp-download-note">v{download.version}{download.archive ? ` · ${download.archive.sizeLabel}` : ""} · Node.js 22+ · MIT SDK code · no account</p>
       </div>
       <div className="mcp-preview" aria-label="Illustration of an agent editing a shared Rust project">
         <div className="mcp-example-label">Example workflow</div>
@@ -57,7 +59,7 @@ export default function ConnectAIPage() {
       </div>
       <div className="mcp-browser-capture"><ProductCapture name="playground-shared-browser" width={1440} height={1000} alt="Current web Playground showing a named source selection from the Crabrix SDK" caption="5 November · browser: the same SDK selection reaches the live editor. Editing source does not run it. The temporary demo room was ended after capture." /></div>
     </section>
-    <section id="new" className="mcp-section"><div className="eyebrow">New in {download.version}</div><h2>Your agent can teach you Rust.</h2>
+    <section id="new" className="mcp-section"><div className="eyebrow">Since 0.6.0</div><h2>Your agent can teach you Rust.</h2>
       <div className="mcp-feature-grid">
         <article className="mcp-feature"><span aria-hidden="true">✎</span><h3>Crabrix Academy over MCP</h3><p>Read-only <code>crabrix_academy_*</code> tools find real lessons, exercises, hints, Examples and learning paths. Your agent teaches; you write the code.</p></article>
         <article className="mcp-feature"><span aria-hidden="true">☁</span><h3>Remote or local</h3><p>Add <code>https://crabrix.com/mcp/academy</code> as a remote MCP server with no sign-in, or run <code>npx -y crabrix@{download.version} academy</code>. Room tools and agent links work exactly as before.</p></article>
@@ -114,8 +116,12 @@ export default function ConnectAIPage() {
       <article className="mcp-feature"><span aria-hidden="true">◇</span><h3>Inspect actual work</h3><p>Build never runs main. Run and Debug return an owned job; your assistant reads its real status and paged output. Debug supports String, Vec and concrete local structures, stepping and breakpoints. Jobs stop after two minutes including pauses. Source changes stop stale work; backgrounding, disconnect or expiry revoke permission.</p></article>
       <article className="mcp-feature"><span aria-hidden="true">↗</span><h3>Output travels. Execution stays.</h3><p>A supported shared-profile Run can add a reported output preview to another participant’s Output panel. Your compiler and debugger stay idle, and the report cannot award lesson progress or verify your project. Previews are bounded and may truncate; full owned output stays on the executing client. Manual browser Cargo results stay local, outside this manifest-free MCP profile. The native app keeps its separate offline Cargo and Rust + Web features.</p></article>
     </div><p className="section-lede">The relay carries encrypted messages only. Code, comments and program output remain untrusted project data. No arbitrary watch expressions, implicit toolchain/package downloads, private files, stdin or host environment enter the MCP execution profile.</p></section>
-    <section className="mcp-section mcp-download-panel"><div><div className="eyebrow">Crabrix SDK + MCP · v{download.version}</div><h2>Bring your AI into the room.</h2><p>A JavaScript/TypeScript library and MCP executable, with Rust and Go bindings in the public repository. No model subscription or API key is included.</p></div><div className="cta-row"><a className="btn" href={download.url} download>Download bridge ↓</a><Link className="btn ghost" href="/playground/">Open Playground →</Link></div>
-      <details><summary>Verify your download</summary><p>SHA-256</p><code className="mcp-digest">{download.sha256}</code><p><a href={download.noticesURL}>Third-party notices</a> · <a href={download.licenseURL}>MIT code license</a> · <a href={download.assetsLicenseURL}>Brand and screenshot terms</a></p></details>
+    <section className="mcp-section mcp-download-panel"><div><div className="eyebrow">Crabrix SDK + MCP · v{download.version}</div><h2>Bring your AI into the room.</h2><p>A JavaScript/TypeScript library and MCP executable, with Rust and Go bindings in the public repository. No model subscription or API key is included.</p></div><div className="cta-row">{download.archive
+        ? <a className="btn" href={download.archive.url} download>Download bridge ↓</a>
+        : <a className="btn" href={download.npmUrl} target="_blank" rel="noreferrer">crabrix@{download.version} on npm ↗</a>}<Link className="btn ghost" href="/playground/">Open Playground →</Link></div>
+      {download.archive
+        ? <details><summary>Verify your download</summary><p>SHA-256</p><code className="mcp-digest">{download.archive.sha256}</code><p><a href={download.archive.noticesURL}>Third-party notices</a> · <a href={download.archive.licenseURL}>MIT code license</a> · <a href={download.archive.assetsLicenseURL}>Brand and screenshot terms</a></p></details>
+        : <p className="mcp-small">Third-party notices, the MIT code license and the brand and screenshot terms are in the package and the <a href={download.repository} target="_blank" rel="noreferrer">public repository</a>.</p>}
     </section>
   </div>;
 }

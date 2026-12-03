@@ -1,8 +1,13 @@
 Three new courses for building your own app:
-- Tokio in Practice: bound a queue, see where the producer waits, and shut down without losing a message.
-- SQLite for Your App: migrate a schema without losing rows, and choose a composite index using EXPLAIN QUERY PLAN.
-- Axum: build a router with State and Path, and test 200, 404 and 409 responses in memory.
+- Tokio in Practice (22 lessons): bound a queue, share state across tasks, run a worker pool, retry within a budget, and shut down without losing a message.
+- SQLite for Your App (21 lessons): migrate a schema without losing rows, choose indexes with EXPLAIN QUERY PLAN, and use joins, window functions, triggers, JSON and full-text search.
+- Axum (21 lessons): routers, extractors and state, then a complete API with CRUD, pagination and tests, all in memory.
+Each starts with a "Why" lesson that compares it with the usual alternatives, using measured numbers.
+
+Every course now opens with an overview of what you will learn.
 
 New project templates: Tokio Tasks, Axum Router (in memory) and SQLite App. The terminal now offers one-tap commands for each project.
 
 SQLite databases are now part of your project: create one from the file list, browse tables, edit rows, check the schema and run SQL.
+
+Fixes: swiping on code scrolls the code instead of turning the lesson page; a newly downloaded course stays in view; lesson titles on the course path are no longer cut off.

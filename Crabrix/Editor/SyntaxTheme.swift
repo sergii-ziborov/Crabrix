@@ -114,6 +114,37 @@ enum SyntaxTheme {
     }
 }
 
+/// Frames of the views inside `HorizontalScrollRegions.space` that scroll sideways
+/// themselves. A screen that pages with a horizontal swipe ignores swipes that
+/// start in one, so scrolling a long line of code does not turn the page.
+enum HorizontalScrollRegions {
+    static let space = "horizontal-scroll-regions"
+
+    final class Box {
+        var frames: [CGRect] = []
+    }
+
+    struct Key: PreferenceKey {
+        static let defaultValue: [CGRect] = []
+        static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
+            value.append(contentsOf: nextValue())
+        }
+    }
+}
+
+extension View {
+    func reportsHorizontalScrollRegion() -> some View {
+        background {
+            GeometryReader { proxy in
+                Color.clear.preference(
+                    key: HorizontalScrollRegions.Key.self,
+                    value: [proxy.frame(in: .named(HorizontalScrollRegions.space))]
+                )
+            }
+        }
+    }
+}
+
 /// A read-only, syntax-highlighted code sample.
 struct HighlightedCodeBlock: View {
     let code: String
@@ -132,6 +163,7 @@ struct HighlightedCodeBlock: View {
                 .padding(14)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .reportsHorizontalScrollRegion()
         .background(SyntaxTheme.background, in: RoundedRectangle(cornerRadius: 14))
         .overlay {
             RoundedRectangle(cornerRadius: 14).stroke(CrabrixTheme.border.opacity(0.7))

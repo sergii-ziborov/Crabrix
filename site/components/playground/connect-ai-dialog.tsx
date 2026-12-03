@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Awareness } from "y-protocols/awareness";
 import type { CreatedPlayground, PlaygroundLink } from "@/lib/playground-session";
 import { agentLink, fetchAgentAccess } from "@/lib/playground-agent";
-import download from "@/lib/mcp-download.json";
+import { sdkRelease as download } from "@/lib/sdk-release";
 
 const AGENT_LINK_PLACEHOLDER = "<agent link>";
 const SERVER = "crabrix-room";

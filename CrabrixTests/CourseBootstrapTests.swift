@@ -56,7 +56,15 @@ final class CourseBootstrapTests: XCTestCase {
         let installed = try await bootstrap.activateBundledBaseline(for: .newLearner)
         XCTAssertTrue(installed.courses.isEmpty)
         let activeCatalog = try bootstrap.bundledCatalog()
-        XCTAssertEqual(activeCatalog.courses.count, 13)
+        XCTAssertEqual(activeCatalog.courses.count, 15, "Tokio and Axum list 1.1.0 and 1.2.0")
+        for course in ["tokio", "axum"] {
+            let harnessed = try XCTUnwrap(activeCatalog.courses.first { $0.courseID == course && $0.contentVersion == "1.2.0" })
+            XCTAssertTrue(harnessed.requiredCapabilities.contains("cargo-harness-v1"), course)
+            XCTAssertEqual(harnessed.minimumAppVersion, "1.2.3", course)
+            XCTAssertEqual(CourseUpdatePlanner.latestCompatible(in: activeCatalog, appVersion: SemanticVersion("1.2.3")!)["\(course)|en"]?.contentVersion, "1.2.0")
+            XCTAssertEqual(CourseUpdatePlanner.latestCompatible(in: activeCatalog, appVersion: SemanticVersion("1.2.2")!)["\(course)|en"]?.contentVersion, "1.1.0",
+                           "an app without the harness keeps the 1.1.0 pack")
+        }
         for course in ["tokio", "sqlite", "axum"] {
             let entry = try XCTUnwrap(activeCatalog.courses.first { $0.courseID == course }, course)
             XCTAssertEqual(entry.requiredCapabilities.sorted(),

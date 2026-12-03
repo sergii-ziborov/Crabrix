@@ -2,6 +2,7 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { PlaygroundDocument } from './playground-document';
+import { catalogCounts, type CatalogCounts } from "./catalog-counts";
 
 export type BridgeLanguage = "c" | "javascript" | "typescript";
 export type LessonBridge = {
@@ -64,12 +65,21 @@ export type Lesson = {
 
 export type Unit = { id: string; title: string; subtitle: string; order: number; lessons: Lesson[] };
 export type Course = { id: string; title: string; subtitle: string; level: string; order: number; units: Unit[] };
+/** content/courses.json, written by scripts/sync-course-content.py. Count definitions: lib/catalog-counts.ts. */
 export type CourseSnapshot = {
   source: string;
   sourceCommit: string;
+  /** Branch of the course checkout the snapshot came from, when it was not detached. */
+  sourceRef?: string;
+  catalogVersion: string;
   courseCount: number;
   lessonCount: number;
   rustLessonCount: number;
+  atlas: { courseId: string; methodCount: number; patternCount: number; stepsPerPattern: number; stepCount: number };
+  codeCheckedPracticeCount: number;
+  rustCodeCheckedPracticeCount: number;
+  /** In the app catalog next to the courses, but not a course: its projects are content/academy-examples.json. */
+  examplesPackage: { id: string; title: string; contentVersion: string; projectCount: number };
   courses: Course[];
 };
 
@@ -78,6 +88,11 @@ let snapshot: CourseSnapshot | undefined;
 export function courseSnapshot(): CourseSnapshot {
   snapshot ??= JSON.parse(readFileSync(join(process.cwd(), "content", "courses.json"), "utf8")) as CourseSnapshot;
   return snapshot;
+}
+
+/** Published counts, computed from the snapshot; see lib/catalog-counts.ts for their definitions. */
+export function publishedCounts(): CatalogCounts {
+  return catalogCounts(courseSnapshot());
 }
 
 export function courseById(id: string): Course | undefined {

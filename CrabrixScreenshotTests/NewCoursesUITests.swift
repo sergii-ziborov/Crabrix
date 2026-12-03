@@ -9,9 +9,9 @@ final class NewCoursesUITests: XCTestCase {
     func testDownloadAndOpenTokioSQLiteAndAxum() throws {
         continueAfterFailure = true
         let courses: [(id: String, offer: String, lessons: Int, lab: String)] = [
-            ("tokio", "Tokio in Practice", 12, "tokio-producer-consumer-lab"),
-            ("sqlite", "SQLite for Your App", 11, "sqlite-migrate-v2"),
-            ("axum", "Axum", 11, "axum-task-service"),
+            ("tokio", "Tokio in Practice", 22, "tokio-producer-consumer-lab"),
+            ("sqlite", "SQLite for Your App", 21, "sqlite-migrate-v2"),
+            ("axum", "Axum", 21, "axum-task-service"),
         ]
         for course in courses {
             launch(["-CrabrixTab", "learn"])

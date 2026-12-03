@@ -342,6 +342,28 @@ test("T48 the public descriptor carries no room secrets and one source of versio
   assert.doesNotMatch(page, /npm install -g crabrix/, "installing must not require a global package and a plugin");
 });
 
+test("one SDK version for every install line, the Academy setup and llms.txt", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { createHash } = await import("node:crypto");
+  const { SDK_VERSION, sdkRelease } = await import("../lib/sdk-release.ts");
+  const { ACADEMY_SDK_VERSION } = await import("../lib/ai-learning.ts");
+  const { default: release } = await import("../lib/mcp-download.json", { with: { type: "json" } });
+  assert.equal(SDK_VERSION, release.version);
+  assert.equal(ACADEMY_SDK_VERSION, SDK_VERSION);
+  assert.deepEqual([sdkRelease.rust.version, sdkRelease.go.version], [SDK_VERSION, `v${SDK_VERSION}`]);
+  const llms = readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8");
+  assert.ok(llms.includes(`crabrix@${SDK_VERSION}`));
+  for (const [, version] of llms.matchAll(/crabrix@(\d+\.\d+\.\d+)/g)) assert.equal(version, SDK_VERSION, "public/llms.txt");
+  for (const file of ["../app/ai/page.tsx", "../app/guide/page.tsx", "../app/learn/with-ai/page.tsx", "../components/playground/connect-ai-dialog.tsx", "../lib/ai-learning.ts", "../lib/ai-bootstrap.ts"]) {
+    assert.doesNotMatch(readFileSync(new URL(file, import.meta.url), "utf8"), /crabrix@\d|mcp-download\.json/, file);
+  }
+  if (sdkRelease.archive) {
+    const bytes = readFileSync(new URL(`../public${sdkRelease.archive.url}`, import.meta.url));
+    assert.equal(bytes.length, sdkRelease.archive.bytes);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), sdkRelease.archive.sha256);
+  }
+});
+
 test("the handoff keeps its existing schema and the task stays separate", async () => {
   // The dialog module is a client component, so this reads the format it must keep.
   const source = (await import("node:fs")).readFileSync(new URL("../components/playground/connect-ai-dialog.tsx", import.meta.url), "utf8");

@@ -32,7 +32,7 @@ final class SQLiteBrowserConnection {
     init(url: URL) throws {
         self.url = url
         let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_NOFOLLOW | SQLITE_OPEN_FULLMUTEX
-        guard sqlite3_open_v2(url.path, &handle, flags, nil) == SQLITE_OK else {
+        guard sqlite3_open_v2(Self.openablePath(url), &handle, flags, nil) == SQLITE_OK else {
             let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? "Cannot open database."
             sqlite3_close(handle); handle = nil
             throw SQLiteBrowserFailure(message)
@@ -44,6 +44,22 @@ final class SQLiteBrowserConnection {
     }
 
     deinit { sqlite3_close(handle) }
+
+    /// The path handed to SQLite: the folder made canonical, the file name kept.
+    ///
+    /// SQLITE_OPEN_NOFOLLOW refuses a symbolic link anywhere in the path, and on
+    /// iPhone the app's container lives under `/var`, which links to
+    /// `/private/var`; every database failed with "unable to open database
+    /// file" there (the simulator's paths have no link, so tests passed). The
+    /// folder is resolved with realpath(3) — Foundation's resolvingSymlinksInPath
+    /// strips `/private` again — while the file itself must still not be a link.
+    static func openablePath(_ url: URL) -> String {
+        let folder = url.deletingLastPathComponent().path
+        guard let resolved = realpath(folder, nil) else { return url.path }
+        defer { free(resolved) }
+        return URL(fileURLWithPath: String(cString: resolved), isDirectory: true)
+            .appending(path: url.lastPathComponent).path
+    }
 
     /// Opens `url`, runs `body` and closes the connection again.
     static func with<T>(_ url: URL, _ body: (SQLiteBrowserConnection) throws -> T) throws -> T {
@@ -122,6 +138,24 @@ final class SQLiteBrowserConnection {
         }
         result.changes = Int(sqlite3_total_changes64(handle) - before)
         return result
+    }
+
+    /// The first statement of `sql` and the text after it, split by SQLite's own
+    /// parser, so semicolons inside strings and comments are not mistaken for ends.
+    func splitFirstStatement(_ sql: String) throws -> (first: String, rest: String) {
+        guard let handle else { throw SQLiteBrowserFailure("The database is closed.") }
+        guard !sql.contains("\0") else { throw SQLiteBrowserFailure("SQL cannot contain NUL characters.") }
+        let bytes = Array(sql.utf8CString)
+        return try bytes.withUnsafeBufferPointer { buffer in
+            guard let start = buffer.baseAddress else { return ("", "") }
+            var statement: OpaquePointer?, tail: UnsafePointer<CChar>?
+            guard sqlite3_prepare_v2(handle, start, -1, &statement, &tail) == SQLITE_OK else { throw failure() }
+            sqlite3_finalize(statement)
+            let offset = tail.map { start.distance(to: $0) } ?? (bytes.count - 1)
+            let firstBytes = buffer[..<offset].map { UInt8(bitPattern: $0) }
+            let restBytes = buffer[offset..<(bytes.count - 1)].map { UInt8(bitPattern: $0) }
+            return (String(decoding: firstBytes, as: UTF8.self), String(decoding: restBytes, as: UTF8.self))
+        }
     }
 
     /// Runs SQL typed in the SQL tab. A transaction left open is rolled back,

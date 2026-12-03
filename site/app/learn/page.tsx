@@ -1,14 +1,16 @@
 import { pageMetadata, pageUrl } from "@/lib/seo";
 import { StructuredData } from "@/components/structured-data";
 import Link from "next/link";
-import { courseSnapshot, courseLessons, isBridgeCourse } from "@/lib/courses";
+import { courseSnapshot, courseLessons, isBridgeCourse, publishedCounts } from "@/lib/courses";
 import { bridgeAudience } from "@/lib/bridges";
 import { CourseIcon } from "@/components/course-icon";
 import { aiLearningEnabled } from "@/lib/flags";
 import { AIFeedback, AIPageView } from "@/components/ai-learning-client";
 import { FEEDBACK_MAIL } from "@/lib/ai-learning";
 
-export const metadata = pageMetadata({"title": `Learn Rust Free: ${courseSnapshot().lessonCount} Lessons and Algorithm Atlas Steps`, "description": "Start Rust Basics, ownership, Cargo and algorithms with clear examples and infographics. Read complete lessons, code and exercises without registration.", "path": "/learn/"});
+const counts = publishedCounts();
+
+export const metadata = pageMetadata({"title": `Learn Rust Free: ${counts.rustLessons} Lessons and ${counts.atlasSteps} Algorithm Atlas Steps`, "description": "Learn Rust Basics, ownership, Cargo, Tokio, SQLite, Axum and algorithms with examples and infographics. Complete lessons, code and exercises, no registration.", "path": "/learn/"});
 
 export default function LearnPage() {
   const snapshot = courseSnapshot();
@@ -25,8 +27,8 @@ export default function LearnPage() {
       <div className="page-intro">
         <p className="eyebrow">The Crabrix Academy · free on the web</p>
         <h1>Learn Rust, one real idea at a time.</h1>
-        <p className="lede">Read all {snapshot.rustLessonCount} guided Rust lessons and 600 Algorithm Atlas steps for free, with complete explanations, code and infographics. No registration required. The app adds offline reading, editable projects, local compilation, practice and progress.</p>
-        <p className="card-meta">{snapshot.courseCount} courses · {snapshot.lessonCount} lessons and steps · same curriculum as the app · free without registration</p>
+        <p className="lede">Read all {counts.rustLessons} guided Rust lessons in {counts.rustCourses} courses and the Algorithm Atlas&rsquo;s {counts.atlasSteps} steps ({counts.atlasPatterns} patterns, {counts.atlasStepsPerPattern} steps each) for free, with complete explanations, code and infographics. No registration required. The app adds offline reading, editable projects, local compilation, practice and progress, and checks {counts.codeCheckedPractices} practices by compiling and running your code.</p>
+        <p className="card-meta">{counts.courses} courses · {counts.rustLessons} lessons · {counts.atlasSteps} Atlas steps · same curriculum as the app · free without registration</p>
       </div>
       {bridges.length > 0 && <section className="bridge-entry" aria-labelledby="coming-from">
         <h2 id="coming-from">Already write C or Node.js? Start from what you know.</h2>

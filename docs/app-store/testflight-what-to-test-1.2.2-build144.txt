@@ -1,0 +1,10 @@
+Crabrix 1.2.2 build 144: longer Tokio, SQLite and Axum courses, course overviews and Learn fixes.
+
+Please check:
+- Learn: Tokio in Practice now has 22 lessons, SQLite for Your App 21 and Axum 21. If you already downloaded one, tap Update; progress stays. Each course starts with a "Why" lesson comparing it with the usual alternatives (Next.js, Express, PostgreSQL, OS threads), with numbers measured on a Mac.
+- Try a new lab, for example "A Worker Pool: Fan-out and Fan-in" (Tokio), "Running Totals and Rankings with Window Functions" (SQLite) or "Lab: A CRUD Store with 201, 204, 404 and 409" (Axum).
+- Open any course: "About this course" under Start course. Tap "What you'll learn and why" for outcomes and, in Tokio, Axum and SQLite, why this library and a comparison.
+- Lessons: swipe sideways on a code block. It scrolls the code and no longer turns the page. Swiping on text still turns it.
+- Download a course from Explore courses: when it finishes, the list scrolls to it in My courses and outlines it.
+- The course path shows full lesson titles on up to two lines, without the lesson number in front.
+- Dark mode and large text sizes.

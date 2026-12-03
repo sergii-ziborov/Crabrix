@@ -175,7 +175,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sergiiziborov.Crabrix
         PRODUCT_NAME: Crabrix
-        MARKETING_VERSION: 1.2.2
+        MARKETING_VERSION: 1.2.3
         CURRENT_PROJECT_VERSION: 135
         CODE_SIGN_ENTITLEMENTS: Crabrix/Crabrix.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -222,7 +222,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sergiiziborov.Crabrix.Share
         PRODUCT_NAME: CrabrixShare
-        MARKETING_VERSION: 1.2.2
+        MARKETING_VERSION: 1.2.3
         CURRENT_PROJECT_VERSION: 135
         CODE_SIGN_ENTITLEMENTS: CrabrixShare/CrabrixShare.entitlements
         CODE_SIGN_STYLE: Automatic
@@ -383,6 +383,17 @@ schemes:
         - name: CrabrixScreenshotTests
           selectedTests:
             - NewCoursesUITests
+  CrabrixLearnFeedbackGate:
+    build:
+      targets:
+        Crabrix: all
+        CrabrixScreenshotTests: [test]
+    test:
+      gatherCoverageData: false
+      targets:
+        - name: CrabrixScreenshotTests
+          selectedTests:
+            - LearnFeedbackUITests
   CrabrixBuildWorkspaceGate:
     build:
       targets:

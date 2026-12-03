@@ -11,6 +11,7 @@ struct LearnPathView: View {
     /// "Known from C" for lessons credited by a bridge lesson.
     var creditLabels: [String: String] = [:]
     var unlockScope: RustLessonProgression.UnlockScope = .course
+    var overview: CourseOverview? = nil
     let onResetProgress: () -> Void
     let onOpenLesson: (RustLesson) -> Void
 
@@ -72,6 +73,15 @@ struct LearnPathView: View {
                     .foregroundStyle(CrabrixTheme.coral)
                 }
 
+                if let overview {
+                    CourseOverviewCard(
+                        overview: overview,
+                        lessonCount: lessons.count,
+                        totalMinutes: lessons.reduce(0) { $0 + $1.minutes },
+                        theme: courseTheme
+                    )
+                }
+
                 ForEach(units) { unit in
                     LearningUnitMap(
                         unit: unit,
@@ -112,6 +122,141 @@ struct LearnPathView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Lessons and answers restart. Projects and earned rewards stay.")
+        }
+    }
+}
+
+/// "About this course" under the progress card: a short description first, the
+/// rest (outcomes, why this library, the comparison) one tap away so the path
+/// stays near the top.
+struct CourseOverviewCard: View {
+    let overview: CourseOverview
+    let lessonCount: Int
+    let totalMinutes: Int
+    let theme: RustCourseTheme
+    @State private var isExpanded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("ABOUT THIS COURSE")
+                    .font(.caption2.monospaced().bold())
+                    .foregroundStyle(theme.primaryColor)
+                Spacer(minLength: 8)
+                Text("\(lessonCount) lessons · ~\(Self.duration(totalMinutes))")
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(CrabrixTheme.muted)
+            }
+
+            Text(overview.about)
+                .font(.subheadline)
+                .foregroundStyle(CrabrixTheme.primary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if isExpanded {
+                section("YOU WILL BE ABLE TO") {
+                    ForEach(overview.outcomes, id: \.self) { outcome in
+                        Label(outcome, systemImage: "checkmark.circle.fill")
+                            .labelStyle(OverviewBulletStyle(tint: theme.primaryColor))
+                    }
+                }
+
+                if !overview.why.isEmpty {
+                    section(overview.comparison.map { "WHY \($0.subject.uppercased())" } ?? "WHY THIS") {
+                        ForEach(overview.why, id: \.self) { reason in
+                            Text(reason)
+                                .font(.subheadline)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+
+                if let comparison = overview.comparison {
+                    section("\(comparison.subject.uppercased()) VS \(comparison.alternative.uppercased())") {
+                        ForEach(comparison.rows, id: \.aspect) { row in
+                            comparisonRow(row, comparison: comparison)
+                        }
+                    }
+                }
+
+                if let footnote = overview.footnote {
+                    Text(footnote)
+                        .font(.caption)
+                        .foregroundStyle(CrabrixTheme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            Button {
+                withAnimation(.easeInOut(duration: 0.25)) { isExpanded.toggle() }
+            } label: {
+                Label(isExpanded ? "Show less" : "What you'll learn and why",
+                      systemImage: isExpanded ? "chevron.up" : "chevron.down")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(theme.primaryColor)
+            .accessibilityIdentifier("course-overview-toggle")
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(CrabrixTheme.panel, in: CrabrixCardShape(cornerRadius: 20))
+        .overlay { CrabrixCardShape(cornerRadius: 20).stroke(CrabrixTheme.border, lineWidth: 1) }
+    }
+
+    private func section<Content: View>(_ title: String,
+                                        @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.caption2.monospaced().bold())
+                .foregroundStyle(CrabrixTheme.muted)
+            content()
+        }
+        .foregroundStyle(CrabrixTheme.primary)
+    }
+
+    /// Stacked rather than a three-column table, which left each cell a few
+    /// words wide on a phone.
+    private func comparisonRow(_ row: CourseOverview.Row,
+                               comparison: CourseOverview.Comparison) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(row.aspect)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(CrabrixTheme.muted)
+            comparisonValue(comparison.subject, row.subject, tint: theme.primaryColor)
+            comparisonValue(comparison.alternative, row.alternative, tint: CrabrixTheme.muted)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(CrabrixTheme.raised, in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func comparisonValue(_ name: String, _ value: String, tint: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(name)
+                .font(.caption2.monospaced().bold())
+                .foregroundStyle(tint)
+                .frame(width: 92, alignment: .leading)
+            Text(value)
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    static func duration(_ minutes: Int) -> String {
+        guard minutes >= 60 else { return "\(minutes) min" }
+        let hours = Double(minutes) / 60
+        return hours < 10 ? String(format: "%.1f h", hours) : "\(Int(hours.rounded())) h"
+    }
+}
+
+private struct OverviewBulletStyle: LabelStyle {
+    let tint: Color
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            configuration.icon.font(.caption).foregroundStyle(tint)
+            configuration.title.font(.subheadline).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -476,17 +621,15 @@ private struct LessonMapNode: View {
 
     private var lessonLabel: some View {
         VStack(alignment: labelToRight ? .leading : .trailing, spacing: 5) {
-            HStack(spacing: 6) {
-                if !labelToRight { Spacer(minLength: 0) }
-                Text("\(lessonNumber)")
-                    .font(.caption2.monospaced().bold())
-                    .foregroundStyle(state.tint(palette: palette))
-                Text(lesson.title)
-                    .font(.subheadline.bold())
-                    .foregroundStyle(state == .locked ? CrabrixTheme.muted : CrabrixTheme.primary)
-                    .lineLimit(1)
-                if labelToRight { Spacer(minLength: 0) }
-            }
+            // No lesson number in front: the path already shows the order, and
+            // the number cost the title the room it needed, so most titles were
+            // cut after a word or two. Read by VoiceOver from the button label.
+            Text(lesson.title)
+                .font(.subheadline.bold())
+                .foregroundStyle(state == .locked ? CrabrixTheme.muted : CrabrixTheme.primary)
+                .multilineTextAlignment(labelToRight ? .leading : .trailing)
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: labelToRight ? .leading : .trailing)
 
             Text(lesson.concept)
                 .font(.caption)
@@ -684,9 +827,13 @@ enum LessonMapLayout {
         return clamp(width * trailFraction(at: index), minimum, maximum)
     }
 
+    /// All the room beside a node, up to a readable maximum. A fixed share of the
+    /// width (43%) left phone titles about 150 pt, cut after a word or two.
     static func labelWidth(for width: CGFloat) -> CGFloat {
         let available = max(0, width - edgeInset * 2)
-        return min(210, available, max(112, width * 0.43))
+        let besideNode = width - edgeInset - nodeCenterX(width: width, index: 0)
+            - nodeDiameter / 2 - labelGap
+        return min(260, available, max(112, besideNode))
     }
 
     static func labelCenterX(

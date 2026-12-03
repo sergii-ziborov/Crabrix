@@ -10,6 +10,9 @@ const courseDescriptions: Record<string, string> = {
   "rust-for-c-developers": "Learn Rust from C: malloc/free vs ownership, pointers vs references, tagged unions vs enums, errno vs Result. Each lesson puts C next to Rust.",
   "rust-for-nodejs-developers": "Learn Rust from JavaScript and TypeScript: undefined vs Option, try/catch vs Result, array methods vs iterators, npm vs Cargo, Promises vs futures.",
   interview: "Prepare for Rust interviews with 52 topics on ownership, async, API design, systems and live coding. Study worked examples and exercises for free, without registration.",
+  tokio: "Learn Tokio in practice: bounded queues, shared state, fan-out, worker pools, retries and shutdown without lost messages. Complete Rust labs, free.",
+  sqlite: "Use SQLite from a Rust app: constraints, joins, window functions, migrations that keep data, provable indexes, triggers, JSON and full-text search. Free.",
+  axum: "Build HTTP services with Axum: routers, extractors, shared state, errors and a complete tested API, all in memory. Read every lesson and lab for free.",
 };
 
 export function courseDescription(course: Course): string {

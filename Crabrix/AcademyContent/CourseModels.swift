@@ -150,6 +150,11 @@ struct CourseOutputMatcherDTO: Decodable, Sendable {
     }
 }
 
+struct CourseHarnessDTO: Decodable, Sendable {
+    let source: String
+    let verdict: String
+}
+
 struct CourseEvidenceDTO: Decodable, Sendable {
     let kind: String
     let expectedOutput: CourseOutputMatcherDTO?
@@ -159,6 +164,7 @@ struct CourseEvidenceDTO: Decodable, Sendable {
     let requiredSourceFragments: [String]?
     let forbiddenSourceFragments: [String]?
     let correctAnswer: Int?
+    let harness: CourseHarnessDTO?
 
     func runtimeEvidence() throws -> LessonEvidence {
         switch kind {
@@ -166,8 +172,19 @@ struct CourseEvidenceDTO: Decodable, Sendable {
             guard let expectedOutput, let requiresSourceChange, let requiredFiles else {
                 throw CoursePackError.manifestMismatch("compilerRun evidence")
             }
+            var cargoHarness: LessonCargoHarness?
+            if let harness {
+                let candidate = LessonCargoHarness(source: harness.source, verdict: harness.verdict)
+                // A harness the app cannot instrument would never pass; refuse the pack instead.
+                guard LessonHarnessNonce.instrument(verificationSource: harness.source,
+                                                    expectedOutput: harness.verdict, nonce: "probe") != nil,
+                      requiredFiles.contains(LessonCargoHarness.entryFile)
+                else { throw CoursePackError.manifestMismatch("compilerRun harness") }
+                cargoHarness = candidate
+            }
             return .compilerRun(expectedOutput: try expectedOutput.runtimeMatcher(),
-                                requiresSourceChange: requiresSourceChange, requiredFiles: requiredFiles)
+                                requiresSourceChange: requiresSourceChange, requiredFiles: requiredFiles,
+                                harness: cargoHarness)
         case "repair":
             guard let removesDiagnostic, let expectedOutput, let requiredSourceFragments else {
                 throw CoursePackError.manifestMismatch("repair evidence")

@@ -325,6 +325,8 @@ final class CompilerViewModel: ObservableObject {
     /// and has no eviction, so a new token on every Run would rebuild unchanged code
     /// and leave another artifact behind each time. The learner never sees it either way.
     private var activeLessonHarnessNonce = LessonHarnessNonce.make()
+    /// Why a Cargo lab's check could not be wired into the last graded Run.
+    private var pendingHarnessProblem: String?
     @Published private(set) var playgroundSession: PlaygroundLiveSession?
     @Published private(set) var playgroundRuntime: PlaygroundRuntimeHost?
     @Published private(set) var playgroundStatus = ""
@@ -1441,6 +1443,10 @@ final class CompilerViewModel: ObservableObject {
         mode: Activity
     ) -> (project: (entryPath: String, main: String, supporting: [String: String]), harness: LessonHarnessNonce.Run?) {
         guard mode != .testing else { return (project, nil) }
+        if mode == .running, activeLessonID != nil,
+           case let .compilerRun(_, _, _, harness?) = activeLessonContent?.evidence {
+            return cargoLessonCompilation(of: project, harness: harness)
+        }
         var snapshot = compilerProjectSnapshot(from: project)
         guard mode == .running, activeLessonID != nil, let challenge = activeLessonContent?.challenge,
               let instrumented = LessonHarnessNonce.instrument(
@@ -1450,6 +1456,33 @@ final class CompilerViewModel: ObservableObject {
               ) else { return (snapshot, nil) }
         snapshot.main = instrumented.source
         return (snapshot, instrumented.run)
+    }
+
+    /// A graded Run of a Cargo lab compiles a private copy in which the lab's
+    /// own check (cargo-harness-v1) runs after the learner's `main`. When the
+    /// copy cannot be made, the Run goes ahead unchanged and the attempt fails,
+    /// because no harness verdict appears.
+    private func cargoLessonCompilation(
+        of project: (entryPath: String, main: String, supporting: [String: String]),
+        harness: LessonCargoHarness
+    ) -> (project: (entryPath: String, main: String, supporting: [String: String]), harness: LessonHarnessNonce.Run?) {
+        var copy = project
+        let entry = LessonCargoHarness.entryFile
+        guard let main = copy.entryPath == entry ? copy.main : copy.supporting[entry] else {
+            pendingHarnessProblem = "Keep src/main.rs: this lab's check runs with it."
+            return (project, LessonHarnessNonce.Run(nonce: activeLessonHarnessNonce, verdict: harness.verdict))
+        }
+        switch harness.instrument(main: main, nonce: activeLessonHarnessNonce) {
+        case let .success(instrumented):
+            if copy.entryPath == entry { copy.main = instrumented.main } else { copy.supporting[entry] = instrumented.main }
+            copy.supporting[LessonCargoHarness.checkFile] = instrumented.check
+            return (copy, instrumented.run)
+        case .failure(.missingMain):
+            pendingHarnessProblem = "Keep the lab's fn main() at the start of a line in src/main.rs; Crabrix's check runs after it."
+            return (project, LessonHarnessNonce.Run(nonce: activeLessonHarnessNonce, verdict: harness.verdict))
+        case .failure(.invalidHarness):
+            return (project, LessonHarnessNonce.Run(nonce: activeLessonHarnessNonce, verdict: harness.verdict))
+        }
     }
 
     private func compilerProjectSnapshot(
@@ -1977,6 +2010,7 @@ final class CompilerViewModel: ObservableObject {
     /// `credits` are the installed lessons a bridge lesson vouches for.
     func completeLesson(_ id: String, credits: [String] = []) {
         completedLessonIDs.insert(id)
+        LearningLinkController.shared.lessonCompleted(id)
         persistCompletedLessons()
         let credited = LessonCredits.completing(
             id, targets: credits, completed: completedLessonIDs, credited: creditedLessonIDs
@@ -3018,6 +3052,8 @@ final class CompilerViewModel: ObservableObject {
                 harnessCompleted: harnessCompleted
             )
             lessonEvidenceMessage = validation.detail
+            if let problem = pendingHarnessProblem, !validation.passed { lessonEvidenceMessage = problem }
+            pendingHarnessProblem = nil
             appendLessonAttemptEvidence(
                 lessonID: activeLessonID,
                 content: content,

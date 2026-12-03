@@ -653,6 +653,32 @@ final class TutorPlanMergeTests: XCTestCase {
         XCTAssertEqual(plan.assignments.map(\.lessonId), ["b", "c"])
     }
 
+    /// MCP-03: the app and the MCP server agree on assignment states.
+    func testCreditedAssignmentsCloseAndReviewsStayOpenUntilCompletedAgain() throws {
+        var plan = TutorPlan()
+        plan.apply(assign(["a", "b", "c"], at: "2026-11-24T10:00:00Z"))
+        let review = TutorMessage(kind: .assign, createdAt: date("2026-11-25T10:00:00Z"),
+                                  lessons: [.init(courseId: "basics", lessonId: "d", reason: nil, intent: "review")],
+                                  pathId: nil, goal: nil, concepts: [], note: nil, agent: "Claude")
+        plan.apply(review)
+        let completed: Set<String> = ["a", "d"], credited: Set<String> = ["b", "d"]
+        XCTAssertEqual(plan.assignments.map { $0.state(completed: completed, credited: credited) },
+                       [.reviewRequested, .completed, .credited, .pending])
+        XCTAssertEqual(plan.openAssignments(completed: completed, credited: credited).map(\.lessonId), ["d", "c"])
+        XCTAssertEqual(plan.doneCount(completed: completed, credited: credited), 2)
+        XCTAssertFalse(plan.lessonCompleted("d", at: date("2026-11-24T09:00:00Z")), "a completion before the review was assigned")
+        XCTAssertTrue(plan.lessonCompleted("d", at: date("2026-11-26T09:00:00Z")))
+        XCTAssertEqual(plan.openAssignments(completed: completed, credited: credited).map(\.lessonId), ["c"])
+
+        let raw = #"{"format":"crabrix.tutor-message","schemaVersion":1,"kind":"assign","createdAt":"2026-11-25T10:00:00Z","lessons":[{"courseId":"basics","lessonId":"x","intent":"review"},{"courseId":"basics","lessonId":"y","intent":"bogus"}]}"#
+        let catalog = LearningLinkCatalog(courses: [.init(id: "basics", title: "Basics", version: "1.0.0", lessonIDs: ["x", "y"])])
+        guard case let .success(decoded) = TutorMessageValidator.validate(Data(raw.utf8), catalog: catalog,
+                                                                         now: date("2026-11-26T00:00:00Z")) else {
+            return XCTFail("message rejected")
+        }
+        XCTAssertEqual(decoded.lessons.map(\.intent), ["review", nil])
+    }
+
     func testTheSameInboxMessageIsAppliedOnce() {
         var plan = TutorPlan()
         XCTAssertTrue(plan.apply(assign(["a"], at: "2026-11-24T10:00:00Z"), messageID: "m1"))

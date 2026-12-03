@@ -107,6 +107,10 @@ struct LessonDetailView: View {
     /// Keeping their footer state separate prevents an action from the previous
     /// step flashing over the next one while its geometry settles.
     @State private var footerVisibility: [Int: Bool] = [:]
+    /// Code blocks on the current page, which scroll sideways on their own. A
+    /// plain box, not observed: their frames move on every scrolled frame and
+    /// only the swipe reads them.
+    @State private var horizontalScrollRegions = HorizontalScrollRegions.Box()
     @State private var answerScrollVersion = 0
 
     private var brief: RustLessonBrief { lesson.brief(writing: writing, theme: courseTheme) }
@@ -178,9 +182,15 @@ struct LessonDetailView: View {
                 currentPage
                     .id(page)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .coordinateSpace(.named(HorizontalScrollRegions.space))
+                    .onPreferenceChange(HorizontalScrollRegions.Key.self) { horizontalScrollRegions.frames = $0 }
                     .simultaneousGesture(
-                        DragGesture(minimumDistance: 30)
+                        DragGesture(minimumDistance: 30, coordinateSpace: .named(HorizontalScrollRegions.space))
                             .onEnded { value in
+                                // A swipe that starts on code scrolls the code; it
+                                // used to turn the page at the same time.
+                                guard !horizontalScrollRegions.frames.contains(where: { $0.contains(value.startLocation) })
+                                else { return }
                                 let horizontal = value.translation.width
                                 guard abs(horizontal) > 70,
                                       abs(horizontal) > abs(value.translation.height) * 1.4

@@ -1,0 +1,14 @@
+The SQLite browser grows up:
+- Design tables: columns with primary key, NOT NULL, AUTOINCREMENT and STRICT, references to other tables, and indexes.
+- Rename, add and delete columns; rename, empty or drop tables. Long-press a row to duplicate or delete it.
+- Import a CSV or SQL file into a new or existing table.
+- Write SQL with syntax highlighting, and tap Explain to read the query plan.
+- See your tables and their relations in a diagram.
+
+Fixed: the database browser could not open databases on iPhone and iPad ("unable to open database file"). Every project database now opens.
+
+Tokio and Axum labs are now checked by Crabrix itself. After your program runs, a check you cannot edit tests what the lesson asks for, so printing the expected line is no longer enough. Your own output and assertions still show as before.
+
+Learn with AI: assignments your agent gave you count as done when a bridge course already credited the lesson, and agents can ask you to review a lesson.
+
+All existing progress, answers and projects are kept.

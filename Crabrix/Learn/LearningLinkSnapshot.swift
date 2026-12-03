@@ -96,6 +96,8 @@ enum LearningLinkSnapshot {
         let assignedAt: String
         let done: Bool
         let reason: String?
+        /// Only `review`; left out otherwise, so existing snapshots stay byte-identical.
+        var intent: String? = nil
 
         func encode(to encoder: Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
@@ -104,8 +106,9 @@ enum LearningLinkSnapshot {
             try container.encode(assignedAt, forKey: .assignedAt)
             try container.encode(done, forKey: .done)
             try container.encode(reason, forKey: .reason)
+            if let intent { try container.encode(intent, forKey: .intent) }
         }
-        private enum CodingKeys: String, CodingKey { case courseId, lessonId, assignedAt, done, reason }
+        private enum CodingKeys: String, CodingKey { case courseId, lessonId, assignedAt, done, reason, intent }
     }
 
     struct Tutor: Encodable, Equatable {
@@ -229,8 +232,9 @@ enum LearningLinkSnapshot {
                 .map {
                     Assigned(courseId: $0.courseId, lessonId: $0.lessonId,
                              assignedAt: AILearningState.rfc3339($0.assignedAt),
-                             done: input.completed.contains($0.lessonId),
-                             reason: $0.reason.flatMap { TutorMessageValidator.plainText($0, limit: TutorMessageValidator.reasonLimit) })
+                             done: $0.isReview ? $0.reviewedAt != nil : input.completed.contains($0.lessonId),
+                             reason: $0.reason.flatMap { TutorMessageValidator.plainText($0, limit: TutorMessageValidator.reasonLimit) },
+                             intent: $0.isReview ? "review" : nil)
                 }
         )
 
