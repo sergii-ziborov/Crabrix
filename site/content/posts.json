@@ -1,5 +1,905 @@
 [
   {
+    "slug": "sqlite-rust-best-practices-crabrix",
+    "title": "SQLite best practices in Rust with Crabrix",
+    "date": "2026-12-03",
+    "publishedDate": "2026-12-03",
+    "summary": "Build a reliable Rust task inbox with SQLite. Use rusqlite, WAL, transactions, migrations and indexes, then inspect the same model in Crabrix.",
+    "relatedSlugs": [
+      "crabrix-checked-cargo-labs-tokio",
+      "rust-dropguard-rollback-parser",
+      "rust-serde-json-validation-boundaries",
+      "rust-arc-mutex-rwlock-shared-state"
+    ],
+    "sections": [
+      {
+        "heading": "Start with the invariant you plan to keep",
+        "paragraphs": [
+          "A local task list looks like an easy first database. There is one file on disk, a handful of queries, and one person using the app. Then the importer runs while a list is open. A support ticket says a task was recorded twice after a retry. The shipping build opens a database created by a version everybody has stopped running. These are ordinary SQLite problems in Rust. They become much easier to answer once you decide what the database must preserve and make those decisions visible in SQL and application code.",
+          "This guide uses a small offline task inbox. A project owns tasks. An import can be retried with the same external key. The inbox shows unfinished tasks in newest first order and needs a stable order when timestamps tie. Losing an acknowledged edit would be more costly than making an import take an extra moment. Those choices lead to a foreign key, a unique key, an ordered index and an explicit decision about durability. A habit tracker or an embedded notes app will have different constraints even when it uses the same crate.",
+          "The Rust sample uses `rusqlite` on a desktop with bundled SQLite so the crate selects the SQLite engine compiled into that program. Later, the same schema and query can be inspected in the Crabrix project database browser on iPhone or iPad. The browser uses its own SQLite integration. Treat the shared database design as the portable layer, and verify crate and runtime features where the Rust executable will actually run."
+        ],
+        "image": {
+          "src": "/images/blog/december-2026/sqlite-rust-best-practices-crabrix/cover.png",
+          "alt": "A mechanical orange crab organizing brass cards in a blue database cabinet",
+          "caption": "SQLite keeps the task inbox in one file. The schema defines what a retry, a project deletion and an ordered inbox mean.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Give each connection its own setup",
+        "paragraphs": [
+          "A `rusqlite::Connection` represents a connection with settings, open statements and transaction state. It is useful to put the setup in one function and call that function wherever the application opens the file. In particular, set `foreign_keys` explicitly on each connection before entering a transaction and set a busy timeout appropriate for the caller. A desktop import job can afford to wait longer than an interaction that must remain responsive. The timeout is for contention SQLite can wait through, and some conflicts still require your application to handle an error.",
+          "SQLite's WAL journal mode is a database setting that persists for the file after activation. Use a controlled initialization path to turn it on, and check the returned mode. A read-only connection can avoid trying to change the journal mode. A distinct in-memory database is a poor test of this setup because it skips file locking and cannot represent the same WAL behavior. For concurrent cases, create a temporary file and open two independent connections to the same path.",
+          "Durability has a separate setting. With WAL, `synchronous=FULL` adds a sync at each transaction commit. `NORMAL` is a common performance choice when it is acceptable to lose recently committed work after an OS crash or power loss, while SQLite keeps the database consistent. Record that trade-off alongside the reason for it. A cache you can regenerate and a locally acknowledged edit deserve different treatment. A library example that silently picks a setting leaves that policy to chance.",
+          "The engine itself merits a line in your diagnostics. Record `SELECT sqlite_version()` when debugging a migration or planner choice. People can build the same crate with an OS-provided SQLite or the bundled feature and get a different SQLite version. A support report that identifies only the Rust version is missing one of the most relevant variables. Compile options can also matter if your application expects an extension such as full text search."
+        ],
+        "sources": [
+          {
+            "title": "SQLite WAL mode",
+            "url": "https://sqlite.org/wal.html"
+          },
+          {
+            "title": "SQLite pragma reference",
+            "url": "https://sqlite.org/pragma.html"
+          },
+          {
+            "title": "rusqlite 0.43 Connection",
+            "url": "https://docs.rs/rusqlite/0.43.0/rusqlite/struct.Connection.html"
+          }
+        ]
+      },
+      {
+        "heading": "Put ownership and idempotency in the schema",
+        "paragraphs": [
+          "The task table stores a numeric primary key, a project foreign key, a nonempty title, a completion flag, a timestamp and an external import key. The unique constraint answers a precise question about retries. Two tasks in different projects may share an import key, and two tasks within one project may not. Applying uniqueness to the title would make duplicate protection depend on the wording a person happened to type. Applying uniqueness to the external key across the whole file would make unrelated projects collide.",
+          "Use `NOT NULL` for columns you rely on and a `CHECK` where a domain rule belongs below the Rust code. An integer column can represent a Boolean by convention. A `CHECK` restricting `done` to zero or one makes that representation explicit. A `STRICT` table can add type checking for engines that support it. That decision should match the oldest engine that may have to open the file. A check on a text value can still be useful in a strict table because a storage class says little about whether a value is meaningful.",
+          "Keep the foreign-key delete action a product decision. In this sample, a project's tasks are owned by that project, so deleting it cascades to its tasks. If those rows represent auditable records, the same action would be wrong. Choose restrict or preserve an explicit archive instead. Test the behavior through the same operations users perform. A migration that succeeds with foreign keys disabled may quietly populate a file that will be rejected by a correctly configured connection later.",
+          "SQLite allows values to be supplied through bound parameters. Bind numeric IDs, strings and timestamps to placeholders in fixed SQL. Identifiers and keywords have a different role in SQL, so a user-selected sort field belongs in a small Rust enumeration that maps to prewritten SQL branches. Parameters keep the query grammar fixed. That distinction is helpful even for a private app because a single apostrophe in a title is enough to show whether your code respects it."
+        ],
+        "sources": [
+          {
+            "title": "SQLite foreign key actions and indexing",
+            "url": "https://sqlite.org/foreignkeys.html"
+          },
+          {
+            "title": "SQLite strict tables",
+            "url": "https://sqlite.org/stricttables.html"
+          }
+        ]
+      },
+      {
+        "heading": "Set up the desktop example",
+        "paragraphs": [
+          "Save this as Cargo.toml and the next code block as src/main.rs. Run cargo run -- scratch.db in the project directory. With a fresh scratch file, the example prints first: true and replay: false."
+        ],
+        "codeLanguage": "toml",
+        "code": "[package]\nname = \"offline-task-inbox\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[dependencies]\nrusqlite = { version = \"=0.43.0\", features = [\"bundled\"] }"
+      },
+      {
+        "heading": "Keep the write invisible until it is complete",
+        "paragraphs": [
+          "If an import writes a task and an accompanying audit row, they should become visible together. A possible failure between the two statements is enough to justify a transaction. In `rusqlite`, a transaction normally rolls back when it is dropped without a commit. Structure the code so errors return through that owned transaction. Keep fetching, decoding and remote calls outside it. The database should hold a write reservation only for the part that writes durable state.",
+          "The complete example below opens a fresh task database, enables WAL and runs the same import twice. The first call adds a row and returns `true`. The replay leaves the existing row alone and returns `false`. This makes a retry idempotent. If the same external key is allowed to carry a correction, decide what fields may change and write a targeted `DO UPDATE` clause with tests for that policy. With `DO NOTHING`, the caller can choose whether to show the duplicate as a harmless replay or warn about conflicting content.",
+          "`TransactionBehavior::Immediate` acquires the write reservation at the start of a short unit of work. SQLite still has one writer for a database at a time. The advantage is that contention can fail before the unit makes a decision based on a read that cannot later be upgraded. Use deferred access for a read-only list and finish computations before acquiring a write reservation.",
+          "A duplicate result and a database error carry different meanings. Keep them separate in the Rust return type. An application might acknowledge an already seen event but should surface a failed constraint or a write error. The sample uses a conflict target that matches its one intended retry rule. A blanket `INSERT OR IGNORE` can also suppress other constraint problems and turn a schema mistake into a seemingly successful import."
+        ],
+        "sources": [
+          {
+            "title": "SQLite transaction modes",
+            "url": "https://sqlite.org/lang_transaction.html"
+          },
+          {
+            "title": "SQLite UPSERT",
+            "url": "https://sqlite.org/lang_upsert.html"
+          }
+        ],
+        "links": [
+          {
+            "title": "Rollback boundaries with DropGuard",
+            "url": "/blog/rust-dropguard-rollback-parser/"
+          }
+        ],
+        "codeLanguage": "rust",
+        "code": "use rusqlite::{params, Connection, Result, TransactionBehavior};\nuse std::{io, path::Path, time::Duration};\n\nconst SCHEMA: &str = \"\n    CREATE TABLE IF NOT EXISTS projects (\n        id INTEGER PRIMARY KEY,\n        name TEXT NOT NULL\n    ) STRICT;\n    CREATE TABLE IF NOT EXISTS tasks (\n        id INTEGER PRIMARY KEY,\n        project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,\n        external_key TEXT NOT NULL,\n        title TEXT NOT NULL CHECK(length(trim(title)) > 0),\n        done INTEGER NOT NULL DEFAULT 0 CHECK(done IN (0, 1)),\n        created_at INTEGER NOT NULL,\n        UNIQUE(project_id, external_key)\n    ) STRICT;\n    CREATE INDEX IF NOT EXISTS task_inbox\n        ON tasks(project_id, done, created_at DESC, id DESC);\";\n\nfn import_task(db: &mut Connection, key: &str, title: &str) -> Result<bool> {\n    let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;\n    let inserted = tx.execute(\n        \"INSERT INTO tasks (project_id, external_key, title, created_at)\n         VALUES (1, ?1, ?2, 100)\n         ON CONFLICT(project_id, external_key) DO NOTHING\",\n        params![key, title],\n    )?;\n    tx.commit()?;\n    Ok(inserted == 1)\n}\n\nfn main() -> std::result::Result<(), Box<dyn std::error::Error>> {\n    let path = std::env::args_os().nth(1).ok_or_else(|| {\n        io::Error::new(io::ErrorKind::InvalidInput, \"supply a scratch database path\")\n    })?;\n    let mut db = Connection::open(Path::new(&path))?;\n    db.busy_timeout(Duration::from_millis(250))?;\n    db.pragma_update(None, \"foreign_keys\", true)?;\n    let journal: String = db.query_row(\"PRAGMA journal_mode = WAL\", [], |row| row.get(0))?;\n    if journal != \"wal\" {\n        return Err(io::Error::other(format!(\"expected WAL, got {journal}\")).into());\n    }\n    db.pragma_update(None, \"synchronous\", \"FULL\")?;\n    db.execute_batch(SCHEMA)?;\n    db.execute(\"INSERT INTO projects VALUES (1, 'Inbox') ON CONFLICT(id) DO NOTHING\", [])?;\n\n    println!(\"first: {}\", import_task(&mut db, \"event-4\", \"Review Rust notes\")?);\n    println!(\"replay: {}\", import_task(&mut db, \"event-4\", \"Review Rust notes\")?);\n    Ok(())\n}"
+      },
+      {
+        "heading": "Design the index from the query you will ship",
+        "paragraphs": [
+          "The inbox filters by project and completion status, sorts by creation timestamp and row ID, and limits the number of returned tasks. These clauses describe a useful composite index. Put the equality-filter columns first. Follow them with the columns that establish order. The final `id DESC` gives two tasks created in the same second a well-defined relative position. Without it, changing the plan can change the display order even though the result contains the same rows.",
+          "An index on each individual filter column is a different design. SQLite often chooses one index for a table occurrence and still has to examine candidates or sort the result. A composite index can match both the selection and the order. There is still a cost on the write side. Every inserted task or completion update changes the corresponding index entries. Begin with the important query and expand the index list when a workload makes the improvement measurable.",
+          "Use `EXPLAIN QUERY PLAN` with the SQL the application really executes, including the actual projection, sort and limit. Inputs affect selectivity, especially if one project contains most of the data. Useful things to look for are a search using the intended index, a temporary sorting structure and an unexpected scan. A scan is sometimes the natural choice for a small table or an insensitive query. Confirm it against data shaped like a real installation before deciding the planner got it wrong.",
+          "Reading a plan is different from parsing its printed text into a regression test. SQLite treats the plan output as a diagnostic interface and changes its formatting. Test the returned rows, order and boundary conditions. Compare plans and measured timings in a benchmark or a review artifact. If you need a plan check during an engine upgrade, keep it pinned to the engine under examination and make the decision to refresh it explicit.",
+          "In the scratch database created by the Rust example, the SQLite 3.54.0 shell reported a search using `task_inbox` for the query below. The chosen plan can change with the SQLite version or with different statistics and data."
+        ],
+        "sources": [
+          {
+            "title": "SQLite query planner",
+            "url": "https://sqlite.org/queryplanner.html"
+          },
+          {
+            "title": "EXPLAIN QUERY PLAN",
+            "url": "https://sqlite.org/eqp.html"
+          }
+        ],
+        "codeLanguage": "sql",
+        "code": "EXPLAIN QUERY PLAN\nSELECT id, title\nFROM tasks\nWHERE project_id = 1 AND done = 0\nORDER BY created_at DESC, id DESC\nLIMIT 30;",
+        "image": {
+          "src": "/images/blog/december-2026/sqlite-rust-best-practices-crabrix/query-index.png",
+          "alt": "A blue card scan beside a shorter amber lookup route in a database cabinet",
+          "caption": "An index that matches the inbox filters and order can avoid extra work. Use the query plan and representative data to check the result.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Manage contention and checkpoints in WAL mode",
+        "paragraphs": [
+          "WAL makes it possible for readers to use earlier committed snapshots while a writer appends changes. A reader that remains open can keep part of the log from being checkpointed. On a busy local application the symptom is often a growing WAL file even though writes still succeed. Inspect where rows are iterated and where statements are held. Collect a bounded page of records, release the cursor, and render or send the data afterwards. For large exports, use deliberately bounded chunks and state what consistency the export must preserve.",
+          "Design the Rust execution model around blocking work. In a desktop thread-per-task design, a connection can stay owned by the database thread. In an async service, `rusqlite` calls still block. Use a dedicated database worker or a suitable blocking boundary with bounded admission and finite waiting. A mutex held across an await can make an unrelated request wait for network progress and can invalidate assumptions about database lifetimes. Higher pool capacity improves some sorts of parallel reads. SQLite still serializes write transactions.",
+          "If the application retries, make each attempt release its statements and transaction before waiting. Use a bounded policy that fits the user-visible deadline. Distinguish a lock conflict from a missing table, a malformed query and an I/O failure. A retry can serve back a consistent result after contention. Replaying an external action such as sending a notification has its own policy and should not be bundled casually with retrying a transaction. Persist the intent in the same transaction and process it according to its own contract if delivery matters.",
+          "The shape of load is usually more informative than a generic rule to turn WAL on. Try a read-only list, a burst of small edits and a larger import separately. Measure lock waits and the size of the log alongside user-facing response time. If long reads prevent usable checkpoints, closing them or redesigning the query may solve more than adjusting a busy timeout. A larger timeout gives the caller a longer wait for the same problem."
+        ],
+        "image": {
+          "src": "/images/blog/december-2026/sqlite-rust-best-practices-crabrix/writer-reader.png",
+          "alt": "One orange writing arm and three blue reading arms on separate database rails",
+          "caption": "A WAL writer appends changes while readers can keep earlier snapshots open. SQLite still allows one simultaneous writer per database.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Make migration and restore part of the design",
+        "paragraphs": [
+          "A real migration runs against a file produced by an older shipping build. Put numbered migrations under source control, apply only pending steps, and update a schema version as part of the successful work. For ordinary transactional schema changes, open a transaction and advance the version in that transaction. A pragma that cannot run inside a transaction has to be sequenced separately. An app that sees a version newer than it understands should stop before attempting writes and ask the user to open it with a compatible release.",
+          "Create representative older database fixtures. Include one with an empty task list, one with already migrated rows, and one with irregular but formerly valid data. Run the migration twice to prove the second open keeps the data intact. Inject a failure before writing the new version and make sure a later open can retry. For a migration rebuilding a table, preserve IDs that other tables reference and check constraints afterwards. `foreign_key_check` and `integrity_check` help answer different questions about what survived.",
+          "Back up a live database through SQLite's backup interface or a supported consistent snapshot mechanism. Copying only the main file while the database is using WAL may leave committed data behind in the log. Conversely, copying several files individually without quiescing writers does not give you a single moment in time. A restore drill should open the restored file at a new path, verify a few meaningful rows and run the app's initialization path. Testing only that a backup file exists gives no evidence about successful recovery.",
+          "SQLite is often appropriate when the application owns the file and writes come from a manageable number of local processes. If the design assumes multiple machines should write directly to a file on a shared network filesystem, read the storage restrictions before committing to that architecture. WAL expects access to shared-memory coordination among connections to the database. You can keep SQLite behind a single service process and send requests to that service if you need remote access. That keeps the locking responsibility at one local boundary."
+        ],
+        "sources": [
+          {
+            "title": "SQLite Online Backup API",
+            "url": "https://sqlite.org/backup.html"
+          }
+        ]
+      },
+      {
+        "heading": "Inspect the same contract in Crabrix",
+        "paragraphs": [
+          "On iPhone or iPad, create a disposable project database from the project file navigator with New SQLite Database. You can apply the SQL schema through the SQL tab. The terminal also accepts `sqlite3 tasks.db .read migrations/001.sql` when the migration file is in the project. For an interactive query, open the database from the navigator and switch to SQL. The Data tab lets you inspect a task, Schema shows the table and its indexes, and Diagram shows how the task references the project. Those views are different ways to check one file.",
+          "Place a few tasks under different projects, including tasks with matching timestamps, and compare the actual ordered inbox before and after adding the composite index. In SQL, use Explain to inspect the plan for a literal test project ID. Real Rust code should still bind user-supplied values. A tiny scratch database sometimes chooses a scan regardless of the index. Use realistic sample volumes if you want a useful plan comparison, and record the engine version if the device's results differ from the desktop.",
+          "An app project may support `cargo run --database tasks.db` to give a compatible program access to that same project file through the local runtime. A desktop `rusqlite` build with bundled C SQLite should be tested as a desktop build. Browser Playground, the iOS host's SQLite integration and the on-device Rust target are distinct environments. To learn the supported path for passing the project DB to Rust, start with the Academy's SQLite lesson project and its pinned dependencies before adding any desktop-oriented crate."
+        ],
+        "links": [
+          {
+            "title": "Your App’s Database in Crabrix",
+            "url": "/learn/sqlite/sqlite-app-database/"
+          },
+          {
+            "title": "Academy SQLite transactions lesson",
+            "url": "/learn/sqlite/sqlite-atomic-transfer/"
+          },
+          {
+            "title": "Open the full SQLite course",
+            "url": "/learn/sqlite/"
+          }
+        ]
+      },
+      {
+        "heading": "Use a release check that finds real failures",
+        "paragraphs": [
+          "A useful final check for this design includes a failed foreign key, a legal replay, a rollback after a multi-statement error, tied timestamps and an old database opening successfully after migration. Add a contention test with two connections and a short configured timeout. That last test should tell you whether the code reports and releases a busy write cleanly. A fixture that always uses the same single connection cannot expose the lock behavior your customers will see.",
+          "With those checks in place, the index becomes a measurable improvement and WAL becomes an explicit operating choice. You can open the same model in a debugger, the SQLite shell or the Crabrix browser and ask the same questions. Which row owns this task? What happens if the import is submitted twice? Do the two identical timestamps still produce a fixed order? How do we know an acknowledged write can be recovered? The most useful SQLite practices are the ones that make those answers visible in the database and easy to verify in the Rust program."
+        ],
+        "links": [
+          {
+            "title": "How Crabrix verifies a Cargo lab",
+            "url": "/blog/crabrix-checked-cargo-labs-tokio/"
+          }
+        ]
+      }
+    ],
+    "readingMinutes": 14
+  },
+  {
+    "slug": "crabrix-checked-cargo-labs-tokio",
+    "title": "Checked Cargo labs in Crabrix: a bounded Tokio worker",
+    "date": "2026-12-01",
+    "publishedDate": "2026-12-03",
+    "summary": "Build and test a bounded Tokio worker in Rust. See how Crabrix checks message delivery, backpressure and shutdown locally in its Cargo labs.",
+    "relatedSlugs": [
+      "sqlite-rust-best-practices-crabrix",
+      "cargo-1-100-build-dir-target-dir-cache",
+      "rust-async-cancellation-safe-timeouts",
+      "practise-rust-in-browser-playground-lesson-copies"
+    ],
+    "sections": [
+      {
+        "heading": "What did a successful run actually prove?",
+        "paragraphs": [
+          "Suppose a lesson asks you to run a worker that receives tasks on a bounded channel. A program prints `processed 3`, the process exits cleanly, and the exercise marks itself complete. That is useful during the first five minutes. You have learned where the entry point is, that your dependencies resolve, and that one example made it to the terminal. The same result tells you little about whether a queue ever fills, whether the receiver drains accepted work, or how it behaves when the producer is dropped before it sends anything.",
+          "Crabrix 1.2.3 added independent checks for supported Cargo labs. Its Tokio and Axum packs can now give a verdict based on calls to the code under test. This article follows one worker design from a demo to a contract you can observe. It also traces where the checks run in a Crabrix lesson and where a desktop Cargo test still belongs. The lesson is useful even if you write assignments for another tool, because the hardest part of a graded exercise is deciding which behavior to verify.",
+          "Our example receives numbers through a bounded Tokio channel and preserves the sequence of accepted values. If one sender stops, the receiver should continue until it has drained all values and the last sender is gone. An empty stream should complete cleanly. A separate test will demonstrate what backpressure feels like. Each statement gives us an observable property to verify."
+        ],
+        "image": {
+          "src": "/images/blog/december-2026/crabrix-checked-cargo-labs-tokio/cover.png",
+          "alt": "A mechanical crab at a tablet workbench with three independent diagnostic lights",
+          "caption": "A demonstration shows how the program runs. The Cargo lab checks the behavior the exercise asks the learner to implement.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Define what ownership means at the channel boundary",
+        "paragraphs": [
+          "A sender offers a value to the channel. An accepted value becomes the receiver's responsibility. With `try_send`, a full queue returns an error containing the rejected value, so the caller can decide whether to keep it, report it or wait. An async `send` can instead wait for room when waiting is part of the contract. Choosing between the two is an application decision. A bounded queue becomes part of the design only when the producer responds correctly once the bound is reached.",
+          "Consider a bulk importer with a hundred files waiting to be indexed. If you use a fast loop that spawns one task per file, then let each task wait for the same downstream queue, the queue may stay bounded while the number of waiting tasks grows without a bound. The task count, each waiting file and the accepted messages all consume resources. Move the admission limit in front of task creation or keep a fixed number of workers. A Tokio type can enforce the size of the channel. It cannot enforce the total number of things your program creates around it.",
+          "The receiving side has a specific closing condition. When the last sender is removed, the receiver can still read buffered values. It reaches `None` after those values have been consumed. A cloned sender left in the coordinating function keeps the stream open even though the sending function has finished. This often looks like a program that ran all the visible work but failed to exit. Identify who owns the final sender and make the end of its lifetime obvious in the example.",
+          "Order requires a little more care than the word FIFO suggests. The sample sends from one producer in sequence and asserts that order. If several producers race to send, the order in which they successfully enter the channel can vary. A worker that starts several independent jobs can also complete them in another order. A test should match the order the contract actually promises. For jobs that can finish in any order, test the set and count of completed IDs unless the program deliberately puts them back in submission order."
+        ],
+        "sources": [
+          {
+            "title": "Tokio channels tutorial",
+            "url": "https://tokio.rs/tokio/tutorial/channels"
+          },
+          {
+            "title": "Tokio mpsc channel reference",
+            "url": "https://docs.rs/tokio/latest/tokio/sync/mpsc/index.html"
+          }
+        ],
+        "image": {
+          "src": "/images/blog/december-2026/crabrix-checked-cargo-labs-tokio/tokio.png",
+          "alt": "Orange job tokens waiting on a conveyor with two distinct work positions",
+          "caption": "The channel bounds queued messages. A total work limit also needs to account for tasks and values waiting outside the channel.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Create the standalone worker project",
+        "paragraphs": [
+          "Use this manifest and save the worker and tests in src/lib.rs. Run cargo generate-lockfile before the first cargo test --locked. Keep the lockfile with the project for repeatable tests."
+        ],
+        "codeLanguage": "toml",
+        "code": "[package]\nname = \"bounded-worker-contract\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[dependencies]\ntokio = { version = \"=1.54.1\", features = [\"rt\", \"sync\", \"time\"] }"
+      },
+      {
+        "heading": "Separate the worker from the demonstration",
+        "paragraphs": [
+          "Put the behavior in a function that accepts the receiver and returns an observable result. The example collects values into a vector because it makes the checks legible. In a real long-lived job, collecting everything would violate another bound. The receiver could commit to a sink, emit a result to another bounded channel, or account for each outcome with an explicit limit. Keep that adaptation separate from the first exercise so that the input and shutdown contracts remain easy to see.",
+          "The example runs on `tokio::runtime::Builder::new_current_thread`. It makes no timing assumptions about a worker thread pool. The demo feeds a channel and prints an observed result. The tests call the same worker with fresh inputs and examine the returned values. For backpressure, the test creates capacity one, fills that slot without waiting for a consumer, and proves that the next attempt returns the second value to the caller. It then removes the value already in the queue and admits the rejected value. This is deterministic and avoids relying on a scheduler delay to get the channel into a full state.",
+          "Use the exact crate version and features for an independently reproducible test. The example needs Tokio's `rt`, `sync` and `time` features. You can initially use `cargo generate-lockfile` and commit the resulting lockfile for this application. On later runs, `cargo test --locked` guarantees Cargo will either use the lockfile as written or report a mismatch. The separate desktop example here shares a behavioral contract with a lesson. Use the lesson’s pinned manifest and lockfile for a graded attempt.",
+          "A good exercise lets learners change implementation choices as long as observable behavior remains right. A checker requiring the exact sequence of source expressions would reject harmless refactoring. In the receiver exercise, an error about a lost message should point to the contract, and test data should let a learner reproduce it. The important question is whether the receiver drains the accepted sequence when its input closes, and it can leave variable names to the learner."
+        ],
+        "codeLanguage": "rust",
+        "code": "use tokio::sync::mpsc;\n\npub async fn drain(mut jobs: mpsc::Receiver<u32>) -> Vec<u32> {\n    let mut received = Vec::new();\n    while let Some(job) = jobs.recv().await {\n        received.push(job);\n    }\n    received\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use std::time::Duration;\n    use tokio::{runtime::Builder, time::timeout};\n\n    #[test]\n    fn drains_buffered_input_when_the_sender_closes() {\n        let runtime = Builder::new_current_thread().enable_time().build().unwrap();\n        runtime.block_on(async {\n            let (sender, receiver) = mpsc::channel(2);\n            sender.try_send(7).unwrap();\n            sender.try_send(9).unwrap();\n            drop(sender);\n            let received = timeout(Duration::from_secs(2), drain(receiver)).await;\n            assert_eq!(received.expect(\"worker did not close\"), [7, 9]);\n        });\n    }\n\n    #[test]\n    fn an_empty_closed_stream_finishes() {\n        let runtime = Builder::new_current_thread().enable_time().build().unwrap();\n        runtime.block_on(async {\n            let (sender, receiver) = mpsc::channel(1);\n            drop(sender);\n            let received = timeout(Duration::from_secs(2), drain(receiver)).await;\n            assert!(received.expect(\"worker did not close\").is_empty());\n        });\n    }\n\n    #[test]\n    fn backpressure_returns_the_unsent_payload() {\n        let (sender, mut receiver) = mpsc::channel(1);\n        sender.try_send(7).unwrap();\n        let Err(mpsc::error::TrySendError::Full(rejected)) = sender.try_send(9) else {\n            panic!(\"capacity one must reject a second waiting item\");\n        };\n        assert_eq!(rejected, 9);\n        assert_eq!(receiver.try_recv().unwrap(), 7);\n        sender.try_send(rejected).unwrap();\n        assert_eq!(receiver.try_recv().unwrap(), 9);\n    }\n}"
+      },
+      {
+        "heading": "Run the same worker from a demo",
+        "paragraphs": [
+          "Save this entry point as src/main.rs. A normal cargo run prints received [7, 9]. The tests run independently of what this program prints.",
+          "On native Rust 1.100.0, the demo printed `received [7, 9]`. All three tests passed with the pinned Tokio 1.54.1 dependency."
+        ],
+        "codeLanguage": "rust",
+        "code": "use bounded_worker_contract::drain;\nuse tokio::{runtime::Builder, sync::mpsc};\n\nfn main() {\n    let runtime = Builder::new_current_thread().build().unwrap();\n    runtime.block_on(async {\n        let (sender, receiver) = mpsc::channel(2);\n        sender.try_send(7).unwrap();\n        sender.try_send(9).unwrap();\n        drop(sender);\n        println!(\"received {:?}\", drain(receiver).await);\n    });\n}"
+      },
+      {
+        "heading": "Test the boundaries without relying on delays",
+        "paragraphs": [
+          "Start with an empty channel whose producer has already been dropped. That distinguishes a receiver that understands end of stream from one that waits for a first message unconditionally. A second test queues two values, closes the sender, then expects both values from the worker. A tempting incorrect implementation checks whether its sender has already closed and returns before draining. It can pass a live happy-path demo and still fail a neat two-item test.",
+          "In the backpressure test, leave no receiver task running while you first fill the channel. That gives the test direct control over capacity and removes a race. Then consume exactly one value and prove the returned payload can be tried again. For a separate asynchronous check of waiting senders, start the send and synchronize on a known event before moving the receiver. A well-chosen channel or barrier can give you the event you need. A test that sleeps a fixed number of milliseconds and assumes the other task has run is dependent on machine load.",
+          "Bound waits in the test so a dropped shutdown signal becomes an actionable failure. A timeout should be longer than the normal test on your slowest supported environment. Record a timeout as a hang and use the returned values as the success condition. There is also a limit to what an async timeout can guarantee. A future doing a long synchronous loop without yielding can prevent the timer from being driven. A supervising process or runtime needs its own bound for those failures.",
+          "Make incorrect examples each violate one promise. A worker that takes only the first input exercises the drain check. An implementation that creates an unbounded input queue belongs in a check of the admission wrapper. A receiver that fails on empty input exercises its closing rule. When one wrong version fails several assertions, preserve a smaller check close to the relevant decision so that feedback stays useful for someone still learning the API."
+        ],
+        "sources": [
+          {
+            "title": "Tokio timeout behavior",
+            "url": "https://docs.rs/tokio/latest/tokio/time/fn.timeout.html"
+          },
+          {
+            "title": "Tokio graceful shutdown guide",
+            "url": "https://tokio.rs/tokio/topics/shutdown"
+          }
+        ]
+      },
+      {
+        "heading": "What the Crabrix lesson Run does differently",
+        "paragraphs": [
+          "In supported packs, a checked lesson supplies an additional test from the app. The app constructs a private compilation copy of the lesson project and keeps the editable files intact. After running the learner's entry point, the copied project runs the independent check, which calls the lesson behavior against its own evidence. A graded attempt still requires the requested edit and the files specified by the lab. The visible output remains useful for your debugging even though the generated verdict has a different source of authority.",
+          "This matters for exercises in concurrency and web routing. A worker can print a plausible count without having processed the items in the contract, and a route can emit a familiar success response on one sample while treating missing IDs or a conflicting request incorrectly. An independent test can supply different inputs and inspect what comes back. The point of the feature is to turn these mistakes into teachable evidence without asking the learner to implement the exercise and its grading at the same time.",
+          "A lesson Run is conditional on the active project and course capability. Test, Check, Build, Debug and the terminal's normal `cargo run` operate on the learner's own source as usual. Check is useful for borrowing and type errors. Debug is useful when you want to inspect the state that led to a failure. Terminal Run is useful when you want to supply your own input, compare normal program output or reproduce local behavior. Use the lesson's Run when you want the progress verdict from the supported pack.",
+          "In Crabrix, refresh the Academy catalog and check which version of a course is installed before comparing notes with another device. The signed catalog gives older app versions compatible packs. On the website you can read exercises and inspect examples, and supported browser practice links open an editable copy. The browser Run executes that copy, while the native lesson Run records the graded attempt. These are compatible ways to investigate code with different entry points and outputs."
+        ],
+        "sources": [
+          {
+            "title": "Crabrix Cargo lab harness contract",
+            "url": "https://github.com/sergii-ziborov/Crabrix/blob/main/docs/lesson-cargo-harness.md"
+          }
+        ],
+        "links": [
+          {
+            "title": "Final Lab: Producer Faster than Consumer",
+            "url": "/learn/tokio/tokio-producer-consumer-lab/"
+          },
+          {
+            "title": "Crabrix guide",
+            "url": "/guide/"
+          },
+          {
+            "title": "Open Playground",
+            "url": "/playground/"
+          }
+        ],
+        "image": {
+          "src": "/images/blog/december-2026/crabrix-checked-cargo-labs-tokio/harness.png",
+          "alt": "A detachable module connected to a machine with separate inputs and outcomes",
+          "caption": "The checker calls the learner’s code with its own inputs. The code can be refactored as long as the specified behavior still holds.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Use the target as part of the exercise contract",
+        "paragraphs": [
+          "Desktop Rust and `wasm32-wasip1` code can agree on whether two queued values are delivered. Each target provides its own thread, filesystem, linking and networking capabilities. A course that claims to run on a device needs to verify the specific crate features in its pinned pack. For the small worker, channels and a current-thread runtime expose the concept without needing an operating-system thread for each job. A real HTTP service on a deployment platform has a wider networking and resource contract.",
+          "The useful portability question is whether a library can be compiled and exercised with the features your target provides. A dependency advertised as pure Rust can still need platform APIs or a host-side toolchain during compilation. Conversely, an exercise that uses an in-process router can test routing and state changes without running a public listener. That gives you a place to test a contract on a constrained target while keeping a separate integration test for the deployment's listener and transport.",
+          "Observe failure on the target you name. If a case times out only in a device runtime, record the toolchain, dependency versions, enabled features and inputs. Repeat the same test on desktop under a comparable bound. A change in behavior may indicate a difference in available runtime services, or it may expose an assumption in the test about how quickly work is scheduled. Keep the host and target reports distinct so a passing desktop run never silently substitutes for the latter.",
+          "For a production async service, the queue is just one place where you choose a deadline. Decide when producers should stop accepting work, how to close their senders and whether the receiver may take a grace period to drain. If a job is already executing when shutdown starts, give it an explicit policy. Completing queued jobs, retrying them durably and abandoning them safely are different requirements. A supervised worker can distribute them. Encode that choice in the worker’s shutdown path."
+        ],
+        "sources": [
+          {
+            "title": "Rust wasm32-wasip1 target support",
+            "url": "https://doc.rust-lang.org/rustc/platform-support/wasm32-wasip1.html"
+          }
+        ],
+        "links": [
+          {
+            "title": "Verify Cargo build outputs and feature variants",
+            "url": "/blog/cargo-1-100-build-dir-target-dir-cache/"
+          }
+        ]
+      },
+      {
+        "heading": "Read a failing verdict as a smaller experiment",
+        "paragraphs": [
+          "Start with the check's smallest failing property. If the verdict says accepted work was lost, repeat it with two distinct inputs and a controlled close. Print the accepted values separately from completed values in your own demo. If the list of accepted values is already short, check the producer and its full-queue behavior. If they are all accepted and output is short, inspect shutdown and how the receiver reads pending values. A pair of lists is more informative than adding random sleeps or changing the channel capacity to make a single demonstration pass.",
+          "If the worker never exits, list every place that clones a sender. Look at whose scope owns it. A sender captured by a long-lived future or stored in application state is enough to keep the receiver open. A sender held on purpose is legitimate while the service is accepting work. During a controlled shutdown that same owner must release it, or the shutdown policy must explicitly close the receiver and decide what to do with pending values.",
+          "When your local demo works and the lesson fails, read the contract as an interface between code you control and unfamiliar input. Re-run it with zero items, capacity one, duplicate work IDs and a sender dropped early. These small cases often show that you taught your code to recognize the first demonstration while missing a boundary of the contract. Use a desktop test to isolate one decision. Return to the lesson to record the verdict in the environment that runs the pack.",
+          "A strong lab lets you move back and forth between these modes. The demo helps you see behavior, a focused test isolates a boundary, and the checked Run confirms that the requested contract survived the whole device workflow. The signal you take away from a green result is specific. The program admitted work according to a bound, delivered what it accepted and finished when its input closed. That is a useful claim for a learner and a useful habit for someone who will write real workers later."
+        ],
+        "links": [
+          {
+            "title": "Learn bounded channels in the Academy",
+            "url": "/learn/tokio/tokio-bounded-channel/"
+          },
+          {
+            "title": "Practice SQLite transactions in Crabrix",
+            "url": "/blog/sqlite-rust-best-practices-crabrix/"
+          }
+        ]
+      },
+      {
+        "heading": "Review the checks as carefully as the solution",
+        "paragraphs": [
+          "A second reader can review an exercise by looking at the behavior table before seeing the reference implementation. For each row of the table, ask which implementation mistake would pass if that row disappeared. A row proving that the closed stream drains two values earns its place because it catches both premature closure and single-item processing. A row that merely repeats the same case with new numbers adds little unless the numbers cover a representation boundary or carry a meaning the earlier values cannot expose.",
+          "Keep a negative fixture near the source of each assumption. If an alternate implementation uses a capacity-two queue in a capacity-one test, the admission check should catch it. If a receiver silently reorders duplicate work identifiers, testing a result with distinct values and a case with duplicates answers separate questions. A set of IDs is fine when each job is unique and order is irrelevant. A count alone cannot detect wrong multiplicity. Decide what your test comparison should retain before selecting a convenient container for the expected result.",
+          "The same review applies to what the learner sees. A test that reports only that a hidden expectation failed gives no lead. A message saying that two accepted values were buffered, the senders were closed and only the first value was delivered tells the learner where to look. The expected result is also enough to reproduce the problem in a small local test. Clear evidence keeps the feedback about the program rather than turning the checker itself into the puzzle."
+        ]
+      }
+    ],
+    "readingMinutes": 13
+  },
+  {
+    "slug": "cargo-1-100-build-dir-target-dir-cache",
+    "title": "Cargo 1.100 build cache: build-dir, target-dir and CI",
+    "date": "2026-11-29",
+    "publishedDate": "2026-12-03",
+    "summary": "Separate Cargo build-dir from target-dir, verify executables across feature builds and design a Rust CI cache without relying on internal paths.",
+    "relatedSlugs": [
+      "rust-nightly-parallel-frontend-benchmark",
+      "crabrix-checked-cargo-labs-tokio",
+      "rust-1-100-never-type-dropguard-cargo-cooldowns",
+      "cargo-build-scripts-generated-code"
+    ],
+    "sections": [
+      {
+        "heading": "Why a successful build can hand you the wrong binary",
+        "paragraphs": [
+          "A release job builds a command line tool with the features used for internal diagnostics. Another job builds the public version from the same checkout and package. Both Cargo invocations succeed. A later step uploads the binary at a familiar path under `target/release`. If both jobs wrote to the same final destination, the path still names a perfectly good executable. That fact alone says nothing about which configuration produced it. The first thing to fix is how the release identifies its executable, even if the build cache itself works exactly as designed.",
+          "Cargo 1.100 made a related change to the directory layout for intermediate artifacts. It consistently isolates configurations by a hash so intermediate files with similar names can coexist. Workflows that scraped the older layout can break. Workflows that use Cargo's documented outputs can take advantage of the new organization without learning the names of internal fingerprint files. This guide walks through the distinction with a two-feature experiment, then builds a cache policy that can be explained to the next person on call.",
+          "The example uses Rust 1.100.0 to isolate the change that shipped on November 12. It uses a dependency-free toy application with a runtime marker. The marker is deliberately small so the experiment proves artifact identity without trying to infer that a given number of seconds translates to a speedup in a real workspace. For a project actually running on 1.100.1 or newer, pin the exact release you use and repeat the experiment before relying on observations specific to an earlier Cargo build."
+        ],
+        "sources": [
+          {
+            "title": "Rust 1.100 Cargo changes",
+            "url": "https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/#reducing-cargo-cache-collisions"
+          }
+        ],
+        "image": {
+          "src": "/images/blog/december-2026/cargo-1-100-build-dir-target-dir-cache/cover.png",
+          "alt": "A crab beside a toolbox with separate trays for intermediate and finished parts",
+          "caption": "Cargo can keep generated intermediates and final executables in different directories. The release job needs a precise final artifact.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Draw the boundary between intermediate and final files",
+        "paragraphs": [
+          "Cargo distinguishes the build directory, which holds internal products, from the target directory, which holds final artifacts. They usually share the workspace's `target` directory by default. This convenience makes it look as though any file under that tree is an equally stable contract. A binary made available for a selected target and profile has a documented role. An intermediate object or fingerprint is tied to Cargo's implementation and belongs to its internal bookkeeping.",
+          "You can select a final target directory with `CARGO_TARGET_DIR`, `build.target-dir` or `--target-dir`. The intermediate directory can be set with `CARGO_BUILD_BUILD_DIR` or `build.build-dir`. Keeping both at their defaults is fine for a project with straightforward local builds. The controls become useful when you need distinct output destinations or want to choose explicitly what a CI cache holds. If you set only one, confirm the effective layout on the Cargo version in your job. Set both explicitly for a reproducible two-directory experiment.",
+          "On 1.100, Cargo organized the build directory around build steps and included the configuration hash more consistently. This helps when different invocations need similar intermediary filenames. Cargo uses those hashes internally and can change the layout again. Use its artifact messages for a deployment contract.",
+          "Final artifact filenames follow their own output layout. Two variants of the same binary can still both be uplifted to `debug/tool` or `release/tool` in a shared final directory. Issuing the build sequentially removes a race but gives you a last writer rather than separate copies. Name an output location per release configuration, or copy the final executable immediately to a location owned by that job. A later job should download that named artifact instead of picking whatever happens to be at a shared path."
+        ],
+        "sources": [
+          {
+            "title": "Cargo build-cache layout",
+            "url": "https://doc.rust-lang.org/cargo/reference/build-cache.html"
+          },
+          {
+            "title": "Cargo configuration reference",
+            "url": "https://doc.rust-lang.org/cargo/reference/config.html#buildbuild-dir"
+          }
+        ]
+      },
+      {
+        "heading": "Create the feature-flag fixture",
+        "paragraphs": [
+          "Set up a scratch project with this package manifest. The independent audit feature is empty because the purpose is to change the binary’s observable identity."
+        ],
+        "codeLanguage": "toml",
+        "code": "[package]\nname = \"artifact-mode\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[features]\naudit = []"
+      },
+      {
+        "heading": "Give both binaries a runtime marker",
+        "paragraphs": [
+          "Save this as src/main.rs, then run cargo +1.100.0 generate-lockfile --offline. Each of the following builds prints its selected feature mode when you invoke its executable."
+        ],
+        "codeLanguage": "rust",
+        "code": "fn main() {\n    let mode = if cfg!(feature = \"audit\") { \"audit\" } else { \"normal\" };\n    println!(\"{mode}\");\n}"
+      },
+      {
+        "heading": "Reproduce the identity problem with two builds",
+        "paragraphs": [
+          "The small program prints `audit` with the `audit` Cargo feature and `normal` without it. Create the manifest and source in a disposable directory. Generate the lockfile once and use `--locked` for the builds. This sample has no registry dependencies, but the lockfile is still useful because the same command discipline works on the production application. Capture the two observed output lines and compare them with the expectation. Size and modification time cannot tell you this reliably, while executing the exact artifacts makes the distinction explicit.",
+          "Start the experiment with different target directories and one intermediate directory. This gives both configurations access to the same intermediate storage under Cargo's control. It also gives each produced executable a permanent name within the experiment. The helper passes `CARGO_BUILD_BUILD_DIR` and `CARGO_TARGET_DIR` for each build in the environment of the build command. That keeps an abandoned experiment from silently affecting the next project you build.",
+          "Build the normal variant, build the audit variant, then repeat the first invocation. On a clean rerun of the same checkout, Cargo can mark the matching units fresh. Run the normal and audit binaries after both builds have completed. The critical result is that both named outputs remain the intended executable. Different configurations inherently do different work. Enabling a feature can still recompile the crate that uses it.",
+          "You can also run both variant commands with the same disposable target directory, then execute the one path after the second call. That exercise makes it obvious why a publishing script based on a single shared `target/debug/artifact-mode` path may pass smoke tests with the wrong settings. Keep this comparison away from real release directories. A concurrent upload between two writes would only add uncertainty to a result that can be demonstrated deterministically with sequential commands.",
+          "On Cargo 1.100.0 the first normal and audit builds each compiled the fixture, and the final normal invocation reused its build. The two executables printed `normal` and `audit` after all three invocations. This test verified the executable identities and exact repeat, while compilation performance requires a larger workload."
+        ],
+        "codeLanguage": "shell",
+        "code": "#!/bin/sh\nset -eu\nscratch=$(mktemp -d)\nfor variant in normal audit normal; do\n    set --\n    if [ \"$variant\" = audit ]; then set -- --features audit; fi\n    CARGO_BUILD_BUILD_DIR=\"$scratch/intermediate\" \\\n    CARGO_TARGET_DIR=\"$scratch/$variant\" \\\n        cargo +1.100.0 build --locked --bin artifact-mode \"$@\"\ndone\n\"$scratch/normal/debug/artifact-mode\"\n\"$scratch/audit/debug/artifact-mode\"",
+        "image": {
+          "src": "/images/blog/december-2026/cargo-1-100-build-dir-target-dir-cache/directories.png",
+          "alt": "Two build stations with individual output trays and a shared parts cabinet",
+          "caption": "The normal and audit builds share intermediate storage while each owns a separate destination for the final executable.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Ask Cargo which artifact it actually produced",
+        "paragraphs": [
+          "For automation that handles more than one binary or target triple, build with `--message-format=json`. Cargo emits a stream whose messages carry reasons and structure. A compiler artifact message can give you the executable path when there is one. Select the expected package and target by identity, verify that the build process exits successfully, and take the `executable` reported for that target. Treat zero matches and multiple matches as errors. Taking the last JSON line containing a path can pick a tool, an example or a different binary from the one you intended.",
+          "The JSON messages help even on a single platform. If a project later adds a second binary or a custom profile, a script that reads the artifact message can continue to select the intended file. A path guessed relative to the workspace root tends to grow branches for target triples, host binaries, profiles and operating-system suffixes. When the project builds for Windows, Linux and macOS from a shared script, those branches become an extra toolchain you have to maintain.",
+          "Keep the artifact manifest alongside the artifact. A useful manifest includes the source revision, Cargo and rustc versions, locked dependencies, target triple, profile, requested features and file digest. The digest proves the bytes transferred to a deployment job match the bytes created by the build job. It cannot tell you whether the build job selected the right feature set. Include the same small runtime identity check used in the example when it can be added safely. That step catches mistakes one layer earlier than deployment.",
+          "Use Cargo's stable interfaces for diagnostics, too. `cargo build --timings` produces a report you can associate with a build. `cargo metadata` gives workspace and package information. `cargo tree -e features` helps explain which dependencies activated a feature. These tools answer different questions. Use the timing report to locate work, metadata to identify packages and the feature tree to trace what activated a dependency."
+        ],
+        "sources": [
+          {
+            "title": "Cargo messages for external tools",
+            "url": "https://doc.rust-lang.org/cargo/reference/external-tools.html#json-messages"
+          },
+          {
+            "title": "cargo build options",
+            "url": "https://doc.rust-lang.org/cargo/commands/cargo-build.html"
+          }
+        ],
+        "links": [
+          {
+            "title": "Check, Build, Run in the Academy",
+            "url": "/learn/projects/cargo-command-cycle/"
+          }
+        ]
+      },
+      {
+        "heading": "Separate the download cache from the compiler cache",
+        "paragraphs": [
+          "Cargo needs both downloaded source and compiled products. A source cache can avoid contacting a registry for packages already fetched. A separate compilation applies the selected target and features to those sources. An intermediate artifact cache can save compilation when the inputs still match. An offline rebuild still needs those sources. Decide what each cache is expected to cover before deciding how to key it or how much space to spend on it.",
+          "A useful initial source-cache policy distinguishes registries and lockfile states while allowing compatible packages to be reused within the boundaries of your CI service. Treat authenticated configuration separately from a public registry package cache. Avoid uploading the entire Cargo home indiscriminately. It may hold credentials, configuration, private package source or machine-specific state that does not belong in a shared archive. Downloading the dependency set you need under a trusted policy is one operation. Publishing an optimized cache is another with a different audience and retention period.",
+          "For compiled products, begin with a conservative key. Include the Rust toolchain, the build host or runner environment where it matters, the target triple, relevant profile and compiler flags, and the resolved dependency graph. Add inputs such as native SDK versions or linker configuration when they influence the build. A cache persisted across changes in native tooling can waste time restoring files that will be discarded. A target that builds a Rust library and a host-side proc macro may also have two materially distinct sets of inputs.",
+          "Build and cache permissions have their own trust boundary. A release pipeline should consume artifacts or caches from workflows it trusts, with access scoped to the relevant repository and environment. Grant cache read and write access based on trusted workflow identity. A cache is an optimization for eligible jobs. A validated build and the identified artifact should remain the authority on what ships."
+        ]
+      },
+      {
+        "heading": "Trace why rebuilds still happen",
+        "paragraphs": [
+          "If a build repeats unexpectedly, trace the first changed input reported by Cargo. Cargo can re-run compilation after a source edit, a feature change, a profile adjustment or a toolchain upgrade. A build script can cause downstream work when one of its declared inputs changes. On the other side, a poorly declared script can preserve old generated output after an input changes. A shared cache makes it easier to observe these problems because it introduces more chances to reuse or invalidate a unit of work.",
+          "Build scripts should name the source paths and environment inputs that actually matter. If a script reads a schema or configuration file, verify that changing the file invalidates the generated output. If it emits a Rust file, put that output under the script's `OUT_DIR` and include it through the appropriate compile-time interface. A tool that tries to find a generated file by walking the workspace's `target/debug/build` directory is coupling itself to precisely the layout Cargo 1.100 changed.",
+          "Features deserve an explicit check. When normal and audit builds differ, find out which difference matters for the application and which dependencies it changes. Feature unification can mean that selecting a single additional package activates features further down the graph. The host and target can legitimately need distinct builds of one dependency. With a fixed lockfile, report which resolution and features were used before blaming Cargo for a rebuild.",
+          "Compare like with like. A fresh run on a clean runner includes unpacking, file-system cache state and sometimes network fetches. A no-op build on a long-lived worker can mostly measure configuration and reuse. An edit to a leaf crate stresses a different path again. An apparent speedup from caching may turn into a net loss if every job spends longer downloading a large archive than it would spend compiling its small dependency set. Measure the full job and the build step separately."
+        ],
+        "sources": [
+          {
+            "title": "Cargo build script inputs and outputs",
+            "url": "https://doc.rust-lang.org/cargo/reference/build-scripts.html"
+          }
+        ],
+        "links": [
+          {
+            "title": "Generate Rust code in a Cargo build script",
+            "url": "/blog/cargo-build-scripts-generated-code/"
+          },
+          {
+            "title": "Measure frontend threads with fixed Cargo settings",
+            "url": "/blog/rust-nightly-parallel-frontend-benchmark/"
+          }
+        ],
+        "image": {
+          "src": "/images/blog/december-2026/cargo-1-100-build-dir-target-dir-cache/cold-warm.png",
+          "alt": "Two similar assembly jigs with different sets of parts ready to use",
+          "caption": "A cold build, an exact repeat and a build after an edit answer different questions about the benefit of a restored cache.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Design the cache around the people sharing it",
+        "paragraphs": [
+          "On a developer machine, several Git worktrees can share enough environment that using an intermediate directory is worth trying. Put the final output under distinct worktree locations. Otherwise, two running developers’ tools or local shell sessions can publish over one another's executable names. Some inputs still depend on absolute paths, and workloads can differ. Evidence that sharing helped one workspace does not imply that a different workspace or a machine with different native tools will observe the same reuse.",
+          "On CI, consider one writer and many readers for expensive caches, depending on what your provider supports. This is different from sharing a writable folder between jobs. Restoring a versioned snapshot into a job-local directory gives the runner clear ownership of writes. Publishing a replacement on success keeps a failed or interrupted job from becoming the warm baseline for the next one. If the cache does not restore, record the miss and continue with an ordinary build.",
+          "Bound retention. Intermediate output may contain many configurations, including ones that no active deployment uses. Size the cache for your core workflows and expire unused feature combinations. When the directory is disposable and reproducible, testing a deliberate cache miss is cheap insurance. The cache should improve normal turnaround. It should never be the only place where the input needed to build an artifact exists.",
+          "Keep instrumentation proportional to the issue. For a small CLI, a record of toolchain, flags, lockfile and five timing repeats may answer the entire question. For a workspace with many crates, examine a timing report and use a representative edit. Cargo parallelism, the rustc frontend and archive transfer overhead can each dominate a different workload. Optimizing them with a single warm elapsed number tends to move work around without making the developer's problem easier to see."
+        ]
+      },
+      {
+        "heading": "A migration you can review in one pull request",
+        "paragraphs": [
+          "Start by finding tooling that reads `target` internals. Replace guessed artifact paths with Cargo messages or with isolated output paths. Replace generated-code lookups with their build-script interface. Run the toy configuration experiment under the same toolchain as the real CI job. Then build two real configurations and carry a manifest forward with each artifact. This is a meaningful migration even before you change cache sharing because it establishes what the job is responsible for delivering.",
+          "Next, trace a clean build, an exact repeat and a small source edit. Save the commands and report times by phase. Check that changing the relevant feature or generator input changes the observed artifact. Only after that experiment is in place should you widen cache reuse. Name the policy and its intended users in the repository, and keep a manual cache miss or clean rebuild available when a future toolchain upgrade changes assumptions.",
+          "A good Cargo cache policy answers three questions from an actual build log. Which configuration was requested? Which executable did Cargo report and what did the release job verify about it? What time did the restored cache actually save? If all three are easy to answer, Cargo's internal directory changes can remain internal. The next person debugging your pipeline will have a stable place to start even after the implementation under `build-dir` changes again."
+        ],
+        "links": [
+          {
+            "title": "How Crabrix checks Cargo projects",
+            "url": "/blog/crabrix-checked-cargo-labs-tokio/"
+          }
+        ]
+      },
+      {
+        "heading": "Treat cache restoration and deployment as separate decisions",
+        "paragraphs": [
+          "Consider a matrix with one Linux job building the audit variant and another building the normal one. The compiled cache is only considered while either job runs Cargo. The workflow then emits two explicitly named artifacts, each with a different feature label. A publishing job should select the normal package by that label, confirm the expected version and digest, and run its short smoke test on a compatible runner. The selected artifact should not change because a cache happened to restore. A developer reading the release log ought to identify the checked executable without opening the cache dashboard.",
+          "For an offline test, prefetch the lockfile's inputs in the controlled online step, then restore the source dependencies into an isolated environment. Use `--locked --offline` for the test itself. This checks whether you can rebuild from the inputs you have. Reusing a compiled binary from the intermediate directory alone would test something else. Keep the purpose of the offline job in its name or report so nobody interprets a cache hit as evidence that a clean rebuild is available.",
+          "When an artifact disappears unexpectedly, check the emitting command before examining cache metrics. A `cargo check` job and a `cargo build` job have different output contracts. A package selection that skipped the desired binary can pass with nothing to publish. Test that the shipping job saw the expected executable and ran it under the expected configuration. That is a direct failure with a clear owner, whereas a vague missing-cache warning can send people looking in the wrong place."
+        ]
+      }
+    ],
+    "readingMinutes": 14
+  },
+  {
+    "slug": "rust-dropguard-rollback-parser",
+    "title": "Rust DropGuard: roll back a partially parsed batch",
+    "date": "2026-11-27",
+    "publishedDate": "2026-12-03",
+    "summary": "Use Rust 1.100 DropGuard to roll back an in-memory parser on error. Follow a tested example and learn when staging or a transaction fits better.",
+    "relatedSlugs": [
+      "sqlite-rust-best-practices-crabrix",
+      "crabrix-checked-cargo-labs-tokio",
+      "rust-1-100-never-type-dropguard-cargo-cooldowns",
+      "result-errors-that-help"
+    ],
+    "sections": [
+      {
+        "heading": "A parser that commits one batch at a time",
+        "paragraphs": [
+          "Suppose a command line tool accepts a small text batch of settings in `key=value` form. It already has a vector of entries that came from a previous file. Reading the first two lines of the next file works. The third line has an invalid number. The parser returns an error, and the caller notices that two new entries have already been appended. In safe Rust this is completely possible. Memory safety keeps the vector valid, while the application needs the stronger promise that a rejected batch leaves the previously accepted entries alone.",
+          "One approach is to parse every batch into a temporary vector and extend the output only when the batch is fully valid. That is a sound design and often the clearest one. Sometimes a caller wants to append directly to an existing collection, either to reuse its allocation or to keep the same ownership shape across several parsing stages. If the entire mutation consists of appending items, there is a cheap logical checkpoint. Remember the length when the batch starts. Then undo only the suffix if the parser stops early.",
+          "Rust 1.100 stabilized `std::mem::DropGuard`, also available as `core::mem::DropGuard`. It packages a value with a closure that runs when the guard drops. This article uses it to demonstrate the append contract, including several failure paths. The main thing worth learning is what the closure can actually undo. Choosing a guard is straightforward once you know exactly what was changed before a successful commit."
+        ],
+        "sources": [
+          {
+            "title": "DropGuard stabilization in Rust 1.100",
+            "url": "https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/#dropguard-run-a-closure-on-every-exit-path"
+          }
+        ],
+        "image": {
+          "src": "/images/blog/december-2026/rust-dropguard-rollback-parser/cover.png",
+          "alt": "A crab holding a spring latch over a stack of uncommitted record cards",
+          "caption": "A parser can hold new records provisionally until every line in the batch has been accepted.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Choose a checkpoint that matches the mutation",
+        "paragraphs": [
+          "The example's invariant has two parts. The entries already in the output keep the same contents and order. The new batch either extends that output in input order or leaves it at the original length. Restoring a length is sufficient because the parser only pushes new entries. If you later sort the whole vector, replace an earlier entry, or remove previously accepted records, the rollback becomes false. Length alone says nothing about changed contents or reordered values.",
+          "This distinction helps when refactoring a function as well. A method called `append_settings` can be inspected for pushes. An operation with a name such as `apply_settings` might invite work that writes into existing records. If you expect such work, stage it separately or keep a log of the old values. A mutation log has a maintenance cost because each new kind of edit also needs a well-defined inverse. A callback that implements one universal rollback for many unlike edits usually hides that cost until the first failure.",
+          "Take care deciding which observations count as part of the invariant. The vector's allocated capacity may increase during a speculative push. The vector can retain its allocation after truncation. The article's contract is about visible entries, their order and their length. If a caller also expects an allocation bound, size the input before appending or impose a separate limit. A cleanup mechanism should be evaluated against the application promise it describes, with the information it can observe at the point it runs.",
+          "For this grammar, an entry key is an ASCII identifier consisting of letters, digits or underscores, and a value parses as `i64`. Keys may repeat because the sample stores a sequence of entries. A settings application may prefer to reject duplicates or resolve them by precedence. Each policy would need a separate rule and check. In particular, overwriting earlier records on duplicate keys would change the meaning of the checkpoint used here."
+        ],
+        "links": [
+          {
+            "title": "Rust error boundaries and useful Result values",
+            "url": "/blog/result-errors-that-help/"
+          }
+        ],
+        "image": {
+          "src": "/images/blog/december-2026/rust-dropguard-rollback-parser/parser.png",
+          "alt": "A tool lifting only the amber cards after a brass checkpoint divider",
+          "caption": "The parser saves the original length. On error the guard removes only the appended suffix and preserves earlier entries.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Arm the guard before the first push",
+        "paragraphs": [
+          "The append function captures the current output length and puts its mutable reference in a `DropGuard`. The closure receives that value when it runs and truncates to the saved position. The guard dereferences to the protected value, which lets the loop append through it. Keep the guard as the single mutable route to the output for the duration of the operation. If the parser returns at a line with no separator, an invalid key or an overflowing number, the guard is still armed.",
+          "Each line uses `split_once` because the parser is looking for its first separator. The remainder is parsed as a whole number, so an unexpected second separator is rejected by the numeric conversion. The sample uses one-based line numbers in its error and has an explicit rule for empty input. It is a deliberately bounded grammar. Before replacing it with a format accepted from untrusted input, decide how large a batch and how long an individual key can be. The vector and the temporary owned strings still allocate memory.",
+          "A normal Rust early return drops the local values that go out of scope. The `?` operator evaluates its error return before the call can continue to the success path. The guard handles both kinds of return in the same place. You can add a new validation error without adding another manual `truncate` call. The record stays out of the output until its own fields are valid. Once pushed, it remains speculative until the last line has been accepted.",
+          "On success, `DropGuard::dismiss` consumes the guard and returns the protected value with the cleanup closure disabled. In this case that value is the mutable reference provided by the caller. The program can compute how many records it appended and allow the borrow to end normally. `mem::forget` leaks the guarded value and its captures. For a successful append, dismissal returns the reference and releases the captures normally. `dismiss` gives this line a clear meaning in a code review."
+        ],
+        "sources": [
+          {
+            "title": "Rust DropGuard reference",
+            "url": "https://doc.rust-lang.org/std/mem/struct.DropGuard.html"
+          }
+        ],
+        "codeLanguage": "rust",
+        "code": "use std::mem::DropGuard;\n\n#[derive(Debug, PartialEq, Eq)]\nstruct Entry(String, i64);\n\n#[derive(Debug, PartialEq, Eq)]\nstruct ParseError {\n    line: usize,\n    reason: &'static str,\n}\n\nfn append_settings(input: &str, output: &mut Vec<Entry>) -> Result<usize, ParseError> {\n    let checkpoint = output.len();\n    let mut batch = DropGuard::new(output, move |output| output.truncate(checkpoint));\n\n    for (index, line) in input.lines().enumerate() {\n        let error = |reason| ParseError { line: index + 1, reason };\n        let (key, value) = line.split_once('=').ok_or_else(|| error(\"expected '='\"))?;\n        if key.is_empty() || !key.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_') {\n            return Err(error(\"invalid key\"));\n        }\n        let number = value.parse().map_err(|_| error(\"expected an i64\"))?;\n        batch.push(Entry(key.to_owned(), number));\n    }\n\n    Ok(DropGuard::dismiss(batch).len() - checkpoint)\n}"
+      },
+      {
+        "heading": "Read the ownership in the closure",
+        "paragraphs": [
+          "Put the value the cleanup needs inside the guard and pass the checkpoint to the closure. In the example the saved length is copied into the `move` closure and the mutable reference stays in the wrapped value. A different design could capture data in the closure, but capturing the same mutable reference while also trying to use it through the guard can create competing borrows. A single guarded representation makes it easier to see who owns the right to change the collection.",
+          "The closure runs at most once. Its input is owned by the guard and handed to the closure on Drop. That makes it usable with cleanup operations that consume a value, such as releasing an owned token or discarding temporary state. The parser's guarded value is a reference, so the closure can change the caller's vector without owning the vector itself. The underlying value remains with the caller. Observe that distinction if you later switch the guard to own a staged buffer rather than borrow the live output.",
+          "Closure capture matters on the success path, too. Dismissing the guard releases the captured values without executing the cleanup behavior. If the closure owns a descriptor or a large buffer that it would have used only on failure, that resource does not need to leak on success. If the normal path still needs some captured item, represent it in the value returned by the guard or arrange ownership before arming it. Avoid using a side channel to pluck it back out of the closure.",
+          "Keep cleanup small and predictable. A vector truncation can drop elements removed from the suffix. In this sample those elements contain a `String` and an integer, so no external cleanup is involved. A generic function that truncates elements with user-defined destructors must account for what those destructors do. A user-defined destructor could panic or perform further side effects. An already unwinding program can abort if cleanup also panics. The more work the guard must do, the more important that failure mode becomes."
+        ],
+        "image": {
+          "src": "/images/blog/december-2026/rust-dropguard-rollback-parser/ownership.png",
+          "alt": "Two spring fixtures showing removed and retained orange record tiles",
+          "caption": "Rollback keeps the original prefix. Dismissing a guard commits the appended records and returns the guarded value.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Give rollback and commit independent tests",
+        "paragraphs": [
+          "An acceptance test starts with one old entry, appends two valid settings and checks their complete order and values. Calling the function with an empty source should return zero and keep the original output. These cases prove that dismissal leaves appended data in place when it should and that the function can safely express a no-op. A test that starts with an empty output alone could fail to reveal damage to an existing prefix.",
+          "A rejection test starts from a known prefix, supplies a batch with two valid lines followed by a missing separator and compares the entire output with the starting value. Then run a separate case with a decimal value that overflows `i64`. These cases exercise different branches while checking the same promise. Including successful pushes before the bad line matters. A single invalid first line would return the original state even if no cleanup ran at all.",
+          "Test recovery through another call. After a rejected batch, append a valid entry to the same vector and verify that it appears once behind the original data. This catches implementations that leave partially appended records after an error and only happen to produce an acceptable error type. For a real parser, you can also test the line identified by a malformed final line and any policy about blank input. Errors belong to the contract because a caller uses them to decide what to display and whether retrying is appropriate.",
+          "Ordinary failure paths are enough for this example, which reports malformed data with `Result`. You can separately test unwinding with `catch_unwind` on an unwind-enabled target if the caller's panic-handling policy requires it. Crossing that boundary with mutable state needs deliberate reasoning about invariants. Return parse errors with `Result` and reserve unwind tests for an explicit unwind contract. The useful goal is confidence that a realistic error leaves an observable object in the promised state.",
+          "Save both Rust blocks in `batch.rs` and run `rustc +1.100.0 --edition=2024 --test batch.rs`, then run the test executable. Both tests passed on Rust 1.100.0."
+        ],
+        "sources": [
+          {
+            "title": "Rust Vec truncate reference",
+            "url": "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.truncate"
+          }
+        ],
+        "codeLanguage": "rust",
+        "code": "#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn keeps_valid_entries_in_order() {\n        let mut output = vec![Entry(\"old\".into(), 1)];\n        assert_eq!(append_settings(\"green=7\\nblue=-3\", &mut output), Ok(2));\n        assert_eq!(append_settings(\"\", &mut output), Ok(0));\n        assert_eq!(output, [Entry(\"old\".into(), 1), Entry(\"green\".into(), 7), Entry(\"blue\".into(), -3)]);\n    }\n\n    #[test]\n    fn rejects_the_entire_batch_and_allows_retry() {\n        let mut output = vec![Entry(\"old\".into(), 1)];\n        for (input, line) in [(\"green=7\\nblue=3\\ninvalid\", 3), (\"green=7\\nblue=9223372036854775808\", 2), (\"green=7\\n?=1\", 2)] {\n            assert_eq!(append_settings(input, &mut output).unwrap_err().line, line);\n            assert_eq!(output, [Entry(\"old\".into(), 1)]);\n        }\n        assert_eq!(append_settings(\"blue=3\", &mut output), Ok(1));\n        assert_eq!(output, [Entry(\"old\".into(), 1), Entry(\"blue\".into(), 3)]);\n    }\n}"
+      },
+      {
+        "heading": "Where a guard stops helping",
+        "paragraphs": [
+          "Drop guards apply to normal destructor execution, which includes ordinary returned errors and unwinding panics. With `panic=abort`, a panic terminates the process immediately. Terminating a process with `std::process::exit` or losing the process to a crash can also skip destructor execution. The example therefore promises recovery in the caller that receives a parse error. It makes no guarantee about restoring state after the process itself is gone.",
+          "A second boundary appears as soon as you interact with an external system. Network requests, published messages and acknowledged writes depend on their own recovery protocols. When a database transaction is the unit of consistency, rely on the database's commit and rollback semantics. A guard can still clean up an in-memory handle around it. That is a separate contract from the durable one the database provides.",
+          "Give fallible cleanup an explicit method so it can return I/O errors to the caller. If success requires syncing a file, an explicit `finish` method can perform that operation and return a failure. The guard can provide best-effort removal of a temporary file as one failure path. Think about what a restart can recover before describing a file replacement as atomic. Renaming a file and persisting it are platform and filesystem questions beyond what this in-memory guard demonstrates.",
+          "Asynchronous code adds another constraint. Dropping a future may destroy local guards when the executor cancels the future. The cleanup closure itself is synchronous and cannot await another task. If your protocol must send an acknowledgement or drain work before it stops, give it an explicit async shutdown path and supervise it. A guard is well suited to releasing state within the current process. It is too small an abstraction to stand in for coordinated shutdown across other components."
+        ],
+        "sources": [
+          {
+            "title": "Rust destructor scopes and process termination",
+            "url": "https://doc.rust-lang.org/reference/destructors.html"
+          },
+          {
+            "title": "Dropping a Rust value",
+            "url": "https://doc.rust-lang.org/std/ops/trait.Drop.html"
+          }
+        ],
+        "links": [
+          {
+            "title": "Durable transaction boundaries in SQLite",
+            "url": "/blog/sqlite-rust-best-practices-crabrix/"
+          },
+          {
+            "title": "Exercise a runtime boundary in a Cargo lab",
+            "url": "/blog/crabrix-checked-cargo-labs-tokio/"
+          }
+        ]
+      },
+      {
+        "heading": "Compare the simpler alternatives first",
+        "paragraphs": [
+          "A fresh staging vector is attractive when the parsing function can freely choose its return type. Produce `Result<Vec<Entry>, ParseError>`, then extend the existing output only after validation. The result makes it difficult to mutate visible state prematurely. It can also be convenient for transforms that must validate relationships across all new records. The trade-off is holding two collections during the computation and the need to transfer staged records into the caller's representation.",
+          "An explicit `match` around an internal helper is another simple option. Save the length, call a function that appends and returns a result, then truncate on `Err` in one outer branch. It is easy to read at a glance. It relies on all ordinary failures crossing the same return boundary and does not automatically cover a panic before the explicit branch executes. When the API contract only covers normal errors, that smaller design may be more than enough.",
+          "A named RAII type is useful when the operation becomes an important domain boundary. A structure named `EntryBatch` can expose only an `append` method, keep other vector edits inaccessible and provide `commit` as its one success operation. `DropGuard` is convenient when the rollback rules fit inside one function. If many callers must obey those rules, a restricted interface can prevent a future change from invalidating the invariant more reliably than a comment beside a generic closure.",
+          "The choice gets easier when you ask what state an observer can see while the operation is in progress. A mutable vector borrow prevents the normal caller from inspecting the vector during this function. An internal callback, a shared service or an external consumer can change that situation. Staging often helps where visible intermediate state would be confusing. If you have to support observers during an operation, design their view explicitly instead of relying on cleanup to make the history look as though nothing happened."
+        ]
+      },
+      {
+        "heading": "Review the failure boundary as part of the API",
+        "paragraphs": [
+          "Write the guarantee ahead of the implementation. State which state is valid before the call, what success adds, what failure preserves and what is outside the boundary. Put at least one test on each part. An append operation that returns an error while leaving the prior sequence intact has a clear recovery path. Its caller can show a useful line number and retry with a corrected batch.",
+          "Once the rule is explicit, guard usage becomes a small implementation choice. The checkpoint belongs to the vector, the cleanup reverses only the append, and dismissal happens once after the last validated line. If the function grows beyond those facts, revisit the rule and choose a stronger representation. Rust's safe ownership gives you a place to put that decision. The behavior of the parser still depends on what you choose to commit and what the caller can reliably do after a failure."
+        ]
+      },
+      {
+        "heading": "Decide whether rollback is worth exposing at all",
+        "paragraphs": [
+          "There is a design question beneath this parser. Does anybody need to see its output before a whole batch has been validated? A borrowed output buffer can make reuse convenient, but it also enlarges the space of possible states the parser must manage. If the application can pass a completed collection between stages, ownership itself provides a clean boundary. The next stage takes the validated value, and a failure simply returns without publishing one. That can be easier to compose than a succession of local rollbacks.",
+          "One common trap is composing two individually guarded operations and assuming they form one transaction. Suppose a caller appends settings, then updates a second in-memory index, and the index operation fails. When the append function returns success, its guard has already been dismissed. It cannot undo anything after that point. If both changes must commit together, make the checkpoint belong to their enclosing operation or stage both new structures before exposing them. A guard protects the scope that owns it, so the location of the guard is part of the consistency design.",
+          "For the same reason, it helps to document what a returned error permits the caller to do. If you guarantee the original entries remain intact, a caller can safely show an error and retry against them. If the next revision adds an observable side effect the guard cannot reverse, revisit that guarantee first. Calling code should not learn from trial and error that it needs manual recovery after a particular kind of rejection. This is the value of making the boundary public in a short test instead of treating cleanup as a private trick."
+        ]
+      }
+    ],
+    "readingMinutes": 13
+  },
+  {
+    "slug": "rust-nightly-parallel-frontend-benchmark",
+    "title": "Rust nightly parallel frontend: how to benchmark it",
+    "date": "2026-11-25",
+    "publishedDate": "2026-12-03",
+    "summary": "Benchmark serial and parallel rustc frontends on the same pinned nightly. Compare cold builds, warm edits, compiler diagnostics and memory.",
+    "relatedSlugs": [
+      "cargo-1-100-build-dir-target-dir-cache",
+      "rust-dropguard-rollback-parser",
+      "rust-performance-measure-before-optimizing",
+      "rust-1-100-never-type-dropguard-cargo-cooldowns"
+    ],
+    "sections": [
+      {
+        "heading": "The change you can actually test today",
+        "paragraphs": [
+          "Rust's compiler team enabled its parallel frontend by default on nightly starting with `nightly-2026-11-14`. It announced the change on November 16 as a step toward stabilization. At the time of the announcement, the default was two frontend threads. This is a practical change for developers who maintain an optional nightly job or have slow turnaround in a large workspace. You can now compare serial and parallel frontend behavior on the same compiler without trying to compare nightly as a whole against a different stable release.",
+          "A useful experiment asks how long a specific workflow takes, what it costs in memory, and whether its outputs still meet your checks. A clean workspace build, a single-file edit, and a compiler-heavy `cargo check` put different demands on the compiler. An experiment that answers only the clean build question can still be useful. The results should carry that label rather than appearing as a universal figure for Rust compile times. The fastest useful pilot is one you can reproduce after the next nightly changes.",
+          "Pinned nightly runs are especially helpful during a transition. Pin a known toolchain on a branch or in a distinct job, record `rustc -Vv`, and use the same source, dependencies and host limits across runs. That lets you attribute differences to a controlled setting during the experiment. When you bring the same change to your regular CI, keep enough recorded evidence to distinguish a rollout issue from an unrelated package update or a noisy shared runner."
+        ],
+        "sources": [
+          {
+            "title": "Compiler team announcement on nightly parallelism",
+            "url": "https://blog.rust-lang.org/2026/11/16/enabling-parallel-frontend-on-nightly/"
+          }
+        ],
+        "image": {
+          "src": "/images/blog/december-2026/rust-nightly-parallel-frontend-benchmark/cover.png",
+          "alt": "A compiler workshop with two blueprint inspection stations and one machine",
+          "caption": "Parallel frontend work can change the time spent inside rustc. A full build also includes scheduling, code generation and linking.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Distinguish the three kinds of parallel work",
+        "paragraphs": [
+          "Cargo selects packages and targets and schedules compilation units. Its jobs option is a limit on concurrent work at the Cargo level. A workspace with many independent crates can often do useful work at several units at a time. A workspace with a long chain of dependencies has fewer opportunities to start arbitrary units at once. If the critical path has one particularly heavy crate, that crate can put a floor on total turnaround even while other cores are mostly free.",
+          "Inside `rustc`, frontend work includes analysis such as type checking and borrow checking. Its ability to use more than one thread changes how a single compiler invocation can spend time on such work. That is a separate control from how many jobs Cargo schedules. Raising both limits at once changes two parts of the experiment and can make the total number of runnable threads and memory demand difficult to predict. A fixed Cargo job count is a useful first condition when isolating frontend behavior.",
+          "Backend work has its own questions about code generation, codegen units, optimization and linking. A release `cargo build` can spend a large fraction of total time in those phases. `cargo check` omits generating a full final executable, which makes it a useful way to look at some frontend-heavy work. It can still have to compile host-side build scripts or procedural macros. A speedup in `check` is evidence about that command on your crate graph. It is a reason to measure Release independently if Release is the job your team needs to improve.",
+          "Picture a busy build on a small container. Four compiler processes compete for two CPU cores, each process starts frontend work, and a linker eventually wants a large block of memory. Slowness can arise from scheduling pressure or swapping even if every individual phase contains more parallelism. The elapsed time you experience belongs to that constrained environment. Test with the limits actually used by the developer or build worker before choosing settings based on the physical cores printed on the host machine."
+        ],
+        "sources": [
+          {
+            "title": "Cargo jobs and build behavior",
+            "url": "https://doc.rust-lang.org/cargo/commands/cargo-build.html#miscellaneous-options"
+          },
+          {
+            "title": "cargo check behavior",
+            "url": "https://doc.rust-lang.org/cargo/commands/cargo-check.html"
+          }
+        ],
+        "image": {
+          "src": "/images/blog/december-2026/rust-nightly-parallel-frontend-benchmark/jobs.png",
+          "alt": "Two separate compiler workstations with inspection arms inside each station",
+          "caption": "Cargo job count and frontend thread count govern different kinds of work. Control one while measuring the other.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Compare one and two frontend threads on the same nightly",
+        "paragraphs": [
+          "The example pins `nightly-2026-11-25` and compares explicit frontend thread counts of one and two. This uses the flag spelling from the compiler team's November announcement, `-Zunstable-options --jobs-frontend=1` for serial execution, with the number changed to two for the second case. This is an experimental compiler option. Avoid copying it into a stable build or an unpinned shared config file. After moving to another nightly, check the supported flags again and annotate the result with the exact compiler version.",
+          "Begin with `cargo check --locked -j 1` so the first experiment is easy to interpret. Preserve any project compiler flags your workload requires. The short shell example assumes a workspace without a pre-existing `RUSTFLAGS` or `CARGO_ENCODED_RUSTFLAGS` setting, and gives each run fresh build and target directories. On a project that already sets flags through a wrapper or Cargo config, check what ultimately reaches rustc. An environment override can incidentally remove a needed linker flag, target feature or sanitizer setting. A changed command should differ only where the experiment calls for it.",
+          "Fetch dependencies before timing if the point of the experiment is compilation, and verify the locked dependency set is available. Use the same profiling options for both cases. A timing flag that changes the work for one case makes the result harder to compare. Where possible, collect repeated runs in a balanced order such as one, two, two, one. Record which run happened first because cache warming and machine temperature can differ across the sequence even with new Cargo directories.",
+          "Keep the workspace on the same storage and avoid running another build-heavy program during the trial. Independent temporary output directories eliminate reuse of the matching Cargo intermediates between the two conditions. They cannot keep the operating system from caching file pages. If a genuinely cold machine is part of your release environment, define what cold means there and measure it as a different condition. A container restarted on the same host can still see warmed disk blocks from a previous job.",
+          "On an Apple ARM64 host, the dependency-free artifact marker from the Cargo cache article completed all four trials. The measured wall times in 1, 2, 2, 1 order were 0.32, 0.14, 0.14 and 0.14 seconds. The first run was the outlier. Treat this as a check that the commands and compiler flags work. Use a representative workload before estimating a speedup."
+        ],
+        "codeLanguage": "shell",
+        "code": "#!/bin/sh\nset -eu\nnightly=nightly-2026-11-25\nrustup run \"$nightly\" rustc -Vv\ncargo +\"$nightly\" fetch --locked\nscratch=$(mktemp -d)\nrun=0\nfor threads in 1 2 2 1; do\n    run=$((run + 1))\n    echo \"sample $run, frontend threads $threads\"\n    time -p env \\\n        CARGO_BUILD_BUILD_DIR=\"$scratch/build-$run\" \\\n        CARGO_TARGET_DIR=\"$scratch/target-$run\" \\\n        RUSTFLAGS=\"-Zunstable-options --jobs-frontend=$threads\" \\\n        cargo +\"$nightly\" check --locked --offline -j 1\ndone"
+      },
+      {
+        "heading": "Check more than the cold workspace",
+        "paragraphs": [
+          "A clean dependency build can dominate a benchmark. The team feeling the slowness may instead be waiting for an editor-integrated check after a normal local change. Add a warm path that starts from a completed build, applies the same small edit to an isolated checkout, and measures a new check under both settings. Use separate warmed folders for the two options. Changing the flags on a single folder can trigger compilation unrelated to the edit. Restore or clone the inputs before repeating so each condition has the same edit and baseline.",
+          "Try a leaf edit and an edit to a widely used module. The leaf case measures a narrowly scoped iteration where overhead may dominate. A shared interface can make several crates revisit analysis before the application is ready to run. In both cases, save the commands and input diffs with the raw timings. Without those details a colleague cannot tell whether the repeat rebuilt two files or a large part of the workspace graph.",
+          "Then compare a normal parallel Cargo job count using the frontend setting that did well with one Cargo job. Use a small grid if your codebase and budget justify it. Try one change at a time while looking at the same set of outputs. A laptop and a memory-limited CI container may settle on different good values. Keeping those defaults separate can be preferable to committing a machine-specific flag that every developer and job will inherit.",
+          "Finally run the command the job needs to deliver. If the job is supposed to publish a program, measure a full build and verify that program. If the job exists to report type errors quickly, measure the ordinary check including the time until diagnostics become available. This distinction also informs which error evidence is useful. A CI build with no executable output cannot tell you whether codegen and linking benefit from a frontend change."
+        ],
+        "links": [
+          {
+            "title": "Isolate intermediate directories when comparing builds",
+            "url": "/blog/cargo-1-100-build-dir-target-dir-cache/"
+          }
+        ]
+      },
+      {
+        "heading": "Measure memory and outcomes alongside elapsed time",
+        "paragraphs": [
+          "Report every independent run or at least a median and a spread, with the sample count written next to them. A single shortest run says more about a lucky execution than about expected turnaround. Compare an estimate of total jobs handled by the runner per hour if the team routinely builds several workspaces at once. A setting can improve one isolated run and still reduce runner throughput when more jobs share the same memory and CPU budget.",
+          "Track memory using a measure appropriate to the platform. GNU `time -v` and BSD or macOS `time -l` use different options and units. Label what command produced the numbers. The peak of a single process and the maximum resources attributed to an entire cgroup answer different questions. With several workers, the memory observed by the container is the limit that determines whether the job will survive. If you only have a per-process peak, record it as such instead of presenting it as the build's aggregate memory use.",
+          "Also note exits from resource limits, where a job was killed, and any evidence of swapping. In a compiler experiment include those outcomes in the report. A faster median with an occasional out-of-memory failure rarely gives a review job better turnaround. If a setting reduces memory at the cost of extra elapsed time, that can be a reasonable choice for a release runner whose primary requirement is to complete reliably. The best result depends on the queue and budget it serves.",
+          "Use Cargo's timing report and an existing profile when you need to find the next experiment. Compare the unit graph against your mental picture of the critical path. A system that spends its time waiting for a linker or restoring archives can look like a slow frontend from the outside. A pipeline that checks a large monolithic crate may show a very different limit. Working from the measured phase helps you avoid changing settings for a problem your job does not have."
+        ],
+        "links": [
+          {
+            "title": "Measure Rust performance before optimizing",
+            "url": "/blog/rust-performance-measure-before-optimizing/"
+          }
+        ],
+        "image": {
+          "src": "/images/blog/december-2026/rust-nightly-parallel-frontend-benchmark/measurement.png",
+          "alt": "A stopwatch and a stack of blue memory modules beside two test trays",
+          "caption": "Record elapsed time and the appropriate memory measure for your runner. A faster isolated check can still exceed a shared job’s budget.",
+          "width": 1536,
+          "height": 1024
+        }
+      },
+      {
+        "heading": "Make diagnostic comparisons semantic",
+        "paragraphs": [
+          "The compiler team notes that the order in which diagnostics appear can become nondeterministic with the parallel frontend. If you compare parallel and serial jobs for correctness, retain the exit status and check that the important error and warning evidence stays present. A text snapshot that requires the entire diagnostic stream to arrive in one order can fail even when both invocations report the same useful messages. When order is not the user-facing contract, normalize the parts that are free to vary in a comparison tool rather than ignoring the diagnostics altogether.",
+          "Cargo's JSON message format gives a structured way to select compiler messages for a target. Keep the error codes, levels, principal spans and any details the test requires. Keep diagnostic structure when comparing results. Two different errors pointing to different files may share a sentence fragment, and context can matter. Keep an unmodified diagnostic log as an artifact alongside normalized results so a compiler maintainer can see what your runner actually produced.",
+          "For a successful build, run the project's usual tests under the parallel condition as well as the serial control when the experiment permits. A check that reports a clean exit proves that the compiler accepted that invocation. It does not prove that the release binary was linked and exercised. Conversely, a discrepancy in build artifacts should be reproduced with the same flags, inputs and toolchain. Avoid promising bit-identical output across conditions unless you verified the required artifact identity independently.",
+          "Nightly can reveal a real regression as well as harmless reorderings. If you see a repeatable crash, missing diagnostic or wrong result, record the pinned compiler, minimal reproduction, command, target and available memory. Try the one-thread opt-out on the same build as a comparison. That is more useful than saying it started after an unpinned update. Remove credentials and any proprietary source that is not needed for the report, and preserve the actual observations that make the bug recognizable."
+        ],
+        "sources": [
+          {
+            "title": "Cargo JSON messages",
+            "url": "https://doc.rust-lang.org/cargo/reference/external-tools.html#json-messages"
+          }
+        ],
+        "links": [
+          {
+            "title": "A Rust 1.100 source-level change with a separate test",
+            "url": "/blog/rust-dropguard-rollback-parser/"
+          }
+        ]
+      },
+      {
+        "heading": "Roll out a pilot your team can undo",
+        "paragraphs": [
+          "Run the experiment in a separate pinned job first. Keep the stable path that normally releases the project, and give nightly a descriptive name so readers of the job log know which compiler and job count they are looking at. Decide in advance how a nightly failure affects a merge or release. A team that already depends on nightly has a different threshold from one using the job merely to observe the next compiler.",
+          "If parallelism helps a target workload and stays inside the resource budget, record a job-specific setting and a reason. If the outcome is inconclusive, save enough information to try again after changing the benchmark or the compiler. Keeping the one-thread flag available for a pinned nightly can give you a comparison and a temporary fallback. Avoid making it a permanent global shell default. An old experimental flag left in a shared environment can confuse a stable build long after the reason for it has gone away.",
+          "A useful readout gives the before-and-after conditions, the measurement that drove the choice, the cases where it did not improve results, and a rollback command. If your job was already near the memory limit, say more about that constraint than about elapsed time. If only cold checks changed, document that scope. The team that inherits your setting should know what to re-measure when it changes runner size, broadens the feature matrix or updates the toolchain.",
+          "A concrete summary might say that the compiler comparison used a pinned nightly, dependency sources were ready before timing, and both job configurations ran the same locked source. Then report cold checks and edited warm checks separately, with the observed memory pressure of each. That summary makes it possible for a teammate to rerun the sample on a different runner without reading the benchmark script as a history of undocumented assumptions.",
+          "Compiler teams can keep improving the frontend. Your project can improve its evidence about the builds it actually waits on. Keep Cargo scheduling, frontend threads, output correctness and memory as distinct observations. Once you can tell them apart, an upgraded nightly is a controlled experiment rather than a new source of unexplained differences in your build pipeline."
+        ]
+      },
+      {
+        "heading": "Read the compiler graph behind an unexpected result",
+        "paragraphs": [
+          "The Rust compiler development guide describes analysis in terms of queries that can ask for the results of other queries. A cached answer can be reused when the same question comes up again. The dependencies between questions matter even when more than one thread is available. One question may have to wait for the answer to another before it can proceed, while two independent questions may be able to make progress at once. This is a better mental model than assuming every frontend stage is a single list that can be divided neatly into equal slices.",
+          "On a workspace with ten small crates, the job scheduler may already keep the runner busy by checking several crates in parallel. The effect of enabling two frontend threads inside each compiler can be modest there. On a different project, a large crate can dominate the span of the build and leave room for parallel work within that crate. These are hypotheses to check against a timing report. The number of source files is an inadequate substitute for the amount and dependency structure of the analysis rustc must perform.",
+          "Suppose a first run is faster with two threads but later edited checks are essentially tied. Preserve that mixed result. It may be exactly what the compiler is doing on your workload, because the warm edit leaves less independent work available or spends a greater share of time outside analysis. A change in the cold build alone can still make a cache miss less painful. It simply has a different value for someone iterating on a single function every few minutes.",
+          "You can report such a result without publishing a performance claim broader than your sample. Write down the job that benefits, the budget it stays within and the job that should retain its current settings. That gives the team a decision it can use now and a measurement to repeat later. It also leaves the compiler team with reproducible evidence if the next pinned nightly changes the picture."
+        ],
+        "sources": [
+          {
+            "title": "Rust compiler query evaluation model",
+            "url": "https://rustc-dev-guide.rust-lang.org/queries/query-evaluation-model-in-detail.html"
+          }
+        ]
+      }
+    ],
+    "readingMinutes": 14
+  },
+  {
     "slug": "learn-rust-with-ai-agent-claude-codex-cursor",
     "title": "Learn Rust with AI: Claude, Codex and Cursor with Crabrix Academy",
     "date": "2026-11-24",

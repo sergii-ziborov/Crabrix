@@ -1,0 +1,92 @@
+[
+  {
+    "asset": "site/public/images/blog/december-2026/sqlite-rust-best-practices-crabrix/cover.png",
+    "method": "built-in ImageGen",
+    "sha256": "e743464d30d182311250cbbda05adc931e9702f37784f02441a8e6a70d3f761d",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. Three-quarter view of a compact rust-orange mechanical crab tending a SQLite database rendered as a blue metal drawer cabinet at a dark engineer's workbench. A few precisely machined bronze table cards, slim indexing tabs and clean side lighting. The cabinet and crab form one clearly readable composition. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/sqlite-rust-best-practices-crabrix/writer-reader.png",
+    "method": "built-in ImageGen",
+    "sha256": "830a1975201ec61c1dbac858ef4291890862d9daa344408c07d89a0ed44caaf3",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. Top-down educational cutaway with three reading arms looking at fixed copies of page cards on a blue rail, and a single orange writing arm feeding new pages into a separate amber journal rail. Show one writing arm only. An ordered page cabinet anchors the composition. The image explains why multiple readers and one writer can coexist without suggesting simultaneous writers. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/sqlite-rust-best-practices-crabrix/query-index.png",
+    "method": "built-in ImageGen",
+    "sha256": "cd03c69441c34c3cd9404dff6b5f57f28361bcef44afb0796892ec627accfc99",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. Close study of two retrieval paths in a small archival card catalog. A left path inspects a horizontal run of many plain blue cards. A right path starts from a glowing amber keyed tab and descends directly to a small matching subset. Two clearly separated sequences with physically believable depth, no arrows or labels needed. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/crabrix-checked-cargo-labs-tokio/cover.png",
+    "method": "built-in ImageGen",
+    "sha256": "2ce2523f195a3fa6abf3daa8e242476fea873688cc63dd1eed74849dd1c7fcf5",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. A rust-orange mechanical crab at a small real-looking mobile maker bench, a generic unbranded tablet seen at an angle, and an independent illuminated test fixture reading three result tiles. A physical Rust project is suggested by the source tiles on the bench, with no imitation of a real app screenshot. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/crabrix-checked-cargo-labs-tokio/harness.png",
+    "method": "built-in ImageGen",
+    "sha256": "4f9ec9464a3ef2478154ee41933f4d686dce0ce4e2436abc6b09d804e0c0c5b8",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. A studio cutaway of a soldered small module docked into a separate reusable diagnostic rig. A row of three physical neutral input tokens enter the rig and a matched set of three deliberately different outcome tiles exits. The detachable module and fixed rig are clearly distinguishable. No security lock graphics or text. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/crabrix-checked-cargo-labs-tokio/tokio.png",
+    "method": "built-in ImageGen",
+    "sha256": "ee2aac7418442f483e300ae59ce583b8d38aa02c29eb9f9a02286a9e78103e50",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. Three task tokens above a tabletop timing track, depicted as an orderly queue that leads to two active work slots, a separate completed tray, and a halted track for the untouched item. The two concurrent slots are distinct. An orange task model and restrained teal accents make the stages readable. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/cargo-1-100-build-dir-target-dir-cache/cover.png",
+    "method": "built-in ImageGen",
+    "sha256": "a74213f4d4ff462cfc0b1ad4b3faee692790181b118aa2b6ebcc98b3a4ee5c6c",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. An exploded-view brass and slate mechanical toolbox on a software build bench, with a tidy upper tray for finished outputs and a deeper blue drawer of intermediate work pieces. A rust-orange mechanical crab checks a final metal part. The two trays are clearly different. Balanced editorial composition. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/cargo-1-100-build-dir-target-dir-cache/directories.png",
+    "method": "built-in ImageGen",
+    "sha256": "fe6dda71770e0a48a7fe48b98ff4dd7d2686333b74b8bc5d7978005da4d1ffa4",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. Isometric cutaway of two independent workbenches connected by a rail to a shared deep blue cabinet of intermediate forms. Each bench keeps its own separate silver finished part tray. The center cabinet is unmistakably shared while the output trays are visually distinct. Educational editorial still life. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/cargo-1-100-build-dir-target-dir-cache/cold-warm.png",
+    "method": "built-in ImageGen",
+    "sha256": "1f7eda4e560194f35a3291483c3ac0875d0eae54dec1310b64f33e2efaed77ec",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. Wide dark workshop image with two matching assembly jigs side by side. One begins with empty holders and new stock, the other contains aligned pre-cut pieces poised for reuse. A single simple clock face with no numerals bridges the two. No rankings, axes or promises of speed. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/rust-dropguard-rollback-parser/cover.png",
+    "method": "built-in ImageGen",
+    "sha256": "d1c30f8b4f88081ffed0c3e0b8980befdf4638d0b3580ee1f36db336f19da6c2",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. A precision bookbinding table in an industrial Rust workshop. A rust-orange mechanical crab holds a spring-return latch over a half-assembled stack of record cards; the existing bound volume remains safely below a blue line. The latch and unfinished records are the focal point. Strong silhouette at thumbnail size. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/rust-dropguard-rollback-parser/parser.png",
+    "method": "built-in ImageGen",
+    "sha256": "b90f46d49ab21d3e0e0b0e689b7d4b35780fb230ed8cec5145718ae3a077a103",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. A top-down conceptual illustration of a parser's output tray with a brass divider at the accepted prefix. Existing indigo cards sit to its left, and new amber cards in a short removable rail sit to its right. A tool gently lifts the amber cards as a unit without moving any of the existing indigo cards. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/rust-dropguard-rollback-parser/ownership.png",
+    "method": "built-in ImageGen",
+    "sha256": "aec86005a00c4b5ae4c1aa2ae3d2de609f4bb4c88a2233644fb5ccd70ac39e82",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. Two isolated clear mechanical tabletop states side by side. In one, a small spring-loaded fixture returns a cropped set of orange tiles into a quarantine slot. In the other, a hand releases the latch and the same set remains neatly appended beside blue tiles. No numbers, labels, invented logos, or rendered code. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/rust-nightly-parallel-frontend-benchmark/cover.png",
+    "method": "built-in ImageGen",
+    "sha256": "3a893e1616377f068cd71f59bd2537984d5f78088d3132aaf34ea08e6a8c458f",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. A rust-orange mechanical crab looks over a quiet compiler workshop with two parallel blueprint inspection work surfaces feeding one downstream fabrication machine. Focus on clear separate stages and carefully engineered details. Cobalt graphite and amber editorial lighting. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/rust-nightly-parallel-frontend-benchmark/jobs.png",
+    "method": "built-in ImageGen",
+    "sha256": "28ee3662f4213029fb1dea5d0c754eb400d986765d99e0b137add6bc78f87777",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. An isometric instructional still life showing two blue work stations, each with multiple small active orange inspection arms inside its bench perimeter. Distinct task lanes along the floor show the separation between work assigned to a station and work inside a station. Restrained composition and no labels. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  },
+  {
+    "asset": "site/public/images/blog/december-2026/rust-nightly-parallel-frontend-benchmark/measurement.png",
+    "method": "built-in ImageGen",
+    "sha256": "51b92bc13237f1cc803e16471edd4829c0d7ffb9ad5e1fed8d1a18a0f9291952",
+    "prompt": "Use case: stylized-concept. Asset type: landscape technical editorial illustration for the Crabrix Rust engineering blog. A compilation benchmarking desk with a mechanical stopwatch, a modest vertical stack of translucent memory tiles, and two identical loaded test trays. The timer and memory stack get equal visual emphasis. Contemporary, disciplined technical editorial photography-like rendering. Render a polished handcrafted industrial miniature with clean machined materials, ink-blue background, warm rust-orange and cyan accents, readable focal grouping and generous side margins. Wide 3:2 landscape frame. Upper and lower margins retained for safe responsive cropping. No writing, pseudo-letters, watermarks, typography, company logos, labels, or user-interface screenshots. Treat this as an illustration of a concept, with no data plotted."
+  }
+]
