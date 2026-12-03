@@ -3,7 +3,6 @@
     "slug": "sqlite-rust-best-practices-crabrix",
     "title": "SQLite best practices in Rust with Crabrix",
     "date": "2026-12-03",
-    "publishedDate": "2026-12-03",
     "summary": "Build a reliable Rust task inbox with SQLite. Use rusqlite, WAL, transactions, migrations and indexes, then inspect the same model in Crabrix.",
     "relatedSlugs": [
       "crabrix-checked-cargo-labs-tokio",
@@ -206,7 +205,6 @@
     "slug": "crabrix-checked-cargo-labs-tokio",
     "title": "Checked Cargo labs in Crabrix: a bounded Tokio worker",
     "date": "2026-12-01",
-    "publishedDate": "2026-12-03",
     "summary": "Build and test a bounded Tokio worker in Rust. See how Crabrix checks message delivery, backpressure and shutdown locally in its Cargo labs.",
     "relatedSlugs": [
       "sqlite-rust-best-practices-crabrix",
@@ -394,7 +392,6 @@
     "slug": "cargo-1-100-build-dir-target-dir-cache",
     "title": "Cargo 1.100 build cache: build-dir, target-dir and CI",
     "date": "2026-11-29",
-    "publishedDate": "2026-12-03",
     "summary": "Separate Cargo build-dir from target-dir, verify executables across feature builds and design a Rust CI cache without relying on internal paths.",
     "relatedSlugs": [
       "rust-nightly-parallel-frontend-benchmark",
@@ -582,7 +579,6 @@
     "slug": "rust-dropguard-rollback-parser",
     "title": "Rust DropGuard: roll back a partially parsed batch",
     "date": "2026-11-27",
-    "publishedDate": "2026-12-03",
     "summary": "Use Rust 1.100 DropGuard to roll back an in-memory parser on error. Follow a tested example and learn when staging or a transaction fits better.",
     "relatedSlugs": [
       "sqlite-rust-best-practices-crabrix",
@@ -745,7 +741,6 @@
     "slug": "rust-nightly-parallel-frontend-benchmark",
     "title": "Rust nightly parallel frontend: how to benchmark it",
     "date": "2026-11-25",
-    "publishedDate": "2026-12-03",
     "summary": "Benchmark serial and parallel rustc frontends on the same pinned nightly. Compare cold builds, warm edits, compiler diagnostics and memory.",
     "relatedSlugs": [
       "cargo-1-100-build-dir-target-dir-cache",
@@ -903,7 +898,6 @@
     "slug": "learn-rust-with-ai-agent-claude-codex-cursor",
     "title": "Learn Rust with AI: Claude, Codex and Cursor with Crabrix Academy",
     "date": "2026-11-24",
-    "publishedDate": "2026-11-24",
     "modifiedDate": "2026-11-24",
     "readingMinutes": 14,
     "summary": "Learn Rust with AI that teaches from real lessons: connect Claude, Claude Code, Codex or Cursor to Crabrix Academy for graded hints, practice and honest progress.",
@@ -1186,8 +1180,6 @@
     "slug": "rust-for-nodejs-developers-ownership-result-async",
     "title": "Rust for Node.js developers: ownership, Result and async side by side",
     "date": "2026-11-23",
-    "publishedDate": "2026-11-24",
-    "modifiedDate": "2026-11-24",
     "readingMinutes": 15,
     "summary": "Rust for Node.js developers: TypeScript next to Rust for ownership, Option, Result, traits, lazy futures and Cargo, with tested examples and a migration checklist.",
     "relatedSlugs": [
@@ -1712,8 +1704,6 @@
     "slug": "rust-for-c-developers-ownership-malloc-free",
     "title": "Rust for C developers: malloc and free rules the compiler checks",
     "date": "2026-11-22",
-    "publishedDate": "2026-11-24",
-    "modifiedDate": "2026-11-24",
     "readingMinutes": 14,
     "summary": "Rust for C developers: how ownership, Drop, borrows, lifetimes and slices turn the malloc and free contract into compiler checks, with tested C and Rust.",
     "relatedSlugs": [
@@ -2256,8 +2246,6 @@
     "slug": "practise-rust-in-browser-playground-lesson-copies",
     "title": "Rust playground online: practise 190 Crabrix lessons in your browser",
     "date": "2026-11-21",
-    "publishedDate": "2026-11-24",
-    "modifiedDate": "2026-11-24",
     "readingMinutes": 14,
     "summary": "A Rust playground online with a real local compiler: open practice copies of 190 Crabrix lessons, then Check, Run and Debug them in your browser.",
     "relatedSlugs": [
@@ -2604,8 +2592,6 @@
     "slug": "what-is-rust-compiled-no-garbage-collector-safe",
     "title": "What is the Rust programming language? Compiled, no GC, memory-safe",
     "date": "2026-11-20",
-    "publishedDate": "2026-11-24",
-    "modifiedDate": "2026-11-24",
     "readingMinutes": 14,
     "summary": "What is the Rust programming language? A compiled language with no garbage collector and memory safety by default, with tested code and a first-week plan.",
     "relatedSlugs": [
@@ -3081,7 +3067,6 @@
     "slug": "rust-1-100-never-type-dropguard-cargo-cooldowns",
     "title": "Rust 1.100: the never type, DropGuard, allocators and Cargo cooldowns",
     "date": "2026-11-18",
-    "publishedDate": "2026-11-18",
     "modifiedDate": "2026-11-18",
     "readingMinutes": 14,
     "summary": "Rust 1.100.0 stabilizes the never type, allocators for Vec and Box, DropGuard and Cargo cooldowns. Tested examples, the fallback break and an upgrade order.",
@@ -3460,7 +3445,6 @@
     "slug": "crabrix-ai-agents-local-mcp-remote-workflows",
     "title": "Crabrix and AI agents: local MCP, direct connections and real Rust work",
     "date": "2026-11-04",
-    "publishedDate": "2026-11-04",
     "modifiedDate": "2026-11-04",
     "summary": "Connect AI agents to Crabrix through local or remote MCP, compare plaintext boundaries, edit a shared Rust exercise and keep Run/Debug under local permission.",
     "relatedSlugs": [
@@ -3673,8 +3657,6 @@
     "slug": "rustup-1-29-3-upgrade-recovery",
     "title": "rustup 1.29.3: recover toolchains without losing the evidence",
     "date": "2026-11-03",
-    "publishedDate": "2026-11-04",
-    "modifiedDate": "2026-11-04",
     "summary": "Understand rustup 1.29.3’s CPU and Solaris fixes, distinguish manager and compiler versions, and recover an installation with clear, reproducible checks.",
     "relatedSlugs": [
       "rustup-1-29-2-certificate-update",
@@ -3877,8 +3859,6 @@
     "slug": "rust-debugging-visualizers-string-vec-reproductions",
     "title": "Rust debugging news: make String, Vec and structs visible",
     "date": "2026-11-02",
-    "publishedDate": "2026-11-04",
-    "modifiedDate": "2026-11-04",
     "summary": "Use Rust’s debugger-maintenance news to build a clear String, Vec and struct fixture, separate visualizer failures from program bugs and report useful reproductions.",
     "relatedSlugs": [
       "rust-strings-utf8-safe-parsing",
@@ -4052,7 +4032,6 @@
     "slug": "rust-1-99-1-patch-regression-testing",
     "title": "Rust 1.99.1: make patch upgrades prove themselves",
     "date": "2026-11-01",
-    "publishedDate": "2026-11-04",
     "modifiedDate": "2026-11-06",
     "summary": "Understand Rust 1.99.1’s linker and FFI fixes, build a C/Rust smoke test and qualify compiler upgrades with explicit target-specific evidence.",
     "relatedSlugs": [
@@ -4257,8 +4236,6 @@
     "slug": "rust-gpu-linker-groups-build-boundaries",
     "title": "Rust GPU and linker news: understand your build boundaries",
     "date": "2026-10-31",
-    "publishedDate": "2026-11-04",
-    "modifiedDate": "2026-11-04",
     "summary": "Understand Rust’s GPU notification group and linker working area with a tested CPU reference, reproducible build reports and clear host, target and runtime boundaries.",
     "relatedSlugs": [
       "rust-1-99-1-patch-regression-testing",
@@ -4436,8 +4413,6 @@
     "slug": "rust-variadic-generics-survey-practical-tuples",
     "title": "Variadic generics: what Rust users want, and what works today",
     "date": "2026-10-30",
-    "publishedDate": "2026-11-04",
-    "modifiedDate": "2026-11-04",
     "summary": "Read Rust’s variadic-generics survey with a practical stable-Rust guide to tuples, enums, bounded macro adapters, ownership and useful API tests.",
     "relatedSlugs": [
       "rust-traits-generics-dynamic-dispatch",

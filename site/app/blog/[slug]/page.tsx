@@ -7,7 +7,7 @@ import { postBySlug, posts, postWordCount } from "@/lib/posts";
 import { SyntaxCode } from "@/components/SyntaxCode";
 import type { CodeLanguage } from "@/lib/code-highlighting";
 import { BlogImage } from "@/components/blog-image";
-import { postPublicationDate, postModificationDate } from '@/lib/post-dates';
+import { postModificationDate } from '@/lib/post-dates';
 
 const highlightedLanguages = new Set(["rust", "toml", "sql", "json", "html", "typescript", "shell", "go"]);
 
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const post = postBySlug((await params).slug);
   const image = post?.sections.find((section) => section.image)?.image;
   return post ? pageMetadata({ title: post.title, description: post.summary,
-    path: `/blog/${post.slug}/`, image: image?.src, imageAlt: image?.alt, articleDate: postPublicationDate(post), modifiedDate: postModificationDate(post) }) : {};
+    path: `/blog/${post.slug}/`, image: image?.src, imageAlt: image?.alt, articleDate: post.date, modifiedDate: postModificationDate(post) }) : {};
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -39,7 +39,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <div className="site-shell article-page">
       <StructuredData data={{ "@context": "https://schema.org", "@graph": [
         { "@type": "BlogPosting", headline: post.title, description: post.summary,
-          mainEntityOfPage: pageUrl(`/blog/${post.slug}/`), datePublished: postPublicationDate(post),
+          mainEntityOfPage: pageUrl(`/blog/${post.slug}/`), datePublished: post.date,
           dateModified: postModificationDate(post),
           author: { "@type": "Person", name: "Serhii Ziborov", url: pageUrl("/about/") },
           publisher: { "@type": "Organization", name: "Crabrix", url: pageUrl("/") },
@@ -53,9 +53,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <p className="eyebrow">Crabrix blog</p>
         <h1>{post.title}</h1>
         <p className="lede">{post.summary}</p>
-        <p className="article-date">{post.publishedDate && post.publishedDate !== post.date ? "Editorial date " : null}<time dateTime={post.date}>{post.date}</time> · {post.readingMinutes} min read
-          {post.publishedDate && post.publishedDate !== post.date ? <> · Published <time dateTime={post.publishedDate}>{post.publishedDate}</time></> : null}
-          {post.modifiedDate && post.modifiedDate !== (post.publishedDate ?? post.date) ? <> · Updated <time dateTime={post.modifiedDate}>{post.modifiedDate}</time></> : null}
+        <p className="article-date"><time dateTime={post.date}>{post.date}</time> · {post.readingMinutes} min read
+          {post.modifiedDate && post.modifiedDate !== post.date ? <> · Updated <time dateTime={post.modifiedDate}>{post.modifiedDate}</time></> : null}
         </p>
         <nav className="article-toc" aria-label="Article contents">
           <strong>In this article</strong>

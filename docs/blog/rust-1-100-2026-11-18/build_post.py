@@ -350,7 +350,6 @@ post = {
     "slug": SLUG,
     "title": "Rust 1.100: the never type, DropGuard, allocators and Cargo cooldowns",
     "date": "2026-11-18",
-    "publishedDate": "2026-11-18",
     "modifiedDate": "2026-11-18",
     "readingMinutes": math.ceil(words / 200),
     "summary": "Rust 1.100.0 stabilizes the never type, allocators for Vec and Box, DropGuard and Cargo cooldowns. Tested examples, the fallback break and an upgrade order.",

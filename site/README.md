@@ -180,6 +180,10 @@ image loads eagerly and later images load lazily. Shell and TOML blocks are
 rendered as their own languages rather than Rust. New standalone examples, the
 public-library unit test and doctest, and both local Cargo feature configurations
 were compiled and run with Rust 1.99. Desktop-only commands are labeled.
+
+Set each article's publication date with `date` in `content/posts.json`.
+Use `modifiedDate` for a later edit to the article.
+
 `scripts/prepare-blog-images.py` produces responsive WebP delivery copies while
 retaining every original generated PNG. `BlogImage` serves a 640px card or
 full-size WebP through `picture`, with PNG fallback, explicit dimensions and
