@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crabrix — a real Rust compiler on your iPhone and iPad</title>
-<meta name="description" content="Crabrix compiles and runs Rust on iPhone and iPad. Native editor, Cargo packages, seven courses, 798 lessons and Atlas steps, and optional offline course downloads.">
+<meta name="description" content="Crabrix compiles and runs Rust on iPhone and iPad. Native editor, Cargo packages, free Rust courses with the Algorithm Atlas, and optional offline course downloads.">
 <meta property="og:title" content="Crabrix — a real Rust compiler on your iPhone and iPad">
 <meta property="og:description" content="Write Rust. Add real crates.io packages. Compile and run them. On a phone. Offline.">
 <meta property="og:type" content="website">
@@ -314,10 +314,11 @@
         <div class="card">
           <span class="ic">🎓</span>
           <h3>Teaches from the compiler</h3>
-          <p>Seven courses: 198 guided Rust lessons and a 200-pattern Algorithm Atlas
-          with 600 steps. Choose which courses to download for offline use;
-          Code Examples is a separate download with 46 open stops. Every example has its own infographic, project guide, and source preview. Open in Code creates an editable project with its own README; course updates keep your edited copies.
-          Existing learners retain all seven courses offline after updating.</p>
+          <p><span data-count="courses">12</span> courses: <span data-count="rust-lessons">303</span> Rust lessons, from a first
+          program to Tokio, SQLite and Axum, and an Algorithm Atlas of <span data-count="atlas-patterns">200</span> patterns
+          in <span data-count="atlas-steps">600</span> steps. <span data-count="code-checked-practices">339</span> practices are checked by
+          compiling and running your code. Choose which courses to download for offline use;
+          Code Examples is a separate download with <span data-count="examples">46</span> editable projects. Every example has its own infographic, project guide, and source preview. Open in Code creates an editable project with its own README; course updates keep your edited copies.</p>
         </div>
         <div class="card">
           <span class="ic">✈️</span>
@@ -326,6 +327,12 @@
           project's packages are cached, it builds in airplane mode.</p>
         </div>
       </div>
+      <p class="section-lede" style="margin-top:28px">
+        A project can also hold SQLite databases: create one from the file list, browse tables, edit rows,
+        check the schema and run SQL. Crabrix 1.2.3 adds a table designer, CSV and SQL import,
+        highlighted SQL, a diagram of table relations and query plans, and opens databases on
+        iPhone, which 1.2.2 could not.
+      </p>
     </div>
   </section>
 
@@ -335,7 +342,7 @@
     <div class="wrap">
       <h2>The curriculum</h2>
       <p class="section-lede">
-        Six language courses with 199 lessons, plus 20 independent solution-method chapters with 200 patterns and 600 steps ordered inside their method.
+        <span data-count="rust-courses">11</span> Rust courses with <span data-count="rust-lessons">303</span> lessons, plus the Algorithm Atlas: <span data-count="atlas-methods">20</span> solution-method chapters with <span data-count="atlas-patterns">200</span> patterns, each taught in <span data-count="atlas-steps-per-pattern">3</span> steps (<span data-count="atlas-steps">600</span> in all).
       </p>
       <div class="curriculum reveal-group">
         <a class="unit" href="/learn/basics/#foundations"><img class="course-icon" src="/course-icons/basics.webp" width="44" height="44" alt="" loading="lazy"><strong>Rust Foundations</strong><span>Types, operators, functions, control flow, docs</span></a>
@@ -350,6 +357,9 @@
         <a class="unit" href="/learn/systems/#systems"><img class="course-icon" src="/course-icons/systems.webp" width="44" height="44" alt="" loading="lazy"><strong>Systems Rust</strong><span>unsafe, FFI, performance, idioms</span></a>
         <a class="unit" href="/learn/algorithms/"><img class="course-icon" src="/course-icons/algorithms.webp" width="44" height="44" alt="" loading="lazy"><strong>Algorithm Atlas</strong><span>20 independent methods, 200 patterns, HOW → WHEN → Rust challenge</span></a>
         <a class="unit" href="/learn/interview/"><img class="course-icon" src="/course-icons/interview.webp" width="44" height="44" alt="" loading="lazy"><strong>Rust Interview Prep</strong><span>Language questions, systems design and live coding</span></a>
+        <a class="unit" href="/learn/tokio/"><img class="course-icon" src="/course-icons/concurrency.webp" width="44" height="44" alt="" loading="lazy"><strong>Tokio in Practice</strong><span>Bounded queues, shared state, worker pools, shutdown</span></a>
+        <a class="unit" href="/learn/sqlite/"><img class="course-icon" src="/course-icons/projects.webp" width="44" height="44" alt="" loading="lazy"><strong>SQLite for Your App</strong><span>Migrations, indexes, joins, window functions, JSON, FTS</span></a>
+        <a class="unit" href="/learn/axum/"><img class="course-icon" src="/course-icons/projects.webp" width="44" height="44" alt="" loading="lazy"><strong>Axum</strong><span>Routers, extractors, state and a tested in-memory API</span></a>
       </div>
       <p class="section-lede" style="margin-top:28px">
         Plus Quick Practice, Term Train with a timed mode, Code Recall, <a href="/guide/#flashcards">Flashcards from completed lessons (Crabrix 1.1.7+)</a>, 37 achievement ladders of five tiers each, and a rating you earn across everything you do.
@@ -357,7 +367,7 @@
       <p class="section-lede" style="margin-top:18px">
         New to Rust? Start with <a href="/learn/basics/what-is-rust/">What Rust Is</a>. Coming from another language? <a href="/learn/rust-for-c-developers/">Rust for C Developers</a> and <a href="/learn/rust-for-nodejs-developers/">Rust for Node.js Developers</a> put the code you write today next to its Rust equivalent, lesson by lesson, and show which Academy lessons you can skip.
       </p>
-      <a class="btn ghost" href="/learn/">Browse all 839 free lessons →</a>
+      <a class="btn ghost" href="/learn/">Browse all <span data-count="rust-lessons">303</span> lessons and <span data-count="atlas-steps">600</span> Atlas steps free →</a>
     </div>
   </section>
 
@@ -401,7 +411,7 @@
         </ul>
       </div>
       <p class="section-lede" style="margin-top:24px">
-        The compiler and package manager ship in the app. All seven courses are
+        The compiler and package manager ship in the app. All <span data-count="courses">12</span> courses are
         included in the purchase; a new install lets you choose which ones to
         download for offline use. Existing learners keep their migrated offline
         material. Course downloads do not add a second transaction.
@@ -416,7 +426,7 @@
         A compiler on a phone has real edges. Better you read them here than discover them later.
       </p>
       <ul class="honest">
-        <li><strong>Procedural macros do not run.</strong> They need a host-native compiler, so <code>serde</code>'s <code>derive</code> feature and anything like it is reported as unsupported rather than silently mis-built.</li>
+        <li><strong>Procedural macros run only as WebAssembly.</strong> In the app, a proc-macro crate is compiled to WASI and runs in a bounded sandbox that can read the project's sources but not write them. Tested: <code>serde</code> with its <code>derive</code> feature and <code>serde_json</code>, and a 32-package Kameo actor project with five macro crates (<code>serde_derive</code>, <code>tokio-macros</code>, <code>futures-macro</code>, <code>tracing-attributes</code>, <code>kameo_macros</code>). Macros that load a native library or start a host process cannot run, and the browser Playground runs no procedural macros.</li>
         <li data-capability="rust.build-scripts">Bounded std-only WASI build scripts run locally. Scripts requiring host subprocesses, native linking or separate build-dependency graphs remain unsupported. Compatibility depends on the selected versions and features.</li>
         <li><strong>Crates that link native C libraries are out of reach</strong>, as are ones that build only as <code>cdylib</code> or <code>staticlib</code>.</li>
         <li><strong>Cold builds take time.</strong> <code>rustc</code> runs in an interpreter. Cached identical runs avoid recompiling; actual timings depend on the project, dependencies, device, and cache state.</li>
@@ -436,7 +446,7 @@
 
       <details>
         <summary>Which crates work?</summary>
-        <p>Pure-Rust, <code>no-std</code>-friendly and std crates that do not need proc macros or native libraries. Verified working examples include <code>smallvec</code>, <code>memchr</code>, <code>log</code>, <code>once_cell</code>, <code>arrayvec</code>, <code>either</code>, <code>cfg-if</code> and <code>anyhow</code>. Crabrix records what actually built and tells you the reason when something does not.</p>
+        <p>Pure-Rust, <code>no-std</code>-friendly and std crates that do not need native libraries. Verified working examples include <code>smallvec</code>, <code>memchr</code>, <code>log</code>, <code>once_cell</code>, <code>arrayvec</code>, <code>either</code>, <code>cfg-if</code>, <code>anyhow</code>, and <code>serde</code> with <code>derive</code> plus <code>serde_json</code>. Procedural macros run in the app as WebAssembly, as described above. Crabrix records what actually built and tells you the reason when something does not.</p>
       </details>
 
       <details>

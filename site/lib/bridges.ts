@@ -42,6 +42,7 @@ export function bridgeAudience(courseId: string): BridgeAudience | undefined {
 
 /**
  * True once an App Store build that credits Academy lessons from bridge lessons
- * is live. Until then the site only says which lessons a reader can skip.
+ * is live: Crabrix 1.2.0 (build 140) since 25 November 2026. While false, the site
+ * only says which lessons a reader can skip.
  */
-export const appSupportsBridgeCredits = false;
+export const appSupportsBridgeCredits = true;

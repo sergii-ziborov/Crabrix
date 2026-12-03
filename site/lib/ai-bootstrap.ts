@@ -1,4 +1,4 @@
-import download from "./mcp-download.json" with { type: "json" };
+import { sdkRelease } from "./sdk-release.ts";
 import { PLAYGROUND_LIMITS } from "./playground-document.ts";
 
 /** Public and cacheable. It must never carry a room, a capability, a key or source. */
@@ -9,15 +9,15 @@ export const aiBootstrap = {
   integrationFamily: "crabrix",
   docsUrl: "https://crabrix.com/ai/",
   distribution: {
-    npm: { name: download.packageName, version: download.version },
+    npm: { name: sdkRelease.packageName, version: sdkRelease.version },
     claudePlugin: "crabrix@crabrix",
-    rust: download.rust,
-    go: download.go,
+    rust: sdkRelease.rust,
+    go: sdkRelease.go,
   },
   mcp: {
     serverName: "crabrix",
     transports: ["stdio"],
-    config: { command: "npx", args: ["-y", `${download.packageName}@${download.version}`] },
+    config: { command: "npx", args: ["-y", `${sdkRelease.packageName}@${sdkRelease.version}`] },
     minimumNode: "22",
   },
   // Agent links reach a room like a person link, with the same access and expiry.

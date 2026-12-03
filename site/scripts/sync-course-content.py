@@ -11,13 +11,65 @@ from pathlib import Path
 
 
 SITE = Path(__file__).resolve().parents[1]
-COURSE_IDS = ("basics", "ownership", "projects", "concurrency", "interview", "systems", "algorithms")
+# Learning courses: every course in the app's active catalog except the Examples package.
+# tests/catalog-consistency.test.mjs fails when the app catalog has a course missing here.
+COURSE_IDS = ("basics", "ownership", "projects", "concurrency", "interview", "systems", "algorithms",
+              "tokio", "sqlite", "axum")
 # "Rust for … developers" courses, synced when the source checkout has them.
 BRIDGE_COURSE_IDS = ("rust-for-c-developers", "rust-for-nodejs-developers")
+# Not a course: a gallery of editable projects, published as content/academy-examples.json.
+EXAMPLES_PACKAGE_ID = "examples"
+ATLAS_COURSE_ID = "algorithms"
+ATLAS_STEPS_PER_PATTERN = 3
+# Check kinds the app grades by compiling and running the learner's code: a Cargo lab run, an
+# exact-output Rust challenge or a compiler-diagnostic repair. The other kind, "reasoning", is
+# an answered question. Only the count is published; checks themselves are never exported.
+CODE_CHECK_KINDS = {"compilerRun", "algorithmChallenge", "repair"}
+# Site-side additions to the course repository's academy/learning-paths.json, until
+# academy/build_paths.py includes the Tokio, SQLite and Axum courses. A course already in a
+# path is left alone, so this becomes a no-op once the course repository adds it.
+PATH_EXTENSIONS = {
+    "async-rust": {
+        "courses": ("tokio",), "before": "interview",
+        "description": "Futures and runtimes, join and select, pinning, cancellation safety, blocking, task "
+                       "ownership, backpressure and graceful shutdown, then Tokio in practice: bounded queues, "
+                       "shared state, worker pools and stuck-task debugging, with interview questions to check "
+                       "understanding.",
+    },
+    "rust-backend": {
+        "courses": ("tokio", "sqlite", "axum"), "before": None,
+        "description": "Errors with context, validated data, a CLI contract, HTTP routing and JSON, SQL with "
+                       "transactions, diagnostics and a repeatable release, then async task ownership and "
+                       "backpressure. Then the three backend courses: Tokio in practice, SQLite for your app "
+                       "and Axum routers, state and extractors.",
+    },
+}
 
 
 def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def extend_learning_paths(document: dict, courses: dict[str, dict]) -> dict:
+    """Apply PATH_EXTENSIONS: append whole courses, in unit order, without repeating a lesson."""
+    for path in document["paths"]:
+        extension = PATH_EXTENSIONS.get(path["id"])
+        if not extension:
+            continue
+        present = {step["courseId"] for step in path["steps"]}
+        missing = [course_id for course_id in extension["courses"] if course_id not in present]
+        if not missing:
+            continue
+        seen = {(step["courseId"], step["lessonId"]) for step in path["steps"]}
+        added = [{"courseId": course_id, "lessonId": lesson["id"]}
+                 for course_id in missing
+                 for unit in courses[course_id]["units"] for lesson in unit["lessons"]
+                 if (course_id, lesson["id"]) not in seen]
+        steps = path["steps"]
+        at = next((index for index, step in enumerate(steps) if step["courseId"] == extension["before"]), len(steps))
+        path["steps"] = steps[:at] + added + steps[at:]
+        path["description"] = extension["description"]
+    return document
 
 
 def main() -> None:
@@ -44,6 +96,12 @@ def main() -> None:
     courses = []
     bridges = tuple(course_id for course_id in BRIDGE_COURSE_IDS
                     if (source / "courses" / course_id / "course.json").is_file())
+    # A course added to the course repository must be added here too (or named as not a course).
+    authored = {path.parent.name for path in (source / "courses").glob("*/course.json")}
+    unsynced = sorted(authored - set(COURSE_IDS) - set(BRIDGE_COURSE_IDS) - {EXAMPLES_PACKAGE_ID})
+    if unsynced:
+        raise ValueError(f"courses in the source checkout that this script does not publish: {unsynced}")
+    code_checked = {}
     for course_id in COURSE_IDS + bridges:
         folder = source / "courses" / course_id
         course = read_json(folder / "course.json")
@@ -55,6 +113,11 @@ def main() -> None:
             if any(lesson["parentID"] != unit_id for lesson in lessons):
                 raise ValueError(f"lesson parent mismatch in {course_id}/{unit_id}")
             for lesson in lessons:
+                check = folder / "checks" / f"{lesson['id']}.json"
+                if not check.is_file():
+                    raise ValueError(f"missing check for {course_id}/{lesson['id']}")
+                if read_json(check).get("evidence", {}).get("kind") in CODE_CHECK_KINDS:
+                    code_checked[course_id] = code_checked.get(course_id, 0) + 1
                 project = folder / 'projects' / lesson['id']
                 for resource in lesson.get('resources', []):
                     if resource.get('url') == 'https://crabrix.com/examples/task-ledger-route.zip':
@@ -121,22 +184,47 @@ def main() -> None:
     courses.sort(key=lambda course: course["order"])
     counts = {course["id"]: sum(len(unit["lessons"]) for unit in course["units"])
               for course in courses}
-    if counts["algorithms"] != 600 or any(count <= 0 for count in counts.values()):
-        raise ValueError(f"unexpected lesson counts: {counts}")
+    atlas = next(course for course in courses if course["id"] == ATLAS_COURSE_ID)
+    patterns = {lesson["algorithm"]["patternID"] for unit in atlas["units"] for lesson in unit["lessons"]}
+    if (counts[ATLAS_COURSE_ID] != 600 or len(patterns) * ATLAS_STEPS_PER_PATTERN != counts[ATLAS_COURSE_ID]
+            or any(count <= 0 for count in counts.values())):
+        raise ValueError(f"unexpected lesson counts: {counts}, {len(patterns)} Atlas patterns")
     commit = subprocess.check_output(("git", "-C", str(source), "rev-parse", "HEAD"), text=True).strip()
+    ref = subprocess.check_output(("git", "-C", str(source), "rev-parse", "--abbrev-ref", "HEAD"), text=True).strip()
+    examples_package = read_json(source / "courses" / EXAMPLES_PACKAGE_ID / "course.json")
+    # Count definitions: lib/catalog-counts.ts, which every page and the Academy API use.
     payload = {
         "source": "https://github.com/sergii-ziborov/crabrix-courses",
         "sourceCommit": commit,
+        **({"sourceRef": ref} if ref != "HEAD" else {}),
+        # The Academy API's catalogVersion: changes whenever the published corpus does.
+        "catalogVersion": commit[:12],
         "courseCount": len(courses),
         "lessonCount": sum(counts.values()),
-        "rustLessonCount": sum(counts.values()) - counts["algorithms"],
+        "rustLessonCount": sum(counts.values()) - counts[ATLAS_COURSE_ID],
+        "atlas": {
+            "courseId": ATLAS_COURSE_ID,
+            "methodCount": len(atlas["units"]),
+            "patternCount": len(patterns),
+            "stepsPerPattern": ATLAS_STEPS_PER_PATTERN,
+            "stepCount": counts[ATLAS_COURSE_ID],
+        },
+        "codeCheckedPracticeCount": sum(code_checked.values()),
+        "rustCodeCheckedPracticeCount": sum(code_checked.values()) - code_checked.get(ATLAS_COURSE_ID, 0),
+        # The Examples package ships in the app catalog next to the courses, but it is not a course
+        # and has no lessons: its projects are in content/academy-examples.json.
+        "examplesPackage": {"id": EXAMPLES_PACKAGE_ID, "title": examples_package["title"],
+                            "contentVersion": examples_package["contentVersion"]},
         "courses": courses,
     }
     # AI teaching metadata (not part of any CoursePack) and the Examples library for the
     # public, read-only Academy API.
     academy = source / "academy"
     if (academy / "learning-paths.json").is_file():
-        shutil.copyfile(academy / "learning-paths.json", SITE / "content" / "academy-paths.json")
+        paths = extend_learning_paths(read_json(academy / "learning-paths.json"),
+                                      {course["id"]: course for course in courses})
+        (SITE / "content" / "academy-paths.json").write_text(
+            json.dumps(paths, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         shutil.copyfile(academy / "teaching-contract.md", SITE / "content" / "academy-teaching-contract.md")
     # Playground practice copies (qualified with rustc in crabrix-courses) and the portable
     # AI Learning State schema. Neither is part of a CoursePack.
@@ -144,7 +232,7 @@ def main() -> None:
                          ("learning-state.schema.json", "academy-learning-state.schema.json")):
         if (academy / name).is_file():
             shutil.copyfile(academy / name, SITE / "content" / target)
-    gallery = source / "courses" / "examples" / "library-projects"
+    gallery = source / "courses" / EXAMPLES_PACKAGE_ID / "library-projects"
     examples = []
     for project_root in sorted(path for path in gallery.iterdir() if path.is_dir()):
         metadata = read_json(project_root / "project.json")
@@ -161,6 +249,7 @@ def main() -> None:
             "readme": (project_root / "README.md").read_text(encoding="utf-8"), "files": files,
         })
     examples.sort(key=lambda example: example["order"])
+    payload["examplesPackage"]["projectCount"] = len(examples)
     (SITE / "content" / "academy-examples.json").write_text(
         json.dumps({"schemaVersion": 1, "examples": examples}, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8")
@@ -168,7 +257,9 @@ def main() -> None:
     destination = SITE / "content" / "courses.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"{destination}: {len(courses)} courses, {payload['lessonCount']} lessons, source {commit}")
+    print(f"{destination}: {len(courses)} courses, {payload['rustLessonCount']} Rust lessons + "
+          f"{payload['atlas']['stepCount']} Atlas steps, {payload['codeCheckedPracticeCount']} code-checked "
+          f"practices, {len(examples)} examples, source {commit} ({ref})")
 
 
 if __name__ == "__main__":

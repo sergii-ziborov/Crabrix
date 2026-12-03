@@ -1,0 +1,30 @@
+Learn Rust, then make it run. Crabrix brings the Rust compiler to iPhone and iPad. It ships in the app: no cloud compiler and no app account.
+
+ACADEMY, AVAILABLE OFFLINE
+12 courses: 303 Rust lessons, from a first program to Tokio, SQLite and Axum, plus the Algorithm Atlas of 200 patterns, each taught in 3 steps (600 steps). 339 practices are checked by compiling and running your code; the other lessons end with a checked question. Rust for C Developers and Rust for Node.js Developers put the code you already write next to Rust. Download courses, then study offline; updates keep your progress and projects. Code Examples is a separate download with 46 editable projects.
+
+ALGORITHM ATLAS REPLAY
+Optional signed sections play 400 source-bound recordings: inspect state, step and scrub. Open a personal copy and use local Run and Debug.
+
+PROJECT WORKSPACE
+Files, syntax highlighting, search, Code, Problems, Output and Terminal. Check finds compiler errors; Build compiles without running main; Run executes locally in a bounded WebAssembly sandbox. Start from templates for Tokio tasks, an in-memory Axum router or a SQLite app. iPad has a sidebar; Duo adapts to its fold.
+
+SQLITE DATABASES
+Keep SQLite databases in a project. Design tables with primary keys, NOT NULL, STRICT types, references and indexes. Edit rows, import a CSV or SQL file, write SQL with highlighting, read the query plan and see your tables and their relations in a diagram.
+
+RUST TOOLS ON DEVICE
+Prepare checksummed Cargo packages for offline builds. Procedural macros compile to WebAssembly and run in a bounded sandbox, including Serde derive. Standard-library-only build scripts run as bounded WASI guests. The target is wasm32-wasip1; native C libraries, host subprocesses and separate build-dependency graphs are unsupported. Run unit tests, format with bundled rustfmt, and debug with breakpoints, stepping and previews of strings, vectors and structs.
+
+NATIVE GIT
+Commit, inspect diffs and history, preview Restore and switch clean branches. Clone GitHub over HTTPS, fetch, pull clean fast-forwards and push committed history. Private access uses a device-only Keychain.
+
+BROWSER PROJECTS
+Create HTML/CSS/JavaScript pages or generate them with Rust. npm install prepares supported browser modules; bundled TypeScript checks TS and TSX. Preview locally in WebKit. No Node servers, arbitrary scripts or native addons.
+
+LEARN WITH YOUR AI AGENT (OPTIONAL)
+Connect Claude, Codex, Cursor or another MCP client to Crabrix Academy. Your agent teaches from the real lessons; only Crabrix's own checks record progress. Connect my progress shares only lesson IDs, encrypted on your device, and Disconnect deletes everything.
+
+TEMPORARY PLAYGROUNDS
+Share encrypted source with another Crabrix app or the free browser Playground: live cursors and selections, no login, one hour by default and 24 hours at most. Each participant runs code on their own device, only when they choose to.
+
+Practice stays local: Quick Practice, Term Train, Code Recall and Flashcards. Learning backup is optional, in private iCloud or Files. Five themes, optional Face ID or passcode. No ads or analytics SDK. Privacy, Terms and licenses are available offline. One purchase; no subscription or in-app purchase.
