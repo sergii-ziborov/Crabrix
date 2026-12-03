@@ -18,11 +18,17 @@ test('every lesson path survives sign-in, including dotted Atlas IDs', () => {
   assert.equal(safeReturnPath('/learn/algorithms'), '/learn/algorithms');
 });
 
-test('anything that could leave /learn/ falls back to /learn/', () => {
+test('unapproved return paths fall back to /learn/', () => {
   for (const value of ['', '/', 'https://evil.example/', '//evil.example/', '/learn//evil.example/', '/learn/../account/', '/learn/./x/', '/learn/a/../../account/', '/learn/..%2f..%2faccount/',
-    '/learn\\evil.example', '/learn/\\evil.example', '/learn/a?next=//evil.example', '/learn/a#x', '/learn/a\n/', '/learn/.hidden/', '/learn/a./', '/learn/a..b/', '/learn/A/', '/learnx/', ' /learn/', '/account/']) {
+    '/learn\\evil.example', '/learn/\\evil.example', '/learn/a?next=//evil.example', '/learn/a#x', '/learn/a\n/', '/learn/.hidden/', '/learn/a./', '/learn/a..b/', '/learn/A/', '/learnx/', ' /learn/']) {
     assert.equal(safeReturnPath(value), '/learn/', JSON.stringify(value));
   }
+});
+
+test('only the account page itself is a valid account return path', () => {
+  assert.equal(safeReturnPath('/account/'), '/account/');
+  assert.equal(safeReturnPath('/account/export/'), '/learn/');
+  assert.equal(safeReturnPath('/account/?next=//evil.example'), '/learn/');
 });
 
 test('lesson Playground return path is narrow and cannot carry a second query or an origin',()=>{

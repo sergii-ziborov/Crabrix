@@ -4,7 +4,7 @@
   --pg-secondary: #69b3ff; --pg-mint: #6bd4a8; --pg-on-accent: #080b0f;
   --pg-keyword: #ff8f78; --pg-string: #6bd4a8; --pg-type: #8cbeff; --pg-number: #f2b857; --pg-comment: #98a6b8; --pg-macro: #c99aff;
   color-scheme: dark; color: var(--pg-text); background: var(--pg-bg);
-  display: flex; flex-direction: column; height: calc(100dvh - 69px); min-height: 420px; line-height: 1.45; overflow: hidden;
+  display: flex; flex-direction: column; line-height: 1.45; overflow: hidden;
 }
 html[data-theme="light"] .pg-workspace {
   --pg-bg: #f4f7fb; --pg-editor: #fbfcfe; --pg-panel: #ffffff; --pg-raised: #e6edf4;
@@ -181,7 +181,6 @@ html[data-theme="amber"] .pg-workspace :is(.pg-button,.pg-theme), html[data-them
   .pg-connection { margin-left: 0; }
 }
 @media (max-width: 700px) {
-  .pg-workspace { height: calc(100dvh - 55px); min-height: 350px; }
   .pg-toolbar { display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; }
   .pg-heading h1 { font-size: 19px; }
   .pg-heading p { display: none; }
@@ -209,13 +208,8 @@ html[data-theme="amber"] .pg-workspace :is(.pg-button,.pg-theme), html[data-them
 body:has(.pg-workspace) { height: var(--pg-window-height, 100dvh); display: flex; flex-direction: column; }
 body:has(.pg-workspace) .site-header { flex: 0 0 auto; }
 body:has(.pg-workspace) #main-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.pg-workspace { height: auto; min-height: 0; flex: 1; margin-block: 24px; border: 1px solid var(--pg-border); border-radius: 16px; }
+.pg-workspace { min-height: 0; flex: 1; margin-block: 24px; border: 1px solid var(--pg-border); border-radius: 16px; }
 @media(max-width:700px) { .pg-workspace { margin-block: 12px; border-radius: 12px; } }
-/* Keep the shared site navigation in the selected editor palette. */
-body:has(.pg-workspace) .site-nav a { color:var(--pg-nav-muted); }
-body:has(.pg-workspace) .site-nav a[aria-current="page"] { color:var(--pg-nav-accent); background:color-mix(in srgb,var(--pg-nav-accent) 10%,transparent); }
-body:has(.pg-workspace) .site-nav a:is(:hover,:focus-visible):not([aria-current="page"]) { color:var(--pg-nav-text); }
-body:has(.pg-workspace) .site-account { border-color:var(--pg-nav-line); background:transparent; }
 
 /* A short landscape window needs both panes beside each other. */
 @media (max-height:600px) and (min-width:600px) {

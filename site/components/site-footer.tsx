@@ -14,6 +14,7 @@ export function SiteFooter() {
           <Link prefetch={false} href="/about">About</Link>
           <Link prefetch={false} href="/technology">Technology</Link>
           <Link prefetch={false} href="/support">Support</Link>
+          <Link prefetch={false} href="/account/">Website account</Link>
           <Link prefetch={false} href="/privacy">Privacy</Link>
           <Link prefetch={false} href="/terms">Terms</Link>
           <Link prefetch={false} href="/licenses">Licenses</Link>

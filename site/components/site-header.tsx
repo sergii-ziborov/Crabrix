@@ -15,7 +15,7 @@ export async function SiteHeader() {
         <SiteNavigation />
         <div className="site-header-tools">
           <ThemeSelect />
-          <Link prefetch={false} className="site-account" href={viewer ? "/account/" : "/login/"}>{viewer ? "Account" : "Sign in"}</Link>
+          {viewer ? <Link prefetch={false} className="site-account" href="/account/">Account</Link> : null}
         </div>
       </div>
     </header>

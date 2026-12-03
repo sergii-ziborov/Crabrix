@@ -120,7 +120,7 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
         {coveredBy.length > 0 && <p className="bridge-note">{coveredBy.map((ref, refIndex) => <span key={ref.lesson.id}>{refIndex > 0 && " · "}
           Coming from {bridgeAudience(ref.course.id)?.language ?? ref.lesson.bridge?.fromLabel}? <Link prefetch={false} href={`/learn/${ref.course.id}/${ref.lesson.id}`}>{ref.lesson.title}</Link> covers this side by side.</span>)}</p>}
       </div>
-      <article className={`lesson-content lesson-full${bridge ? " has-bridge" : ""}`}>
+      <article className="lesson-content lesson-full">
         {algorithmTrace && <AlgorithmVisualizer key={`${lesson.id}:${algorithmTrace.key}`} trace={algorithmTrace} practice={{href: `/playground/?lesson=${encodeURIComponent(`${course.id}/${lesson.id}`)}`, variation: depth?.transferChallenge}} />}
         {bridge && writing?.exampleCode && <section className="bridge-compare" aria-labelledby="side-by-side">
           <h2 id="side-by-side">{bridge.fromLabel} and Rust, side by side</h2>

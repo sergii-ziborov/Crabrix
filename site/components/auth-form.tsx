@@ -13,7 +13,7 @@ export function AuthForm({ mode, returnTo = "/learn/", username }: { mode: Mode;
   const [saved, setSaved] = useState(false);
   if (state.recoveryCode) return <div className="recovery-success" role="status">
     <span className="auth-success-icon" aria-hidden="true">✓</span>
-    <h2>{mode === "register" ? "Your Academy is ready." : "Your account is ready."}</h2>
+    <h2>Your account is ready.</h2>
     <p>Save your private recovery code in your password manager. It is shown once and lets you reset your password. Keep your username too.</p>
     <code className="recovery-code">{state.recoveryCode}</code>
     <button className="btn ghost" type="button" onClick={async () => {
@@ -21,7 +21,7 @@ export function AuthForm({ mode, returnTo = "/learn/", username }: { mode: Mode;
       catch { setCopied(false); }
     }}>{copied ? "Copied" : "Copy recovery code"}</button>
     <label className="auth-check"><input type="checkbox" checked={saved} onChange={(event) => setSaved(event.target.checked)} /><span>I have saved my username and recovery code.</span></label>
-    {saved && <Link className="btn" href={state.returnTo || "/learn/"}>Continue learning →</Link>}
+    {saved && <Link className="btn" href={state.returnTo || "/learn/"}>{state.returnTo === "/account/" ? "Go to your account" : "Continue learning"} →</Link>}
     <p className="auth-note">A new code replaces the previous one after every password change or recovery.</p>
   </div>;
 
