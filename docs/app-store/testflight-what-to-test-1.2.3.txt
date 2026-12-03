@@ -1,0 +1,13 @@
+Crabrix 1.2.3: SQLite browser, labs checked by Crabrix, accurate catalog.
+
+Please check:
+- Projects → a project → DATABASES → + to create a database. It now opens on iPhone and iPad; before 1.2.3 the browser failed with "unable to open database file".
+- Create Table: name it, set types, a primary key, NOT NULL/UNIQUE/DEFAULT/CHECK, and References to another table. Check the SQL preview at the bottom.
+- Schema: add, rename and delete columns; create an index; rename, empty or drop the table. Relations lists the foreign keys in both directions.
+- Diagram: every table, its keys and the lines between them. Pinch to zoom; tap a table to open it.
+- SQL: highlighted as you type, with a row of SQL keys above the keyboard. Tap Explain on a SELECT to read its query plan, then create an index and Explain again.
+- Import (the … menu): a CSV into a new table, typed from its values, or into an existing one, and a .sql file.
+- Long-press a row to edit, duplicate or delete it.
+- Learn: Tokio in Practice and Axum show Update (1.2.0). A lab now passes only when Crabrix's own check passes after your program runs. Printing the expected line does not count.
+- Learn with AI: an agent's assignment for a lesson a bridge course already credited counts as done.
+- Dark mode and large text sizes.

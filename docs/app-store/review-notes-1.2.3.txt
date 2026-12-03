@@ -1,0 +1,16 @@
+Crabrix is a Rust programming and learning environment. No account or sign-in is required. Rust source is visible and editable; compilation and execution use the bundled local compiler and bounded WASI runtime.
+
+What is new in 1.2.3 (no new permissions or data use):
+
+1. SQLite databases in projects. The database browser now opens databases on iPhone and iPad; 1.2.2 failed with "unable to open database file". New in the browser: a table designer, column and table edits, indexes, CSV/TSV and .sql import, a highlighted SQL editor, Explain (SQLite's EXPLAIN QUERY PLAN), and a diagram of tables and their relations. Databases stay on the device, inside the app's sandbox. A CSV or .sql file is read only when the user picks it in the Files picker.
+
+2. Learn: the Tokio and Axum course updates (signed content, downloaded on request) check each lab with Crabrix's own check after the learner's program runs. Course packs are signed content (text, images and Rust source), not executable code from outside the app.
+
+3. Learn with AI (optional, unchanged in scope): an assignment from the learner's AI tutor counts as done when a bridge course already credited the lesson.
+
+To review quickly:
+1. Projects → New → SQLite App → Create.
+2. In the file list, tap + next to DATABASES, name a database, then tap Create Table and Create.
+3. Open the Diagram tab, then the SQL tab, type "select * from" plus the table name, and tap Explain.
+
+Existing progress, answers, projects, Flashcards and Atlas recordings are retained after the update. Apart from the optional, user-initiated Connect my progress (unchanged: encrypted, deletable at any time), the app sends no personal data; the rest of the app works offline.

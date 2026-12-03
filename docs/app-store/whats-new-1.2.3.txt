@@ -5,7 +5,7 @@ The SQLite browser grows up:
 - Write SQL with syntax highlighting, and tap Explain to read the query plan.
 - See your tables and their relations in a diagram.
 
-Fixed: the database browser could not open databases on iPhone and iPad (it worked only in the simulator). Every project database now opens.
+Fixed: the database browser could not open databases on iPhone and iPad ("unable to open database file"). Every project database now opens.
 
 Tokio and Axum labs are now checked by Crabrix itself. After your program runs, a check you cannot edit tests what the lesson asks for, so printing the expected line is no longer enough. Your own output and assertions still show as before.
 
