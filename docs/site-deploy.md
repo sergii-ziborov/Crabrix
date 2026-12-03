@@ -1,5 +1,24 @@
 # Crabrix website deployment
 
+## Academy, Blog and Playground layout — 3 December 2026
+
+Production `crabrix-web-site-1` serves `localhost/crabrix-web-site:layout-f7df040`
+(`sha256:d6cf8f6c06d4cdd9e46ccb3b80880666c2e6f21b5cc0a9da27e241bb36131520`).
+The prebuilt Next.js package from `f7df040` passed browser checks on loopback 3213
+before the SSH cutover. The replacement uses the existing production mounts,
+loopback port 3212, read-only root and resource limits. The stopped
+`crabrix-web-site-before-layout-f7df040` retains the prior image for rollback.
+
+Hostwatch source build `crabrix-web-layout-20261203-build` stopped at disk
+admission (9,173,082,112 bytes free with 10,737,418,240 required). The approved
+Hostwatch source snapshot and registry tag still point to the prior version.
+Carry commit `f7df040` into the next managed build. The sealed partial upload is
+`crabrix-web-layout-20261203`.
+
+Public HTTPS checks passed on 3 December at 15:50 UTC for Learn, Blog, Playground,
+login and the Academy status endpoint. Chrome checks at 320–1440 px verified the
+shared content width, the code comparison panels and the guest account path.
+
 ## Site matches Crabrix 1.2.0; HTML sitemap fixes — 24 November 2026
 
 Image `sha256:7f384274…` (build `crabrix-web-site-120-20261124`, overlay of 7 files from main eec8eca);
