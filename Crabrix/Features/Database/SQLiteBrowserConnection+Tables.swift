@@ -12,6 +12,11 @@ struct SQLiteBrowserSnapshot: Equatable, Sendable {
     var selected: String?
     var columns: [SQLiteColumn] = []
     var page = SQLiteTablePage()
+    /// Keys of the selected table that point at other tables.
+    var foreignKeys: [SQLiteForeignKey] = []
+    /// Keys in other tables that point at the selected one.
+    var references: [SQLiteForeignKey] = []
+    var indexes: [SQLiteIndex] = []
 }
 
 extension SQLiteBrowserConnection {
@@ -80,6 +85,13 @@ extension SQLiteBrowserConnection {
         snapshot.selected = table.name
         snapshot.columns = try columns(of: table.name)
         snapshot.page = try page(of: table, columns: snapshot.columns, filter: table.name == name ? filter : "", limit: limit)
+        if !table.isView {
+            snapshot.foreignKeys = try foreignKeys(of: table.name)
+            snapshot.indexes = try indexes(of: table.name)
+        }
+        snapshot.references = try snapshot.tables.filter { !$0.isView && $0.name != table.name }
+            .flatMap { try foreignKeys(of: $0.name) }
+            .filter { $0.target.caseInsensitiveCompare(table.name) == .orderedSame }
         return snapshot
     }
 

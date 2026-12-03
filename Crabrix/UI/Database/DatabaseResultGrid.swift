@@ -5,6 +5,8 @@ import SwiftUI
 struct DatabaseResultGrid: View {
     let result: SQLiteResult
     let onTap: ((Int) -> Void)?
+    var onDuplicate: ((Int) -> Void)? = nil
+    var onDelete: ((Int) -> Void)? = nil
 
     private var widths: [CGFloat] {
         result.columns.indices.map { index in
@@ -80,6 +82,11 @@ struct DatabaseResultGrid: View {
         .background(index.isMultiple(of: 2) ? CrabrixTheme.editor : CrabrixTheme.panel.opacity(0.6))
         .contentShape(Rectangle())
         .onTapGesture { onTap?(index) }
+        .contextMenu {
+            if let onTap { Button("Edit Row", systemImage: "pencil") { onTap(index) } }
+            if let onDuplicate { Button("Duplicate Row", systemImage: "plus.square.on.square") { onDuplicate(index) } }
+            if let onDelete { Button("Delete Row", systemImage: "trash", role: .destructive) { onDelete(index) } }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(zip(result.columns, result.rows[index]).map { "\($0): \($1.display)" }.joined(separator: ", "))
         .accessibilityAddTraits(onTap == nil ? [] : .isButton)

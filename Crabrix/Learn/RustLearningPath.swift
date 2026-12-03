@@ -78,7 +78,8 @@ enum LessonEvidence: Equatable, Sendable {
     case compilerRun(
         expectedOutput: LessonOutputMatcher,
         requiresSourceChange: Bool,
-        requiredFiles: [String]
+        requiredFiles: [String],
+        harness: LessonCargoHarness? = nil
     )
     case repair(
         removesDiagnostic: String,
@@ -296,6 +297,63 @@ enum LessonSourceText {
     }
 }
 
+/// An app-private check a Cargo lab carries (`cargo-harness-v1`, see
+/// docs/lesson-cargo-harness.md). The learner's `main` still runs first, then
+/// the check calls the lab's own functions and prints a verdict that carries a
+/// per-attempt nonce, so printing a marker or deleting the learner's own
+/// assertions no longer passes the lab. Only the compiled copy is changed.
+struct LessonCargoHarness: Equatable, Sendable {
+    static let checkFile = "src/crabrix_check.rs"
+    static let entryFile = "src/main.rs"
+    static let learnerMain = "__crabrix_learner_main"
+
+    let source: String
+    let verdict: String
+
+    enum Failure: Error, Equatable {
+        case missingMain
+        case invalidHarness
+    }
+
+    /// The learner's `src/main.rs` with its `main` renamed and the check wired
+    /// in, the check source, and what the run has to print.
+    func instrument(main: String, nonce: String) -> Result<(main: String, check: String, run: LessonHarnessNonce.Run), Failure> {
+        guard let instrumented = LessonHarnessNonce.instrument(
+            verificationSource: source, expectedOutput: verdict, nonce: nonce
+        ) else { return .failure(.invalidHarness) }
+        var lines = main.components(separatedBy: "\n")
+        let mains = lines.indices.filter { Self.isTopLevelMain(lines[$0]) }
+        guard mains.count == 1, let index = mains.first else { return .failure(.missingMain) }
+        lines[index] = "#[allow(dead_code)]\n" + lines[index].replacingOccurrences(
+            of: "fn main(", with: "fn \(Self.learnerMain)(", options: [.anchored])
+        let wired = lines.joined(separator: "\n") + """
+
+
+            mod crabrix_check;
+
+            fn main() {
+                let _ = \(Self.learnerMain)();
+                crabrix_check::run();
+            }
+
+            """
+        return .success((wired, instrumented.source, instrumented.run))
+    }
+
+    /// `fn main()` at the start of a line, with an optional return type and
+    /// the opening brace on the same line.
+    static func isTopLevelMain(_ line: String) -> Bool {
+        line.range(of: #"^fn main\(\)\s*(->\s*[^{]+)?\{"#, options: .regularExpression) != nil
+    }
+
+    /// The first `crabrix check:` line a failed check panicked with.
+    static func failureLine(in stderr: String) -> String? {
+        guard let range = stderr.range(of: "crabrix check:") else { return nil }
+        let line = stderr[range.upperBound...].prefix { $0 != "\n" }.trimmingCharacters(in: .whitespaces)
+        return line.isEmpty ? nil : line
+    }
+}
+
 /// A challenge harness proves it ran to the end only by printing its verdict,
 /// and a learner can print that same text and exit before the harness compares
 /// a single case. The packs are signed and cannot change, so the app appends a
@@ -347,6 +405,10 @@ enum LessonEvidenceValidator {
         harnessCompleted: Bool? = nil
     ) -> LessonEvidenceValidation {
         guard result.succeeded, result.phase == .run else {
+            if case .compilerRun(_, _, _, .some) = evidence,
+               let line = LessonCargoHarness.failureLine(in: result.stderr) {
+                return LessonEvidenceValidation(passed: false, detail: "Not yet: " + line)
+            }
             return LessonEvidenceValidation(
                 passed: false,
                 detail: "Run the lesson project successfully to produce compiler evidence."
@@ -354,7 +416,7 @@ enum LessonEvidenceValidator {
         }
 
         switch evidence {
-        case let .compilerRun(output, requiresSourceChange, requiredFiles):
+        case let .compilerRun(output, requiresSourceChange, requiredFiles, harness):
             if requiresSourceChange, initialSourceTreeHash == currentSourceTreeHash {
                 return LessonEvidenceValidation(
                     passed: false,
@@ -366,6 +428,20 @@ enum LessonEvidenceValidator {
                 return LessonEvidenceValidation(
                     passed: false,
                     detail: "Required lesson files are missing: \(missingFiles.joined(separator: ", "))."
+                )
+            }
+            if harness != nil {
+                // The app's own check decides; the learner's marker line does not.
+                guard harnessCompleted == true else {
+                    return LessonEvidenceValidation(
+                        passed: false,
+                        detail: "Your program ran, but Crabrix's own check of this lab did not finish. "
+                            + "Let main return normally instead of exiting the process."
+                    )
+                }
+                return LessonEvidenceValidation(
+                    passed: true,
+                    detail: "Your project ran and Crabrix's independent check of this lab passed."
                 )
             }
             guard output.matches(result.stdout) else {
