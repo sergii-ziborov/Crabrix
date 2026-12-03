@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import capabilities from "../content/capabilities.json";
+import { fillCounts } from "./catalog-counts";
+import { publishedCounts } from "./courses";
 
 export const legacyPages = ["about", "technology", "support", "privacy", "terms"] as const;
 export type LegacyPage = (typeof legacyPages)[number];
@@ -30,11 +32,12 @@ export const legacyMetadata: Record<LegacyPage, { title: string; description: st
 
 // The checked-in HTML is the canonical copy of the legal and product pages.
 // Next renders only its main body; navigation, spacing and footer are shared.
+// Course and lesson counts come from the published snapshot: <span data-count="rust-lessons">.
 export function legacyMain(name: LegacyPage | "index"): string {
   const source = readFileSync(join(process.cwd(), `${name}.html`), "utf8");
   const match = source.match(/<main>([\s\S]*?)<\/main>/i);
   if (!match) throw new Error(`Missing <main> in ${name}.html`);
-  return match[1]
+  return fillCounts(match[1], publishedCounts())
     .replace(/(<li data-capability="rust\.build-scripts">)[\s\S]*?(<\/li>)/, (_, start: string, end: string) => {
       const description = capabilities.capabilities.find(item => item.id === "rust.build-scripts")?.publicDescription;
       if (!description) throw new Error("Missing build-script capability profile");

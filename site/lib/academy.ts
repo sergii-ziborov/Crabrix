@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { bridgeLessonsCrediting, courseById, courseLessons, courseSnapshot, lessonById, lessonRef, type Course, type Lesson } from "./courses";
+import { catalogCounts } from "./catalog-counts";
 import { lessonAlgorithmTrace } from "./algorithm-traces";
 import { pageUrl, siteOrigin } from "./seo";
 import { appSupportsBridgeCredits } from "./bridges";
@@ -32,8 +33,9 @@ let schema: string | undefined;
 let starters: Map<string, PracticeStarter> | undefined;
 let index: Record<string, unknown> | undefined;
 
+/** Written by scripts/sync-course-content.py: the first 12 hex digits of the source commit. */
 export function catalogVersion(): string {
-  return courseSnapshot().sourceCommit.slice(0, 12);
+  return courseSnapshot().catalogVersion;
 }
 
 export function learningPaths(): LearningPath[] {
@@ -100,8 +102,9 @@ export function playgroundAvailable(course: Course, lesson: Lesson): boolean {
 
 /**
  * Whether the released App Store version has the lesson yet. The website can run ahead of
- * the app: the bridge courses and "What Rust Is" ship with Crabrix 1.2.0. Flip with
- * appSupportsBridgeCredits when that version is live.
+ * the app: the bridge courses and "What Rust Is" shipped with Crabrix 1.2.0, live since
+ * 25 November 2026, so appSupportsBridgeCredits is on and every lesson is "released".
+ * tests/catalog-consistency.test.mjs checks the site against the app's bundled catalog.
  */
 export function appAvailability(courseId: string, lessonId: string): "released" | "next-app-version" {
   if (appSupportsBridgeCredits) return "released";
@@ -125,6 +128,8 @@ export function academyIndex(): Record<string, unknown> {
     schemaVersion: ACADEMY_SCHEMA_VERSION,
     catalogVersion: catalogVersion(),
     source: { repository: snapshot.source, commit: snapshot.sourceCommit },
+    // Definitions: lib/catalog-counts.ts. The Examples package is listed under examples, not courses.
+    counts: catalogCounts(snapshot),
     platforms: {
       web: "Every lesson listed here is public at its url.",
       app: "The Crabrix iOS app installs signed CoursePacks; a lesson can reach the app later than the website. Each lesson's appAvailability is \"released\" (in the App Store version) or \"next-app-version\".",

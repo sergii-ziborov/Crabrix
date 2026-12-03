@@ -1,20 +1,12 @@
 {
-  "version": "0.6.0",
+  "version": "0.8.0",
   "packageName": "crabrix",
-  "url": "/downloads/crabrix-0.6.0.tgz",
-  "bytes": 604647,
-  "sizeLabel": "590 KiB",
-  "sha256": "8e4e8bdea94efcb5d41baf1594f98614c05cd709f32b61776aceb2e6e408a5f4",
-  "noticesURL": "/downloads/crabrix-0.6.0-NOTICES.txt",
-  "licenseURL": "/downloads/crabrix-0.6.0-LICENSE.txt",
-  "assetsLicenseURL": "/downloads/crabrix-0.6.0-ASSETS-LICENSE.txt",
   "repository": "https://github.com/sergii-ziborov/crabrix-sdk",
   "rust": {
-    "crate": "crabrix",
-    "version": "0.6.0"
+    "crate": "crabrix"
   },
   "go": {
-    "module": "github.com/sergii-ziborov/crabrix-sdk/go/crabrix",
-    "version": "v0.6.0"
-  }
+    "module": "github.com/sergii-ziborov/crabrix-sdk/go/crabrix"
+  },
+  "archive": null
 }

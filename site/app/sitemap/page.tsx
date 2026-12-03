@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { pageMetadata, pageUrl, siteOrigin } from "@/lib/seo";
 import { aiLearningEnabled } from "@/lib/flags";
-import { courseSnapshot } from "@/lib/courses";
+import { courseSnapshot, publishedCounts } from "@/lib/courses";
 import { posts } from "@/lib/posts";
 
-export const metadata = pageMetadata({ title: "Sitemap: All Rust Lessons and Articles", description: `Find every Crabrix course, all ${courseSnapshot().lessonCount} Rust and algorithm lessons, and practical Rust blog guides. Complete explanations, code and exercises, free without registration.`, path: "/sitemap/" });
+export const metadata = pageMetadata({ title: "Sitemap: All Rust Lessons and Articles", description: `Find every Crabrix course, all ${publishedCounts().rustLessons} Rust lessons and ${publishedCounts().atlasSteps} Algorithm Atlas steps, and practical Rust blog guides. Complete lessons, code and exercises, free.`, path: "/sitemap/" });
 
 /** The canonical path: Atlas lesson IDs end without a slash (see pageUrl). */
 const pagePath = (path: string) => pageUrl(path).slice(siteOrigin.length);
@@ -12,7 +12,7 @@ const pagePath = (path: string) => pageUrl(path).slice(siteOrigin.length);
 export default function SitemapPage() {
   return <div className="site-shell">
     <div className="page-intro"><p className="eyebrow">Explore Crabrix</p><h1>Every lesson and Rust guide.</h1>
-      <p className="lede">Browse {courseSnapshot().lessonCount} complete lessons and steps, {courseSnapshot().courses.length} courses and {posts.length} practical articles. Read the complete Academy without an account.</p>
+      <p className="lede">Browse {publishedCounts().courses} courses with {publishedCounts().rustLessons} Rust lessons and {publishedCounts().atlasSteps} Algorithm Atlas steps, and {posts.length} practical articles. Read the complete Academy without an account.</p>
       <p><a href="/sitemap.xml">XML sitemap for search engines</a></p>
     </div>
     <section className="unit-panel"><h2><Link prefetch={false} href="/guide/">Crabrix user guide</Link></h2><p>Screenshot walkthroughs for projects, offline packages, Check and Run, the terminal, device layouts and compiler boundaries.</p></section>

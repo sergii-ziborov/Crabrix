@@ -726,7 +726,7 @@
       "id": "rust-backend",
       "title": "Rust Backend Development",
       "audience": "Developers building CLIs, HTTP services and data pipelines",
-      "description": "Errors with context, validated data, a CLI contract, HTTP routing and JSON, SQL with transactions, diagnostics and a repeatable release, then async task ownership and backpressure.",
+      "description": "Errors with context, validated data, a CLI contract, HTTP routing and JSON, SQL with transactions, diagnostics and a repeatable release, then async task ownership and backpressure. Then the three backend courses: Tokio in practice, SQLite for your app and Axum routers, state and extractors.",
       "steps": [
         {
           "courseId": "projects",
@@ -835,6 +835,262 @@
         {
           "courseId": "concurrency",
           "lessonId": "graceful-shutdown-protocol"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-why-tokio"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-runtime-block-on"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-task-handles"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-joinset-failures"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-bounded-channel"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-measure-backpressure"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-semaphore-concurrency"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-channel-batching"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-watch-shutdown"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-cancel-safety"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-blocking-in-async"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-mutex-across-await"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-rwlock-config"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-notify-wakeups"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-once-cell-init"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-broadcast-fanout"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-worker-pool"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-retry-budget"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-oneshot-reply"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-stuck-task-debugging"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-desktop-runtime"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-producer-consumer-lab"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-why-sqlite"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-app-database"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-schema-constraints"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-bound-parameters"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-atomic-transfer"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-typed-rows"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-foreign-keys"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-upsert"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-migration-runner"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-migrate-v2"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-query-plans"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-composite-index"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-keyset-pagination"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-left-join"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-group-having"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-recursive-cte"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-window-functions"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-views"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-triggers"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-json"
+        },
+        {
+          "courseId": "sqlite",
+          "lessonId": "sqlite-full-text-search"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-why-axum"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-router-oneshot"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-methods-fallback"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-route-matching"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-nest-merge"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-path-extractor"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-shared-state"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-raw-query"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-custom-extractor"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-body-limit"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-into-response"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-error-type"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-content-types"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-task-service"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-oneshot-tests"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-middleware"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-desktop-server"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-crud-store"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-pagination"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-request-id"
+        },
+        {
+          "courseId": "axum",
+          "lessonId": "axum-table-tests"
         }
       ]
     },
@@ -842,7 +1098,7 @@
       "id": "async-rust",
       "title": "Async Rust",
       "audience": "Developers who need futures, runtimes and cancellation",
-      "description": "Futures and runtimes, join and select, pinning, cancellation safety, blocking, task ownership, backpressure and graceful shutdown, with interview questions to check understanding.",
+      "description": "Futures and runtimes, join and select, pinning, cancellation safety, blocking, task ownership, backpressure and graceful shutdown, then Tokio in practice: bounded queues, shared state, worker pools and stuck-task debugging, with interview questions to check understanding.",
       "steps": [
         {
           "courseId": "concurrency",
@@ -879,6 +1135,94 @@
         {
           "courseId": "concurrency",
           "lessonId": "graceful-shutdown-protocol"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-why-tokio"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-runtime-block-on"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-task-handles"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-joinset-failures"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-bounded-channel"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-measure-backpressure"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-semaphore-concurrency"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-channel-batching"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-watch-shutdown"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-cancel-safety"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-blocking-in-async"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-mutex-across-await"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-rwlock-config"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-notify-wakeups"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-once-cell-init"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-broadcast-fanout"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-worker-pool"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-retry-budget"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-oneshot-reply"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-stuck-task-debugging"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-desktop-runtime"
+        },
+        {
+          "courseId": "tokio",
+          "lessonId": "tokio-producer-consumer-lab"
         },
         {
           "courseId": "interview",

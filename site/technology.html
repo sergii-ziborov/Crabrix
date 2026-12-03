@@ -257,7 +257,7 @@
     <h2>Native project tools</h2>
     <p>Crabrix 1.1.5 includes the local tools introduced in 1.1.3: selected-entry libtest, bundled rustfmt, Rust symbols and reviewed edits, and libgit2 Git history with explicit HTTPS clone/fetch/fast-forward pull/non-force push. The <a href="/guide/#rust-tools">tests and formatting guide</a>, <a href="/guide/#rust-symbols">Rust symbol guide</a> and <a href="/guide/#git">Git guide</a> describe their installed-version requirements and boundaries. These native tools are not implied by opening the web Playground.</p>
     <h2>Shared rooms and AI agents</h2>
-    <p>No account is needed. The relay retains AES-256-GCM ciphertext in memory until the chosen expiry, one hour by default and at most 24 hours; a restart can end a room earlier. Up to four participants share text, cursors and selections. Packages and compiled artifacts are not transferred. <a href="/ai/">Crabrix MCP 0.5.0</a> and the website’s optional remote MCP connect an agent to a room. The local SDK keeps its key after # on the agent’s computer. The optional website remote MCP decrypts that room in server memory while connected, after an explicit warning. Neither service compiles or executes the project.</p>
+    <p>No account is needed. The relay retains AES-256-GCM ciphertext in memory until the chosen expiry, one hour by default and at most 24 hours; a restart can end a room earlier. Up to four participants share text, cursors and selections. Packages and compiled artifacts are not transferred. <a href="/ai/">Crabrix MCP</a> (0.5.0 or newer) and the website’s optional remote MCP connect an agent to a room. The local SDK keeps its key after # on the agent’s computer. The optional website remote MCP decrypts that room in server memory while connected, after an explicit warning. Neither service compiles or executes the project.</p>
     <p>Execution permission starts off and is scoped to one selected device or browser, supported operations and at most ten minutes. The agent-controlled profile remains manifest-free standard-library Rust and local modules; it cannot download packages, attach private inputs or run a shell. A reported output preview never starts execution on an observer. Manual browser Cargo results remain local. <a href="/guide/#ai-agents">Read the connection and permission steps</a>.</p>
 
     <h2>What the native Rust program is allowed to do</h2>
@@ -276,9 +276,9 @@
 
     <h2>Academy content</h2>
     <p>
-      A new installation offers all seven courses from a signed public catalog;
-      the separate Code Examples download contains 46 editable projects.
-      Existing learners updating from the old Academy receive all seven signed
+      A new installation offers all <span data-count="courses">12</span> courses from its signed course catalog;
+      the separate Code Examples download contains <span data-count="examples">46</span> editable projects.
+      Existing learners updating from the old Academy received signed
       transition packs locally, preserving their offline course access.
       Later course versions are data-only signed CoursePacks from the public
       <a href="https://github.com/sergii-ziborov/crabrix-courses">course repository</a>.

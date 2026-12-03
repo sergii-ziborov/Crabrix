@@ -1,9 +1,13 @@
 import { siteOrigin } from "./seo.ts";
+import { SDK_VERSION } from "./sdk-release.ts";
 
 /** Remote, read-only Academy MCP (Streamable HTTP, no sign-in). Room links are a separate thing. */
 export const ACADEMY_MCP_URL = `${siteOrigin}/mcp/academy`;
-/** The first Crabrix MCP release that includes the crabrix_academy_* tools and the learn-rust skill. */
-export const ACADEMY_SDK_VERSION = "0.6.0";
+/**
+ * The Crabrix MCP release the Academy setup installs (the crabrix_academy_* tools and the
+ * learn-rust skill arrived in 0.6.0). The same single version as every other install line.
+ */
+export const ACADEMY_SDK_VERSION = SDK_VERSION;
 /** Feedback goes to an email draft the learner sends; the address is base64 like the other mail buttons. */
 export const FEEDBACK_MAIL = "c2VyZ2lpLnppYm9yb3ZAZ21haWwuY29t";
 
