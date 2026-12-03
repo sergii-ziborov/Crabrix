@@ -1,5 +1,23 @@
 # Crabrix website deployment
 
+## Five illustrated Rust guides — 3 December 2026
+
+Production serves `localhost/crabrix-web-site:blog-20261203`
+(`sha256:be894037d968aeb9c8e912536e2f036baf719134c148ccc0996bd875ff09bcc4`).
+The SSH release overlays the compiled Next.js output and December blog images
+from commit `126d931` on the previous site image. It passed the loopback 3213
+browser checks before cutover. Rollback is retained in
+`crabrix-web-site-before-blog-20261203`.
+
+The five guides have 2,571–2,687 prose words each and 15 original ImageGen
+illustrations in total. Their editorial dates span 25 November to 3 December.
+The actual publication date is 3 December. Public Chrome checks covered all
+five articles on desktop and mobile, the archive, canonical and social
+metadata, article schema, contents anchors, cross-links and sitemap entries.
+
+Hostwatch's managed build snapshot and registry tag precede the SSH releases.
+Include both `f7df040` and `126d931` in the next managed build.
+
 ## Academy, Blog and Playground layout — 3 December 2026
 
 Production `crabrix-web-site-1` serves `localhost/crabrix-web-site:layout-f7df040`
