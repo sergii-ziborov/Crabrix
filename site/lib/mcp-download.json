@@ -8,5 +8,9 @@
   "go": {
     "module": "github.com/sergii-ziborov/crabrix-sdk/go/crabrix"
   },
-  "archive": null
+  "archive": {
+    "bytes": 629931,
+    "sizeLabel": "615 KiB",
+    "sha256": "46f0a6e943025268479cd187ae81244926d7e37b2f95c7381d4feae3aaca0385"
+  }
 }

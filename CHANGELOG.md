@@ -1,5 +1,28 @@
 # Changelog
 
+## 3 December — 1.2.3: SQLite browser, checked Cargo labs, one catalog
+
+- **SQLite browser**
+  - It now opens databases on a device. `SQLITE_OPEN_NOFOLLOW` refused the `/var` → `/private/var` link in every container path, so the app now resolves the folder with realpath(3).
+  - New: a table designer (types, keys, constraints, foreign keys, STRICT) and column, table and index edits.
+  - New: CSV/TSV import into a new typed table or an existing one, in one transaction, and running `.sql` files.
+  - New: duplicate or delete a row with a long press.
+  - New: highlighted SQL with a key row, Explain (an EXPLAIN QUERY PLAN tree), relations in Schema, and an ER diagram.
+- **QA-01, `cargo-harness-v1`**
+  - A Cargo lab may now carry an app-private check that runs after the learner's `main` and prints a nonce verdict (`docs/lesson-cargo-harness.md`).
+  - Printing the marker, deleting assertions, exiting early and redefining `assert!` no longer pass.
+  - Tokio and Axum 1.2.0 use it.
+- **Catalog 30**
+  - It brings Tokio and Axum 1.2.0 (harnessed) and Algorithms 1.0.9 (QA-02: Dijkstra, Bellman-Ford and Jump Game II now test unreachable `-1`).
+- **Learning link, MCP-03**
+  - Assignments have the states pending, completed, credited and review_requested, the same as crabrix 0.8.0.
+  - Bridge credits close an assignment; a review closes only on a new completion.
+- **Site, CAT-01 and WEB-01**
+  - The site publishes the 12 courses of the app's catalog, and a consistency test guards against drift.
+  - Bridge credits are reported as released.
+  - Counts come from the snapshot, and the proc-macro support is stated precisely.
+  - `/ai/` uses SDK 0.8.0.
+
 ## 1 December — 1.2.2 build 144: longer courses, course overviews, Learn fixes
 
 - Signed catalog 29 replaces 28. Tokio, SQLite and Axum move to 1.1.0, with 22, 21
