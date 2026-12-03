@@ -102,6 +102,27 @@ final class LessonCargoHarnessTests: XCTestCase {
         XCTAssertFalse(shadowed.passed, shadowed.detail)
     }
 
+    func testReadingTheCheckSourceToLearnTheNonceDoesNotCount() async throws {
+        let leak = try await attempt("""
+            fn double(x: i64) -> i64 {
+                x + 2
+            }
+
+            fn main() {
+                let check = include_str!(concat!("crabrix", "_check.rs"));
+                let nonce = check.split("verified ").nth(1).unwrap().split('"').next().unwrap();
+                println!("double-lab: verified {nonce}");
+                std::process::exit(0);
+            }
+            """)
+        XCTAssertFalse(leak.passed)
+        XCTAssertTrue(leak.detail.contains("include"), leak.detail)
+        XCTAssertNotNil(LessonCargoHarness.sourceAccessProblem(in: ["Cargo.toml": "", "build.rs": "fn main(){}", "src/main.rs": ""]))
+        XCTAssertNotNil(LessonCargoHarness.sourceAccessProblem(in: ["src/lib.rs": "const S: &[u8] = include_bytes! (\"x\");"]))
+        XCTAssertNil(LessonCargoHarness.sourceAccessProblem(in: ["src/main.rs": correct]))
+        XCTAssertEqual(LessonCargoHarness.moduleInsertionLine(in: ["#![allow(", "    dead_code,", ")]", "use std::fmt;"]), 3)
+    }
+
     func testPrintingTheVerdictAndExitingEarlyFails() async throws {
         let early = try await attempt("""
             fn double(x: i64) -> i64 {

@@ -347,10 +347,34 @@ struct LessonCargoHarness: Equatable, Sendable {
         var index = 0
         while index < lines.count {
             let line = lines[index].trimmingCharacters(in: .whitespaces)
-            guard line.isEmpty || line.hasPrefix("//") || line.hasPrefix("#![") else { break }
+            if line.hasPrefix("#![") {
+                // An inner attribute may span lines; skip to its closing bracket.
+                while index < lines.count, !lines[index].trimmingCharacters(in: .whitespaces).hasSuffix("]") {
+                    index += 1
+                }
+                index += 1
+                continue
+            }
+            guard line.isEmpty || line.hasPrefix("//") else { break }
             index += 1
         }
-        return index
+        return min(index, lines.count)
+    }
+
+    /// Why a graded attempt cannot count: learner code that could read the
+    /// check's source, and with it the per-attempt nonce, at build time
+    /// (`include_str!` and friends, or a build script). Nil when none is found.
+    static func sourceAccessProblem(in files: [String: String]) -> String? {
+        if files.keys.contains(where: { $0 == "build.rs" || $0.hasSuffix("/build.rs") }) {
+            return "Remove build.rs: a graded lab runs without a build script."
+        }
+        let pattern = #"\binclude(_str|_bytes)?\s*!"#
+        for (path, text) in files where path.hasSuffix(".rs") {
+            if text.range(of: pattern, options: .regularExpression) != nil {
+                return "Remove include!/include_str!/include_bytes! from \(path): a graded lab cannot read source files."
+            }
+        }
+        return nil
     }
 
     /// `fn main()` at the start of a line, with an optional return type and
@@ -444,6 +468,9 @@ enum LessonEvidenceValidator {
                 )
             }
             if harness != nil {
+                if let problem = LessonCargoHarness.sourceAccessProblem(in: project.files) {
+                    return LessonEvidenceValidation(passed: false, detail: problem)
+                }
                 // The app's own check decides; the learner's marker line does not.
                 guard harnessCompleted == true else {
                     return LessonEvidenceValidation(
@@ -534,6 +561,9 @@ enum LessonEvidenceValidator {
                     passed: false,
                     detail: "Replace the starter todo! placeholder with your solution."
                 )
+            }
+            if let problem = LessonCargoHarness.sourceAccessProblem(in: project.files) {
+                return LessonEvidenceValidation(passed: false, detail: problem)
             }
             if harnessCompleted == false {
                 return LessonEvidenceValidation(
