@@ -1,5 +1,15 @@
 # Crabrix website deployment
 
+## Blog publication dates — 3 December 2026
+
+Production serves `localhost/crabrix-web-site:blog-dates-20261203`
+(`sha256:98ba21d18213a8931a8e855e4ac06702dc1167b3f987087db825611a6f3dcbc4`).
+The SSH release uses the manually set article date as the publication date.
+Public checks covered the archive, visible dates, Open Graph, BlogPosting and
+sitemap entries for all 50 articles. Rollback is retained in
+`crabrix-web-site-before-blog-dates-20261203`. Include commit `aec888a` in the
+next managed build along with the prior SSH release commits below.
+
 ## Five illustrated Rust guides — 3 December 2026
 
 Production serves `localhost/crabrix-web-site:blog-20261203`
