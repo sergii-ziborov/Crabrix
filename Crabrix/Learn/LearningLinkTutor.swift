@@ -65,6 +65,8 @@ struct TutorMessage: Equatable, Sendable {
         let courseId: String
         let lessonId: String
         let reason: String?
+        /// `review` when the agent asks to go over a lesson again; nil to study it.
+        var intent: String? = nil
     }
 
     let kind: Kind
@@ -133,7 +135,8 @@ enum TutorMessageValidator {
                       seen.insert(lessonID).inserted
                 else { return nil }
                 return .init(courseId: courseID, lessonId: lessonID,
-                             reason: plainText(entry["reason"], limit: reasonLimit))
+                             reason: plainText(entry["reason"], limit: reasonLimit),
+                             intent: entry["intent"] as? String == "review" ? "review" : nil)
             }
             guard !lessons.isEmpty else { return .failure(.noValidLessons) }
             return .success(TutorMessage(kind: .assign, createdAt: createdAt, lessons: lessons, pathId: nil,
@@ -220,8 +223,28 @@ struct TutorPlan: Codable, Equatable, Sendable {
         let reason: String?
         let assignedAt: Date
         let agent: String?
+        /// `review` for a lesson the agent wants gone over again; nil for study.
+        var intent: String? = nil
+        /// When a review assignment was done: the lesson completed after it was assigned.
+        var reviewedAt: Date? = nil
 
         var id: String { lessonId }
+        var isReview: Bool { intent == "review" }
+
+        /// The same rule as the MCP server (crabrix 0.8.0): a review is done only
+        /// when the lesson is completed again; otherwise the app's completion
+        /// counts first, then a bridge credit.
+        enum State: String, Equatable, Sendable {
+            case pending, completed, credited
+            case reviewRequested = "review_requested"
+        }
+
+        func state(completed: Set<String>, credited: Set<String>) -> State {
+            if isReview { return reviewedAt == nil ? .reviewRequested : .completed }
+            if completed.contains(lessonId) { return .completed }
+            if credited.contains(lessonId) { return .credited }
+            return .pending
+        }
     }
 
     struct Focus: Codable, Equatable, Sendable {
@@ -267,7 +290,7 @@ struct TutorPlan: Codable, Equatable, Sendable {
         case .assign:
             let fresh = message.lessons.map {
                 Assignment(courseId: $0.courseId, lessonId: $0.lessonId, reason: $0.reason,
-                           assignedAt: message.createdAt, agent: message.agent)
+                           assignedAt: message.createdAt, agent: message.agent, intent: $0.intent)
             }
             let freshIDs = Set(fresh.map(\.lessonId))
             let merged = fresh + assignments.filter { !freshIDs.contains($0.lessonId) }
@@ -297,13 +320,32 @@ struct TutorPlan: Codable, Equatable, Sendable {
         note = nil
     }
 
-    /// Done only when the app's own completion contains the lesson.
-    func openAssignments(completed: Set<String>) -> [Assignment] {
-        assignments.filter { !completed.contains($0.lessonId) }
+    /// Pending and review-requested assignments. A lesson a bridge course
+    /// credited is not open, but it is counted apart from completed ones.
+    func openAssignments(completed: Set<String>, credited: Set<String> = []) -> [Assignment] {
+        assignments.filter {
+            [.pending, .reviewRequested].contains($0.state(completed: completed, credited: credited))
+        }
     }
 
-    func doneCount(completed: Set<String>) -> Int {
-        assignments.filter { completed.contains($0.lessonId) }.count
+    func doneCount(completed: Set<String>, credited: Set<String> = []) -> Int {
+        assignments.filter {
+            [.completed, .credited].contains($0.state(completed: completed, credited: credited))
+        }.count
+    }
+
+    /// A review assignment is done once its lesson is completed after it was assigned.
+    /// Returns true when something changed.
+    @discardableResult
+    mutating func lessonCompleted(_ lessonID: String, at date: Date = Date()) -> Bool {
+        var changed = false
+        for index in assignments.indices
+        where assignments[index].isReview && assignments[index].lessonId == lessonID
+            && assignments[index].reviewedAt == nil && assignments[index].assignedAt <= date {
+            assignments[index].reviewedAt = date
+            changed = true
+        }
+        return changed
     }
 }
 

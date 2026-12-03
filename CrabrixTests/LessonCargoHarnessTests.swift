@@ -52,7 +52,9 @@ final class LessonCargoHarnessTests: XCTestCase {
             return XCTFail("instrument")
         }
         XCTAssertTrue(instrumented.main.contains("#[allow(dead_code)]\nfn __crabrix_learner_main() {"))
-        XCTAssertTrue(instrumented.main.hasSuffix("mod crabrix_check;\n\nfn main() {\n    let _ = __crabrix_learner_main();\n    crabrix_check::run();\n}\n"))
+        XCTAssertTrue(instrumented.main.hasPrefix("mod crabrix_check;\nfn double"), instrumented.main)
+        XCTAssertTrue(instrumented.main.hasSuffix("\n\nfn main() {\n    let _ = __crabrix_learner_main();\n    crabrix_check::run();\n}\n"))
+        XCTAssertEqual(LessonCargoHarness.moduleInsertionLine(in: ["#![allow(unused)]", "// notes", "", "use std::fmt;"]), 3)
         XCTAssertTrue(instrumented.check.contains("println!(\"double-lab: verified n0nce\");"))
         XCTAssertEqual(harness.instrument(main: "fn helper() {}", nonce: "x").failureValue, .missingMain)
         XCTAssertEqual(harness.instrument(main: correct + "\nfn main() {}\n", nonce: "x").failureValue, .missingMain)
@@ -82,6 +84,22 @@ final class LessonCargoHarnessTests: XCTestCase {
             """)
         XCTAssertFalse(forged.passed)
         XCTAssertTrue(forged.detail.contains("double(21) should be 42"), forged.detail)
+    }
+
+    func testRedefiningAssertMacrosLaterInTheFileDoesNotSilenceTheCheck() async throws {
+        let shadowed = try await attempt("""
+            fn double(x: i64) -> i64 {
+                x + 2
+            }
+
+            macro_rules! assert_eq { ($($t:tt)*) => {} }
+            macro_rules! assert { ($($t:tt)*) => {} }
+
+            fn main() {
+                println!("double-lab: ok");
+            }
+            """)
+        XCTAssertFalse(shadowed.passed, shadowed.detail)
     }
 
     func testPrintingTheVerdictAndExitingEarlyFails() async throws {

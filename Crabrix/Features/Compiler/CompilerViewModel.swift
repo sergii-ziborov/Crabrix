@@ -2010,6 +2010,7 @@ final class CompilerViewModel: ObservableObject {
     /// `credits` are the installed lessons a bridge lesson vouches for.
     func completeLesson(_ id: String, credits: [String] = []) {
         completedLessonIDs.insert(id)
+        LearningLinkController.shared.lessonCompleted(id)
         persistCompletedLessons()
         let credited = LessonCredits.completing(
             id, targets: credits, completed: completedLessonIDs, credited: creditedLessonIDs

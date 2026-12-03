@@ -590,15 +590,17 @@ private struct SmallDotLabelStyle: LabelStyle {
 struct TutorPlanCard: View {
     @ObservedObject var link: LearningLinkController
     let catalog: LearningLinkCatalog?
-    /// The app's own completions: an assignment is done only when its lesson is here.
+    /// The app's own completions.
     let completedLessonIDs: Set<String>
+    /// Lessons a bridge course credited: such an assignment is closed as credited.
+    var creditedLessonIDs: Set<String> = []
     let onOpen: (_ courseID: String, _ lessonID: String) -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let plan = link.tutorPlan
-        let open = plan.openAssignments(completed: completedLessonIDs)
+        let open = plan.openAssignments(completed: completedLessonIDs, credited: creditedLessonIDs)
         if !open.isEmpty || plan.focus != nil {
             VStack(alignment: .leading, spacing: 14) {
                 header(plan)
@@ -729,9 +731,9 @@ struct TutorPlanCard: View {
                 Text(verbatim: title)
                     .font(.headline)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(verbatim: course ?? assignment.courseId)
+                Text(verbatim: (assignment.isReview ? "REVIEW · " : "") + (course ?? assignment.courseId))
                     .font(.caption)
-                    .foregroundStyle(CrabrixTheme.muted)
+                    .foregroundStyle(assignment.isReview ? CrabrixTheme.amber : CrabrixTheme.muted)
                 if let reason = assignment.reason {
                     Text(verbatim: reason)
                         .font(.subheadline)
@@ -775,8 +777,12 @@ struct TutorPlanCard: View {
     }
 
     private func footer(_ plan: TutorPlan) -> some View {
-        let done = plan.doneCount(completed: completedLessonIDs)
-        let doneText = done == 0 ? "" : " \(done) assigned lesson\(done == 1 ? "" : "s") done."
+        let done = plan.doneCount(completed: completedLessonIDs, credited: creditedLessonIDs)
+        let credited = plan.assignments.filter {
+            $0.state(completed: completedLessonIDs, credited: creditedLessonIDs) == .credited
+        }.count
+        let doneText = done == 0 ? "" : " \(done) assigned lesson\(done == 1 ? "" : "s") done"
+            + (credited == 0 ? "." : ", \(credited) of them known from a bridge course.")
         return Text("Suggestions from your agent. Only Crabrix checks complete a lesson.\(doneText)")
             .font(.caption)
             .foregroundStyle(CrabrixTheme.muted)

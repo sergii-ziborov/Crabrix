@@ -326,10 +326,11 @@ struct LessonCargoHarness: Equatable, Sendable {
         guard mains.count == 1, let index = mains.first else { return .failure(.missingMain) }
         lines[index] = "#[allow(dead_code)]\n" + lines[index].replacingOccurrences(
             of: "fn main(", with: "fn \(Self.learnerMain)(", options: [.anchored])
+        // Declared before the learner's own items, so a `macro_rules!` that
+        // redefines assert! later in the file is out of the check's scope.
+        lines.insert("mod crabrix_check;", at: Self.moduleInsertionLine(in: lines))
         let wired = lines.joined(separator: "\n") + """
 
-
-            mod crabrix_check;
 
             fn main() {
                 let _ = \(Self.learnerMain)();
@@ -338,6 +339,18 @@ struct LessonCargoHarness: Equatable, Sendable {
 
             """
         return .success((wired, instrumented.source, instrumented.run))
+    }
+
+    /// After the leading block of blank lines, `//` comments and `#![…]` inner
+    /// attributes, which must stay first in the file.
+    static func moduleInsertionLine(in lines: [String]) -> Int {
+        var index = 0
+        while index < lines.count {
+            let line = lines[index].trimmingCharacters(in: .whitespaces)
+            guard line.isEmpty || line.hasPrefix("//") || line.hasPrefix("#![") else { break }
+            index += 1
+        }
+        return index
     }
 
     /// `fn main()` at the start of a line, with an optional return type and

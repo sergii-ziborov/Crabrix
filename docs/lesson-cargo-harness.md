@@ -31,11 +31,9 @@ Only a lesson Run in the lesson's project is transformed. Test, Check, Build, De
 
 1. Take the learner's `src/main.rs`. It must contain exactly one line that starts at column 0 with `fn main()`, optionally followed by `-> <type>`, then `{` on the same line. Otherwise the attempt fails with "Keep the lab's `fn main()` in src/main.rs."
 2. Rename that function to `__crabrix_learner_main` and put `#[allow(dead_code)]` on the line above it.
-3. Append to the copy:
+3. Insert `mod crabrix_check;` after the leading block of blank lines, `//` comments and `#![…]` inner attributes, before the learner's own items. A `macro_rules!` that redefines `assert!` later in the file is then out of the check's textual scope. Harnesses still write every macro as a full path (`::std::assert_eq!`) as a second defence. Append:
 
    ```rust
-
-   mod crabrix_check;
 
    fn main() {
        let _ = __crabrix_learner_main();
@@ -58,7 +56,7 @@ Only a lesson Run in the lesson's project is transformed. Test, Check, Build, De
 - Start with `use super::*;` and expose `pub fn run()`. It is a child module of the learner's crate, so it can call private items.
 - Call the lab's functions and types directly and check the behaviour the lesson promises. Examples: every accepted message is delivered; the queue bound holds; shutdown returns; a router answers 200/404/409 with the right bodies; state changes.
 - Do not trust anything the learner's `main` printed or computed.
-- Fail with `assert!(…, "crabrix check: <what is wrong>")` or `panic!("crabrix check: …")`. The app shows the first `crabrix check:` line from stderr.
+- Write every macro as a full path (`::std::assert!(…, "crabrix check: <what is wrong>")`, `::std::panic!("crabrix check: …")`); only the verdict `println!` stays plain. The app shows the first `crabrix check:` line from stderr.
 - Never wait forever. Bound every wait with the watchdog patterns the labs already use.
 - Stay inside the lab's device profile: the same crates, features and lockfile. Add no new dependencies.
 - Print the verdict exactly once, last.
@@ -72,5 +70,6 @@ For each of the following, native and `wasm32-wasip1`:
 - Every mutant (plausible wrong solution) fails.
 - **Marker forgery fails**: the starter or a mutant whose `main` only prints the old marker (`println!("<id>: ok")`), with all assertions removed.
 - **Assertion removal fails**: a mutant with the learner's assertions deleted from `main`.
+- **Macro shadowing fails**: a wrong solution that redefines `assert!`, `assert_eq!`, `assert_ne!` and `panic!` with `macro_rules!`.
 - **Early exit fails**: a solution whose `main` prints the verdict text and calls `std::process::exit(0)`. The verdict carries no nonce, and the harness never runs.
 - A reference whose own marker line is deleted still passes.

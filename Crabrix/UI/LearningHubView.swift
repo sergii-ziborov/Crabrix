@@ -386,6 +386,7 @@ private struct CourseLibraryView: View {
                         link: learningLink,
                         catalog: learningLink.catalog,
                         completedLessonIDs: officialCompletedLessonIDs,
+                        creditedLessonIDs: completedLessonIDs.subtracting(officialCompletedLessonIDs),
                         onOpen: openTutorLesson
                     )
                 }
