@@ -78,6 +78,7 @@ struct DatabaseView: View {
             Text(importFailure ?? "")
         }
         .onChange(of: model.mode) { _, mode in
+            model.notice = nil
             if mode == .diagram { Task { await model.loadGraph() } }
         }
         .alert("Delete \(entry.name)?", isPresented: $confirmingDelete) {

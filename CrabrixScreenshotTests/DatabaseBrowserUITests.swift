@@ -87,6 +87,97 @@ final class DatabaseBrowserUITests: XCTestCase {
         capture("9-empty-database")
     }
 
+    /// 1.2.3: design a table, add a row, relate a second table, see the
+    /// diagram, and watch Explain turn a scan into an index search.
+    func testDesignTableRelationsDiagramAndQueryPlan() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        app.launchArguments = ["-crabrix.appearance", "dark", "-CrabrixTab", "build", "--crabrix-auto-terminal"]
+        app.launch()
+        let command = app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "command")).firstMatch
+        XCTAssertTrue(command.waitForExistence(timeout: 90))
+
+        openFiles()
+        let newDatabase = app.buttons["project-new-database"]
+        XCTAssertTrue(newDatabase.waitForExistence(timeout: 15))
+        newDatabase.tap()
+        let name = element("new-database-name")
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        name.tap()
+        name.typeText("library\(Int.random(in: 1000...9999))")
+        app.buttons["new-database-create"].tap()
+        XCTAssertTrue(app.staticTexts["No tables yet"].waitForExistence(timeout: 10), "a new database opens on this device")
+
+        element("database-empty-create-table").tap()
+        let tableName = element("table-designer-name")
+        XCTAssertTrue(tableName.waitForExistence(timeout: 10))
+        tableName.tap()
+        tableName.typeText("authors")
+        capture("10-table-designer")
+        let preview = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "CREATE TABLE \"authors\"")).firstMatch
+        for _ in 0..<4 where !preview.exists { app.swipeUp() }
+        XCTAssertTrue(preview.waitForExistence(timeout: 5), "the designer previews its SQL")
+        capture("10b-table-designer-sql")
+        app.buttons["table-designer-save"].tap()
+        XCTAssertTrue(element("database-notice").waitForExistence(timeout: 10))
+
+        app.buttons["database-add-row"].tap()
+        let authorName = element("database-field-name")
+        XCTAssertTrue(authorName.waitForExistence(timeout: 10))
+        authorName.tap()
+        authorName.typeText("Ursula")
+        app.buttons["database-save-row"].tap()
+        XCTAssertTrue(app.staticTexts["Ursula"].waitForExistence(timeout: 10))
+
+        app.buttons["SQL"].tap()
+        let sql = element("database-sql")
+        XCTAssertTrue(sql.waitForExistence(timeout: 10))
+        sql.tap()
+        sql.typeText("create table books(id integer primary key, title text not null, author_id integer references authors(id))")
+        capture("11-sql-highlighted")
+        app.buttons["database-run"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Done.")).firstMatch.waitForExistence(timeout: 10))
+
+        app.buttons["Diagram"].tap()
+        XCTAssertTrue(element("diagram-table-books").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("diagram-table-authors").exists)
+        capture("12-diagram")
+
+        app.buttons["SQL"].tap()
+        sql.tap()
+        sql.press(forDuration: 1.2)
+        if app.menuItems["Select All"].waitForExistence(timeout: 3) { app.menuItems["Select All"].tap() }
+        sql.typeText("select * from books where author_id = 1")
+        app.buttons["database-explain"].tap()
+        XCTAssertTrue(element("database-plan").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "SCAN books")).firstMatch.exists)
+        capture("13-plan-scan")
+
+        element("database-table-picker").tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "books")).firstMatch.tap()
+        app.buttons["Schema"].tap()
+        XCTAssertTrue(element("schema-relations").waitForExistence(timeout: 10))
+        capture("14-schema-relations")
+        app.buttons["schema-create-index"].tap()
+        let column = app.buttons.matching(NSPredicate(format: "label == %@", "author_id")).firstMatch
+        XCTAssertTrue(column.waitForExistence(timeout: 10))
+        column.tap()
+        app.buttons["index-create"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "idx_books_author_id")).firstMatch
+            .waitForExistence(timeout: 10))
+
+        app.buttons["SQL"].tap()
+        app.buttons["database-explain"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "USING INDEX idx_books_author_id")).firstMatch
+            .waitForExistence(timeout: 10))
+        capture("15-plan-index")
+
+        app.buttons["database-actions"].tap()
+        XCTAssertTrue(app.buttons["database-import"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["database-new-table"].exists)
+        capture("16-actions-menu")
+    }
+
     private func openFiles() {
         let show = app.buttons["Show files"]
         if show.waitForExistence(timeout: 5) { show.tap() }

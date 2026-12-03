@@ -8,7 +8,8 @@ struct DatabaseDiagramView: View {
     let selected: String?
     let onOpen: (String) -> Void
 
-    @State private var scale: CGFloat = 1
+    /// Nil until the reader zooms: the diagram opens fitted to the width.
+    @State private var scale: CGFloat?
     @GestureState private var pinch: CGFloat = 1
 
     static let cardWidth: CGFloat = 210
@@ -57,43 +58,49 @@ struct DatabaseDiagramView: View {
                                    description: Text("Create a table and its relations appear here."))
         } else {
             let placement = Self.placement(for: graph)
-            let zoom = min(max(scale * pinch, 0.4), 2.2)
-            VStack(spacing: 0) {
-                legend
-                ScrollView([.horizontal, .vertical]) {
-                    ZStack(alignment: .topLeading) {
-                        Canvas { context, _ in drawLinks(in: &context, placement: placement) }
-                            .frame(width: placement.size.width, height: placement.size.height)
-                        ForEach(graph.nodes) { node in
-                            if let frame = placement.frames[node.table.name.lowercased()] {
-                                card(node)
-                                    .frame(width: frame.width, height: frame.height, alignment: .top)
-                                    .offset(x: frame.minX, y: frame.minY)
+            GeometryReader { geometry in
+                let fit = min(1, max(0.45, geometry.size.width / max(placement.size.width, 1)))
+                let zoom = min(max((scale ?? fit) * pinch, 0.4), 2.2)
+                VStack(spacing: 0) {
+                    legend(fit: fit)
+                    ScrollView([.horizontal, .vertical]) {
+                        ZStack(alignment: .topLeading) {
+                            Canvas { context, _ in drawLinks(in: &context, placement: placement) }
+                                .frame(width: placement.size.width, height: placement.size.height)
+                            ForEach(graph.nodes) { node in
+                                if let frame = placement.frames[node.table.name.lowercased()] {
+                                    card(node)
+                                        .frame(width: frame.width, height: frame.height, alignment: .top)
+                                        .offset(x: frame.minX, y: frame.minY)
+                                }
                             }
                         }
+                        .frame(width: placement.size.width, height: placement.size.height, alignment: .topLeading)
+                        .scaleEffect(zoom, anchor: .topLeading)
+                        .frame(width: placement.size.width * zoom, height: placement.size.height * zoom, alignment: .topLeading)
                     }
-                    .frame(width: placement.size.width, height: placement.size.height, alignment: .topLeading)
-                    .scaleEffect(zoom, anchor: .topLeading)
-                    .frame(width: placement.size.width * zoom, height: placement.size.height * zoom, alignment: .topLeading)
+                    .defaultScrollAnchor(.topLeading)
+                    .gesture(MagnifyGesture().updating($pinch) { value, state, _ in state = value.magnification }
+                        .onEnded { value in scale = min(max((scale ?? fit) * value.magnification, 0.4), 2.2) })
+                    .accessibilityIdentifier("database-diagram")
                 }
-                .gesture(MagnifyGesture().updating($pinch) { value, state, _ in state = value.magnification }
-                    .onEnded { value in scale = min(max(scale * value.magnification, 0.4), 2.2) })
-                .accessibilityIdentifier("database-diagram")
             }
         }
     }
 
-    private var legend: some View {
+    private func legend(fit: CGFloat) -> some View {
         HStack(spacing: 14) {
             Label("primary key", systemImage: "key.fill").foregroundStyle(CrabrixTheme.amber)
             Label("foreign key", systemImage: "link").foregroundStyle(CrabrixTheme.cyan)
             Spacer()
             Text("\(graph.nodes.count) tables · \(graph.foreignKeys.count) relations")
                 .foregroundStyle(CrabrixTheme.muted)
-            Button { scale = max(scale / 1.25, 0.4) } label: { Image(systemName: "minus.magnifyingglass") }
+            Button { scale = max((scale ?? fit) / 1.25, 0.4) } label: { Image(systemName: "minus.magnifyingglass") }
                 .accessibilityLabel("Zoom out")
-            Button { scale = min(scale * 1.25, 2.2) } label: { Image(systemName: "plus.magnifyingglass") }
+            Button { scale = min((scale ?? fit) * 1.25, 2.2) } label: { Image(systemName: "plus.magnifyingglass") }
                 .accessibilityLabel("Zoom in")
+            Button { scale = nil } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                .accessibilityLabel("Fit to width")
         }
         .font(.system(size: 11, weight: .semibold))
         .labelStyle(.titleAndIcon)
