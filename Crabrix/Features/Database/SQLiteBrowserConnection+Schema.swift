@@ -143,7 +143,7 @@ struct SQLiteColumnDefinition: Identifiable, Equatable, Sendable {
             parts.append("PRIMARY KEY")
             if autoIncrement && type == "INTEGER" { parts.append("AUTOINCREMENT") }
         }
-        if notNull && !primaryKey { parts.append("NOT NULL") }
+        if notNull { parts.append("NOT NULL") }
         if unique && !primaryKey { parts.append("UNIQUE") }
         let trimmedDefault = defaultValue.trimmingCharacters(in: .whitespaces)
         if !trimmedDefault.isEmpty { parts.append("DEFAULT " + SQLiteColumnDefinition.defaultExpression(trimmedDefault)) }
@@ -334,10 +334,14 @@ extension SQLiteBrowserConnection {
 
     func createIndex(on table: String, columns: [String], unique: Bool, name: String? = nil) throws {
         guard !columns.isEmpty else { throw SQLiteBrowserFailure("Choose at least one column.") }
+        _ = try run(Self.createIndexSQL(on: table, columns: columns, unique: unique, name: name))
+    }
+
+    static func createIndexSQL(on table: String, columns: [String], unique: Bool, name: String? = nil) -> String {
         let indexName = name?.trimmingCharacters(in: .whitespaces).nilIfEmpty
             ?? "idx_\(table)_" + columns.joined(separator: "_")
-        _ = try run("CREATE \(unique ? "UNIQUE " : "")INDEX \(Self.quote(indexName)) ON \(Self.quote(table)) ("
-                    + columns.map(Self.quote).joined(separator: ", ") + ");")
+        return "CREATE \(unique ? "UNIQUE " : "")INDEX \(quote(indexName)) ON \(quote(table)) ("
+            + columns.map(quote).joined(separator: ", ") + ");"
     }
 
     func dropIndex(_ name: String) throws {

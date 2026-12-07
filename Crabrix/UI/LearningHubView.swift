@@ -40,6 +40,7 @@ enum LearningRoute: Hashable {
 struct LearningHubView: View {
     @Binding var navigationPath: [LearningRoute]
     @EnvironmentObject private var academy: AcademyContentStore
+    @ObservedObject private var learningLink = LearningLinkController.shared
     @State private var lessonSession: CourseSession?
     @State private var examplesSnapshot: LoadedCourse?
     @State private var appliedLaunchRoute = false
@@ -209,7 +210,8 @@ struct LearningHubView: View {
                let depth = repository.depth(for: lessonID),
                let course = repository.course(containing: lessonID),
                let session = lessonSession ?? CourseSession(lessonID: lessonID, repository: repository) {
-                let isReview = completedLessonIDs.contains(lesson.id)
+                let isCompleted = completedLessonIDs.contains(lesson.id)
+                let review = pendingQuickCheckReview(for: lesson)
                 LessonDetailView(
                     lesson: lesson,
                     writing: writing,
@@ -218,10 +220,10 @@ struct LearningHubView: View {
                     bridge: repository.bridge(for: lessonID),
                     bridgeCreditTitles: repository.creditTargets(for: lessonID)
                         .compactMap { repository.lesson(id: $0)?.title },
-                    knownFrom: isReview ? nil : creditLabels[lessonID],
+                    knownFrom: isCompleted ? nil : creditLabels[lessonID],
                     courseTheme: course.theme,
-                    isCompleted: isReview,
-                    savedAnswer: lessonAnswerIndices[lesson.id],
+                    isCompleted: isCompleted && review == nil,
+                    savedAnswer: review == nil ? lessonAnswerIndices[lesson.id] : nil,
                     replayMethod: course.id == "algorithms"
                         ? course.units.first(where: { $0.lessons.contains(where: { $0.id == lessonID }) })
                             .map { String($0.id.dropFirst("algorithms-".count)) } : nil,
@@ -233,11 +235,16 @@ struct LearningHubView: View {
                     onComplete: {
                         completeAndContinue(from: lesson)
                     },
+                    onPassedReview: review.map { _ in
+                        { startedAt in
+                            learningLink.recordPassedReview(lesson.id, evidence: .quickCheck, startedAt: startedAt)
+                        }
+                    },
                     onShowAchievements: {
                         navigationPath.append(.profile)
                     },
                     onAnswer: { index, correct in
-                        onAnswerLesson(lesson, index, correct)
+                        if review == nil || !isCompleted { onAnswerLesson(lesson, index, correct) }
                     },
                     learnWithAI: AcademyAIFeature.isEnabled
                         ? LessonAIContext(
@@ -245,10 +252,17 @@ struct LearningHubView: View {
                             progress: aiLearningProgress()
                         ) : nil
                 )
-                .id(lesson.id)
+                .id(lesson.id + (review.map { ":review:\($0.assignedAt.timeIntervalSinceReferenceDate)" } ?? ""))
             } else {
                 ContentUnavailableView("Lesson unavailable", systemImage: "book.closed")
             }
+        }
+    }
+
+    private func pendingQuickCheckReview(for lesson: RustLesson) -> TutorPlan.Assignment? {
+        guard case .planned = lesson.exercise else { return nil }
+        return learningLink.tutorPlan.assignments.first {
+            $0.lessonId == lesson.id && $0.isReview && $0.reviewedAt == nil
         }
     }
 

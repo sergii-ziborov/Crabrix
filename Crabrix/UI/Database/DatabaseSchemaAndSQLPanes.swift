@@ -25,7 +25,7 @@ struct DatabaseSchemaPane: View {
 
     @State private var prompt: Prompt?
     @State private var newName = ""
-    @State private var indexColumns: Set<String> = []
+    @State private var indexColumns: [String] = []
     @State private var indexUnique = false
     @State private var failure: String?
 
@@ -254,23 +254,46 @@ struct DatabaseSchemaPane: View {
     private var indexSheet: some View {
         NavigationStack {
             Form {
-                Section("Columns, in order") {
-                    ForEach(model.columns) { column in
-                        Button {
-                            if indexColumns.contains(column.name) { indexColumns.remove(column.name) } else { indexColumns.insert(column.name) }
-                        } label: {
-                            HStack {
-                                Text(column.name).font(.system(size: 15, design: .monospaced))
-                                Spacer()
-                                if indexColumns.contains(column.name) {
-                                    Image(systemName: "checkmark").foregroundStyle(CrabrixTheme.mint)
-                                }
+                if !indexColumns.isEmpty {
+                    Section("Index order") {
+                        ForEach(indexColumns, id: \.self) { column in
+                            Button {
+                                indexColumns.removeAll { $0 == column }
+                            } label: {
+                                Label(column, systemImage: "minus.circle")
+                                    .font(.system(size: 15, design: .monospaced))
+                                    .foregroundStyle(CrabrixTheme.primary)
+                            }
+                            .accessibilityHint("Removes the column from the index")
+                        }
+                        .onMove { offsets, destination in
+                            indexColumns.move(fromOffsets: offsets, toOffset: destination)
+                        }
+                    }
+                }
+                let available = model.columns.filter { !indexColumns.contains($0.name) }
+                if !available.isEmpty {
+                    Section("Add columns") {
+                        ForEach(available) { column in
+                            Button {
+                                indexColumns.append(column.name)
+                            } label: {
+                                Label(column.name, systemImage: "plus.circle")
+                                    .font(.system(size: 15, design: .monospaced))
+                                    .foregroundStyle(CrabrixTheme.primary)
                             }
                         }
-                        .foregroundStyle(CrabrixTheme.primary)
                     }
                 }
                 Toggle("UNIQUE", isOn: $indexUnique)
+                if let table, !indexColumns.isEmpty {
+                    Section("SQL preview") {
+                        Text(SQLiteBrowserConnection.createIndexSQL(on: table.name, columns: indexColumns, unique: indexUnique))
+                            .font(.caption.monospaced())
+                            .textSelection(.enabled)
+                            .accessibilityIdentifier("index-sql-preview")
+                    }
+                }
                 Section {
                     Text("Put the column you filter with = first, then the one you sort or compare by.")
                         .font(.caption).foregroundStyle(CrabrixTheme.muted)
@@ -280,6 +303,9 @@ struct DatabaseSchemaPane: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { prompt = nil } }
+                ToolbarItem(placement: .primaryAction) {
+                    EditButton().disabled(indexColumns.count < 2)
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Create") { Task { await perform(.createIndex) } }
                         .bold()
@@ -327,7 +353,7 @@ struct DatabaseSchemaPane: View {
 
     private func perform(_ prompt: Prompt) async {
         let name = newName
-        let columns = model.columns.map(\.name).filter(indexColumns.contains)
+        let columns = indexColumns
         let unique = indexUnique
         var message: String?
         switch prompt {

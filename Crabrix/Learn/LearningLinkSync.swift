@@ -418,9 +418,9 @@ final class LearningLinkController: ObservableObject {
         if changed { scheduleSync() }
     }
 
-    /// Closes review assignments for a lesson the learner just completed again.
-    func lessonCompleted(_ lessonID: String) {
-        guard tutorPlan.lessonCompleted(lessonID) else { return }
+    func recordPassedReview(_ lessonID: String, evidence: TutorPlan.ReviewAttempt.Evidence, startedAt: Date) {
+        guard tutorPlan.recordPassedReview(lessonID, evidence: evidence, startedAt: startedAt, completedAt: now())
+        else { return }
         TutorPlanStore(defaults: defaults).save(tutorPlan)
         scheduleSync()
     }

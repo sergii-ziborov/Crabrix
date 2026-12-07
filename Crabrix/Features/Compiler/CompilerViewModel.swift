@@ -1059,6 +1059,7 @@ final class CompilerViewModel: ObservableObject {
                             debugging: Bool = false, unitTestRequest: RustUnitTestRequest? = nil,
                             programInput: RustProgramInput = .init()) {
         guard canStartBuild else { return }
+        let startedAt = Date()
         do { try ProjectFilePolicy.validate(currentProject().files, entryFile: entryFile) }
         catch { result = .failure(phase: .setup, detail: error.localizedDescription); return }
         if debugging {
@@ -1399,7 +1400,8 @@ final class CompilerViewModel: ObservableObject {
                 value = value.replacingStdout(revealed.stdout)
                 harnessCompleted = revealed.completed
             }
-            finish(value, revision: revision, recordsLearningEvidence: mode != .testing, isDebugExecution: debugging, harnessCompleted: harnessCompleted)
+            finish(value, revision: revision, recordsLearningEvidence: mode != .testing, isDebugExecution: debugging,
+                   harnessCompleted: harnessCompleted, startedAt: startedAt)
             if mode == .running, plan.isEmpty, resourceFiles.isEmpty {
                 var sharedFiles = compilerProject.supporting; sharedFiles[compilerProject.entryPath] = compilerProject.main
                 playgroundRuntime?.reportLocalResult(value, entry: compilerProject.entryPath, files: sharedFiles, edition: rootEdition)
@@ -2010,7 +2012,6 @@ final class CompilerViewModel: ObservableObject {
     /// `credits` are the installed lessons a bridge lesson vouches for.
     func completeLesson(_ id: String, credits: [String] = []) {
         completedLessonIDs.insert(id)
-        LearningLinkController.shared.lessonCompleted(id)
         persistCompletedLessons()
         let credited = LessonCredits.completing(
             id, targets: credits, completed: completedLessonIDs, credited: creditedLessonIDs
@@ -2982,7 +2983,7 @@ final class CompilerViewModel: ObservableObject {
         return report.rendered
     }
 
-    private func finish(_ value: CompilationResult, revision: WorkspaceRevision, recordsLearningEvidence: Bool = true, isDebugExecution: Bool = false, browserTypeCheckVersion: String? = nil, executionKind: ProjectExecutionKind = .rust, compilerEntryFile: String? = nil, harnessCompleted: Bool? = nil) {
+    private func finish(_ value: CompilationResult, revision: WorkspaceRevision, recordsLearningEvidence: Bool = true, isDebugExecution: Bool = false, browserTypeCheckVersion: String? = nil, executionKind: ProjectExecutionKind = .rust, compilerEntryFile: String? = nil, harnessCompleted: Bool? = nil, startedAt: Date? = nil) {
         guard isCurrent(revision) else { return }
         typeScriptCheckPending = false
         debugSession = nil; debugSessionID = nil; debugActive = false; debugPause = nil
@@ -3063,6 +3064,9 @@ final class CompilerViewModel: ObservableObject {
             )
             if validation.passed {
                 completeLesson(activeLessonID, credits: activeLessonContent?.creditTargets ?? [])
+                if let startedAt {
+                    LearningLinkController.shared.recordPassedReview(activeLessonID, evidence: .compilerRun, startedAt: startedAt)
+                }
             }
         }
         Task {

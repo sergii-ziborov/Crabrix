@@ -17,7 +17,7 @@ struct DatabaseView: View {
     }
     @State private var designer: Designer?
     @State private var choosingImport = false
-    @State private var pendingCSV: (name: String, table: CSVTable)?
+    @State private var pendingCSV: (name: String, text: String)?
     @State private var importFailure: String?
 
     init(entry: ProjectDatabaseDirectory.Entry, onOpenInTerminal: @escaping () -> Void, onDelete: (() -> Void)? = nil) {
@@ -63,9 +63,9 @@ struct DatabaseView: View {
         }
         .sheet(isPresented: Binding(get: { pendingCSV != nil }, set: { if !$0 { pendingCSV = nil } })) {
             if let pendingCSV {
-                DatabaseImportSheet(fileName: pendingCSV.name, csv: pendingCSV.table, tables: model.tables,
-                                    selected: model.selectedTable?.name) { target in
-                    await model.importCSV(pendingCSV.table, into: target)
+                DatabaseImportSheet(fileName: pendingCSV.name, text: pendingCSV.text, tables: model.tables,
+                                    selected: model.selectedTable?.name) { csv, target in
+                    await model.importCSV(csv, into: target)
                 }
             }
         }
@@ -199,7 +199,7 @@ struct DatabaseView: View {
             if url.pathExtension.lowercased() == "sql" {
                 if let message = await model.runScript(text, named: url.lastPathComponent) { importFailure = message }
             } else {
-                pendingCSV = (url.lastPathComponent, try CSVTable.parse(text))
+                pendingCSV = (url.lastPathComponent, text)
             }
         } catch {
             importFailure = error.localizedDescription

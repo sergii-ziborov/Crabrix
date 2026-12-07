@@ -83,6 +83,7 @@ struct LessonDetailView: View {
     let onStart: () -> Void
     var onOpenCompanion: (() -> Void)? = nil
     let onComplete: () -> Void
+    var onPassedReview: ((Date) -> Void)? = nil
     let onShowAchievements: () -> Void
     let replayMethod: String?
     let onOpenReplay: ((AtlasRecording) -> Void)?
@@ -95,6 +96,7 @@ struct LessonDetailView: View {
     @State private var showsReplay = false
     @State private var showsLearnWithAI = false
     @State private var selectedAnswer: Int?
+    @State private var reviewStartedAt: Date?
     @State private var lastWrongAnswer: Int?
     /// How many times this lesson's quick check has been answered wrongly, so
     /// a second miss can say more than the first.
@@ -144,6 +146,7 @@ struct LessonDetailView: View {
         onStart: @escaping () -> Void,
         onOpenCompanion: (() -> Void)? = nil,
         onComplete: @escaping () -> Void,
+        onPassedReview: ((Date) -> Void)? = nil,
         onShowAchievements: @escaping () -> Void,
         onAnswer: @escaping (Int, Bool) -> Void = { _, _ in },
         learnWithAI: LessonAIContext? = nil
@@ -162,6 +165,7 @@ struct LessonDetailView: View {
         self.onStart = onStart
         self.onOpenCompanion = onOpenCompanion
         self.onComplete = onComplete
+        self.onPassedReview = onPassedReview
         self.onShowAchievements = onShowAchievements
         self.onAnswer = onAnswer
         self.learnWithAI = learnWithAI
@@ -659,6 +663,7 @@ struct LessonDetailView: View {
         let isSelected = selectedAnswer == index || lastWrongAnswer == index
         return Button {
             guard !isCompleted, selectedAnswer == nil else { return }
+            if onPassedReview != nil, reviewStartedAt == nil { reviewStartedAt = Date() }
             let correct = index == practice.correctAnswer
             withAnimation(.easeInOut(duration: 0.16)) {
                 if correct {
@@ -733,7 +738,14 @@ struct LessonDetailView: View {
                 .tint(brief.tint)
                 .disabled(page == 1 && !isQuickCheckAnswered)
             } else {
-                Button(action: isLive ? onStart : onComplete) {
+                Button {
+                    if isLive {
+                        onStart()
+                    } else {
+                        if isQuickCheckAnswered, let reviewStartedAt { onPassedReview?(reviewStartedAt) }
+                        onComplete()
+                    }
+                } label: {
                     Label(
                         isLive
                             ? (isCompleted ? "Restart compiler lab" : "Open compiler lab")

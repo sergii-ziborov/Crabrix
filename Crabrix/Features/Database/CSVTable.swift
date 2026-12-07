@@ -4,8 +4,8 @@ import Foundation
 ///
 /// Follows RFC 4180: fields may be quoted, a quote inside a quoted field is
 /// doubled, and quoted fields may hold the delimiter and line breaks. The
-/// delimiter is the one of comma, semicolon and tab that splits the header
-/// line into the most fields; a byte order mark and CRLF line ends are accepted.
+/// delimiter is the one of comma, semicolon and tab that appears most often
+/// outside quoted fields in the first non-empty record.
 struct CSVTable: Equatable, Sendable {
     static let maximumRows = 50_000
 
@@ -19,10 +19,10 @@ struct CSVTable: Equatable, Sendable {
         self.delimiter = delimiter
     }
 
-    static func parse(_ raw: String) throws -> CSVTable {
+    static func parse(_ raw: String, delimiter explicitDelimiter: Character? = nil) throws -> CSVTable {
         var text = raw
         if text.hasPrefix("\u{FEFF}") { text.removeFirst() }
-        let delimiter = detectDelimiter(text)
+        let delimiter = explicitDelimiter ?? detectDelimiter(text)
         var records: [[String]] = []
         var record: [String] = []
         var field = ""
@@ -36,9 +36,14 @@ struct CSVTable: Equatable, Sendable {
             field = ""
             fieldWasQuoted = false
         }
-        func endRecord() {
+        func endRecord() throws {
             endField()
-            if !(record.count == 1 && record[0].isEmpty) { records.append(record) }
+            if !(record.count == 1 && record[0].isEmpty) {
+                guard records.count <= maximumRows else {
+                    throw SQLiteBrowserFailure("The file has more than \(maximumRows) rows; split it first.")
+                }
+                records.append(record)
+            }
             record = []
         }
 
@@ -64,16 +69,13 @@ struct CSVTable: Equatable, Sendable {
             case delimiter:
                 endField()
             case "\n", "\r\n", "\r":
-                endRecord()
+                try endRecord()
             default:
                 field.append(character)
             }
-            if records.count > maximumRows + 1 {
-                throw SQLiteBrowserFailure("The file has more than \(maximumRows) rows; split it first.")
-            }
         }
         guard !inQuotes else { throw SQLiteBrowserFailure("A quoted field is not closed (row \(records.count + 1)).") }
-        if !field.isEmpty || !record.isEmpty || fieldWasQuoted { endRecord() }
+        if !field.isEmpty || !record.isEmpty || fieldWasQuoted { try endRecord() }
 
         guard let first = records.first else { throw SQLiteBrowserFailure("The file is empty.") }
         var header = first.map { $0.trimmingCharacters(in: .whitespaces) }
@@ -92,10 +94,43 @@ struct CSVTable: Equatable, Sendable {
     }
 
     private static func detectDelimiter(_ text: String) -> Character {
-        let firstLine = text.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false).first ?? ""
         let candidates: [Character] = [",", ";", "\t"]
-        return candidates.max { a, b in firstLine.filter { $0 == a }.count < firstLine.filter { $0 == b }.count }
-            .flatMap { candidate in firstLine.contains(candidate) ? candidate : nil } ?? ","
+        var counts: [Character: Int] = [:]
+        var atFieldStart = true
+        var hasContent = false
+        var inQuotes = false
+        var characters = text.makeIterator()
+        var pending: Character?
+
+        while let character = pending ?? characters.next() {
+            pending = nil
+            if inQuotes {
+                if character == "\"" {
+                    let next = characters.next()
+                    if next == "\"" {
+                        hasContent = true
+                    } else {
+                        inQuotes = false
+                        pending = next
+                    }
+                } else {
+                    hasContent = true
+                }
+            } else if character == "\"" && atFieldStart {
+                inQuotes = true
+                atFieldStart = false
+            } else if candidates.contains(character) {
+                counts[character, default: 0] += 1
+                atFieldStart = true
+            } else if character.isNewline {
+                if hasContent || !counts.isEmpty { break }
+                atFieldStart = true
+            } else if !character.isWhitespace {
+                hasContent = true
+                atFieldStart = false
+            }
+        }
+        return candidates.max { counts[$0, default: 0] < counts[$1, default: 0] } ?? ","
     }
 
     /// INTEGER when every non-empty value is a whole number, REAL when every one

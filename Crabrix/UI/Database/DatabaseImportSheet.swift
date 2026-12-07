@@ -5,21 +5,23 @@ import UniformTypeIdentifiers
 /// either a new one typed from the values or an existing one matched by header.
 struct DatabaseImportSheet: View {
     let fileName: String
-    let csv: CSVTable
+    let text: String
     let tables: [SQLiteTable]
-    let onImport: (String) async -> String?
+    let onImport: (CSVTable, String) async -> String?
 
     @Environment(\.dismiss) private var dismiss
     @State private var intoExisting = false
     @State private var newName: String
     @State private var existing: String
+    @State private var separator: Character?
+    @State private var csv: CSVTable?
     @State private var failure: String?
     @State private var isImporting = false
 
-    init(fileName: String, csv: CSVTable, tables: [SQLiteTable], selected: String?,
-         onImport: @escaping (String) async -> String?) {
+    init(fileName: String, text: String, tables: [SQLiteTable], selected: String?,
+         onImport: @escaping (CSVTable, String) async -> String?) {
         self.fileName = fileName
-        self.csv = csv
+        self.text = text
         self.tables = tables.filter { !$0.isView }
         self.onImport = onImport
         let suggested = CSVTable.tableName(fromFile: fileName)
@@ -29,7 +31,7 @@ struct DatabaseImportSheet: View {
         _intoExisting = State(initialValue: match != nil)
     }
 
-    private var preview: SQLiteResult {
+    private func preview(for csv: CSVTable) -> SQLiteResult {
         SQLiteResult(columns: csv.header, rows: csv.rows.prefix(8).map { row in
             csv.header.indices.map { index in
                 let text = index < row.count ? row[index] : ""
@@ -51,9 +53,21 @@ struct DatabaseImportSheet: View {
                             .accessibilityIdentifier("import-error")
                     }
                     Section {
-                        LabeledContent("Rows", value: "\(csv.rows.count)")
-                        LabeledContent("Columns", value: "\(csv.header.count)")
-                        LabeledContent("Separator", value: csv.delimiter == "\t" ? "tab" : String(csv.delimiter))
+                        Picker("Separator", selection: $separator) {
+                            Text("Automatic").tag(nil as Character?)
+                            Text("Comma (,)").tag(Optional<Character>(","))
+                            Text("Semicolon (;)").tag(Optional<Character>(";"))
+                            Text("Tab").tag(Optional<Character>("\t"))
+                        }
+                        .disabled(isImporting)
+                        .accessibilityIdentifier("import-separator")
+                        if let csv {
+                            if separator == nil {
+                                LabeledContent("Detected separator", value: csv.delimiter == "\t" ? "Tab" : String(csv.delimiter))
+                            }
+                            LabeledContent("Rows", value: "\(csv.rows.count)")
+                            LabeledContent("Columns", value: "\(csv.header.count)")
+                        }
                     } header: {
                         Text(fileName).font(.caption.monospaced())
                     }
@@ -76,17 +90,22 @@ struct DatabaseImportSheet: View {
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                                 .accessibilityIdentifier("import-table-name")
-                            Text(csv.header.indices.map { "\(csv.header[$0]) \(csv.inferredType(column: $0))" }.joined(separator: ", "))
-                                .font(.caption.monospaced())
-                                .foregroundStyle(CrabrixTheme.violet)
+                            if let csv {
+                                Text(csv.header.indices.map { "\(csv.header[$0]) \(csv.inferredType(column: $0))" }.joined(separator: ", "))
+                                    .font(.caption.monospaced())
+                                    .foregroundStyle(CrabrixTheme.violet)
+                            }
                             Text("Types come from the values: INTEGER, REAL or TEXT. Empty cells become NULL.")
                                 .font(.caption).foregroundStyle(CrabrixTheme.muted)
                         }
                     }
-                    Section("First rows") {
-                        DatabaseResultGrid(result: preview, onTap: nil)
-                            .frame(height: min(CGFloat(preview.rows.count + 1) * 34 + 4, 310))
-                            .listRowInsets(EdgeInsets())
+                    if let csv {
+                        let result = preview(for: csv)
+                        Section("First rows") {
+                            DatabaseResultGrid(result: result, onTap: nil)
+                                .frame(height: min(CGFloat(result.rows.count + 1) * 34 + 4, 310))
+                                .listRowInsets(EdgeInsets())
+                        }
                     }
                 }
                 .scrollContentBackground(.hidden)
@@ -94,18 +113,29 @@ struct DatabaseImportSheet: View {
             .background(CrabrixTheme.background.ignoresSafeArea())
             .navigationTitle("Import CSV")
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: separator, initial: true) { _, selected in
+                do {
+                    csv = try CSVTable.parse(text, delimiter: selected)
+                    failure = nil
+                } catch {
+                    csv = nil
+                    failure = error.localizedDescription
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Import") {
+                        guard let csv else { return }
+                        let table = target
                         Task {
                             isImporting = true
                             defer { isImporting = false }
-                            if let message = await onImport(target) { failure = message } else { dismiss() }
+                            if let message = await onImport(csv, table) { failure = message } else { dismiss() }
                         }
                     }
                     .bold()
-                    .disabled(target.isEmpty || isImporting)
+                    .disabled(csv == nil || target.isEmpty || isImporting)
                     .accessibilityIdentifier("import-confirm")
                 }
             }

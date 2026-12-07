@@ -162,13 +162,18 @@ final class DatabaseBrowserUITests: XCTestCase {
         let column = app.buttons.matching(NSPredicate(format: "label == %@", "author_id")).firstMatch
         XCTAssertTrue(column.waitForExistence(timeout: 10))
         column.tap()
+        app.buttons.matching(NSPredicate(format: "label == %@", "title")).firstMatch.tap()
+        let indexPreview = element("index-sql-preview")
+        for _ in 0..<3 where !indexPreview.exists { app.collectionViews.firstMatch.swipeUp() }
+        XCTAssertTrue(indexPreview.waitForExistence(timeout: 5))
+        XCTAssertTrue(indexPreview.label.contains("(\"author_id\", \"title\")"))
         app.buttons["index-create"].tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "idx_books_author_id")).firstMatch
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "idx_books_author_id_title")).firstMatch
             .waitForExistence(timeout: 10))
 
         app.buttons["SQL"].tap()
         app.buttons["database-explain"].tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "USING INDEX idx_books_author_id")).firstMatch
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "INDEX idx_books_author_id_title")).firstMatch
             .waitForExistence(timeout: 10))
         capture("15-plan-index")
 

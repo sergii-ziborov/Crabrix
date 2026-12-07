@@ -93,6 +93,19 @@ final class DatabaseSchemaToolsTests: XCTestCase {
         XCTAssertEqual(SQLiteColumnDefinition.defaultExpression("it's"), "'it''s'")
     }
 
+    func testDesignerKeepsExplicitNotNullOnTextPrimaryKey() throws {
+        let url = try database()
+        let definition = SQLiteTableDefinition(name: "people", columns: [
+            SQLiteColumnDefinition(name: "slug", type: "TEXT", primaryKey: true, notNull: true)
+        ])
+        try SQLiteBrowserConnection.with(url) { db in
+            try db.createTable(definition)
+            XCTAssertEqual(try db.run("SELECT \"notnull\" FROM pragma_table_info('people')").rows, [[.integer(1)]])
+            XCTAssertThrowsError(try db.run("INSERT INTO people VALUES (NULL)"))
+            _ = try db.run("INSERT INTO people VALUES ('ann')")
+        }
+    }
+
     // MARK: Schema changes
 
     func testRenamesAddsAndDropsColumnsTablesAndIndexes() throws {
@@ -102,6 +115,10 @@ final class DatabaseSchemaToolsTests: XCTestCase {
             try db.addColumn(SQLiteColumnDefinition(name: "done", type: "INTEGER", notNull: true, defaultValue: "0"), to: "tasks")
             XCTAssertThrowsError(try db.addColumn(SQLiteColumnDefinition(name: "k", type: "TEXT", unique: true), to: "tasks"))
             try db.renameColumn("title", in: "tasks", to: "name")
+            XCTAssertEqual(
+                SQLiteBrowserConnection.createIndexSQL(on: "tasks", columns: ["done", "name"], unique: false),
+                "CREATE INDEX \"idx_tasks_done_name\" ON \"tasks\" (\"done\", \"name\");"
+            )
             try db.createIndex(on: "tasks", columns: ["done", "name"], unique: false)
             XCTAssertEqual(try db.indexes(of: "tasks").map(\.columns), [["done", "name"]])
             try db.dropIndex("idx_tasks_done_name")
@@ -174,6 +191,22 @@ final class DatabaseSchemaToolsTests: XCTestCase {
         XCTAssertEqual((0..<4).map(typed.inferredType), ["INTEGER", "REAL", "TEXT", "TEXT"])
         XCTAssertEqual(CSVTable.tableName(fromFile: "My Tasks (2).csv"), "my_tasks_2")
         XCTAssertEqual(CSVTable.tableName(fromFile: "2024 sales.csv"), "t_2024_sales")
+    }
+
+    func testCSVDetectsSeparatorOutsideTheEntireQuotedHeader() throws {
+        let text = "\u{FEFF}\r\nkey;\"name, first, last, suffix\"\"\t\t\ncontinued\"\r\n1;Ann"
+        let csv = try CSVTable.parse(text)
+        XCTAssertEqual(csv.delimiter, ";")
+        XCTAssertEqual(csv.header, ["key", "name, first, last, suffix\"\t\t\ncontinued"])
+        XCTAssertEqual(csv.rows, [["1", "Ann"]])
+    }
+
+    func testCSVCanOverrideAnAmbiguousSeparator() throws {
+        let text = "name,department;team\nAnn,Research;Core"
+        XCTAssertEqual(try CSVTable.parse(text).delimiter, ",")
+        let csv = try CSVTable.parse(text, delimiter: ";")
+        XCTAssertEqual(csv.header, ["name,department", "team"])
+        XCTAssertEqual(csv.rows, [["Ann,Research", "Core"]])
     }
 
     func testImportCreatesATypedTableOrFillsAnExistingOneInOneTransaction() throws {

@@ -236,6 +236,23 @@ final class LearningLinkSnapshotTests: XCTestCase {
         XCTAssertNotEqual(try LearningLinkSnapshot.contentDigest(input), try LearningLinkSnapshot.contentDigest(changed))
     }
 
+    func testReviewSnapshotReportsFreshEvidenceSeparatelyFromLessonCompletion() throws {
+        var input = fixtureInput()
+        input.completed.insert("slices")
+        input.tutorPlan.assignments[0].intent = "review"
+        let pending = try XCTUnwrap(LearningLinkSnapshot.document(input).tutor.assigned.first)
+        XCTAssertFalse(pending.done)
+        XCTAssertNil(pending.reviewAttempt)
+
+        XCTAssertTrue(input.tutorPlan.recordPassedReview("slices", evidence: .quickCheck, startedAt: input.now,
+                                                         completedAt: input.now.addingTimeInterval(60)))
+        let done = try XCTUnwrap(LearningLinkSnapshot.document(input).tutor.assigned.first)
+        XCTAssertTrue(done.done)
+        XCTAssertEqual(done.reviewAttempt?.attemptId, input.tutorPlan.assignments[0].reviewAttempt?.id.uuidString)
+        XCTAssertEqual(done.reviewAttempt?.startedAt, "2026-11-24T10:00:00Z")
+        XCTAssertEqual(done.reviewAttempt?.result, "passed")
+    }
+
     func testLimitsTopicsRecentLessonsAndEntries() throws {
         var input = fixtureInput()
         input.mastery = Dictionary(uniqueKeysWithValues: (0..<45).map { index in
@@ -666,9 +683,18 @@ final class TutorPlanMergeTests: XCTestCase {
                        [.reviewRequested, .completed, .credited, .pending])
         XCTAssertEqual(plan.openAssignments(completed: completed, credited: credited).map(\.lessonId), ["d", "c"])
         XCTAssertEqual(plan.doneCount(completed: completed, credited: credited), 2)
-        XCTAssertFalse(plan.lessonCompleted("d", at: date("2026-11-24T09:00:00Z")), "a completion before the review was assigned")
-        XCTAssertTrue(plan.lessonCompleted("d", at: date("2026-11-26T09:00:00Z")))
+        let startedAt = date("2026-11-26T09:00:00Z")
+        let completedAt = date("2026-11-26T09:05:00Z")
+        XCTAssertFalse(plan.recordPassedReview("d", evidence: .quickCheck, startedAt: date("2026-11-24T09:00:00Z"),
+                                               completedAt: completedAt), "An attempt started before assignment does not count")
+        XCTAssertTrue(plan.recordPassedReview("d", evidence: .quickCheck, startedAt: startedAt, completedAt: completedAt))
         XCTAssertEqual(plan.openAssignments(completed: completed, credited: credited).map(\.lessonId), ["c"])
+        let attempt = try XCTUnwrap(plan.assignments.first?.reviewAttempt)
+        XCTAssertEqual(attempt.startedAt, startedAt)
+        XCTAssertEqual(attempt.completedAt, completedAt)
+        XCTAssertEqual(attempt.evidence, .quickCheck)
+        XCTAssertFalse(plan.recordPassedReview("d", evidence: .compilerRun, startedAt: startedAt, completedAt: completedAt))
+        XCTAssertEqual(plan.assignments.first?.reviewAttempt, attempt)
 
         let raw = #"{"format":"crabrix.tutor-message","schemaVersion":1,"kind":"assign","createdAt":"2026-11-25T10:00:00Z","lessons":[{"courseId":"basics","lessonId":"x","intent":"review"},{"courseId":"basics","lessonId":"y","intent":"bogus"}]}"#
         let catalog = LearningLinkCatalog(courses: [.init(id: "basics", title: "Basics", version: "1.0.0", lessonIDs: ["x", "y"])])

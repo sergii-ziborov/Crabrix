@@ -217,6 +217,18 @@ enum TutorMessageValidator {
 /// at most 20 assigned lessons (newest first) and the latest focus. Local only;
 /// the snapshot echoes it so the agent sees its own plan.
 struct TutorPlan: Codable, Equatable, Sendable {
+    struct ReviewAttempt: Codable, Equatable, Sendable {
+        enum Evidence: String, Codable, Sendable {
+            case quickCheck = "quick_check"
+            case compilerRun = "compiler_run"
+        }
+
+        let id: UUID
+        let startedAt: Date
+        let completedAt: Date
+        let evidence: Evidence
+    }
+
     struct Assignment: Codable, Equatable, Sendable, Identifiable {
         let courseId: String
         let lessonId: String
@@ -225,8 +237,9 @@ struct TutorPlan: Codable, Equatable, Sendable {
         let agent: String?
         /// `review` for a lesson the agent wants gone over again; nil for study.
         var intent: String? = nil
-        /// When a review assignment was done: the lesson completed after it was assigned.
+        /// When the review was completed. Older plans may have no attempt record.
         var reviewedAt: Date? = nil
+        var reviewAttempt: ReviewAttempt? = nil
 
         var id: String { lessonId }
         var isReview: Bool { intent == "review" }
@@ -334,18 +347,21 @@ struct TutorPlan: Codable, Equatable, Sendable {
         }.count
     }
 
-    /// A review assignment is done once its lesson is completed after it was assigned.
-    /// Returns true when something changed.
+    /// A review requires passing evidence from an attempt started after assignment.
     @discardableResult
-    mutating func lessonCompleted(_ lessonID: String, at date: Date = Date()) -> Bool {
-        var changed = false
-        for index in assignments.indices
-        where assignments[index].isReview && assignments[index].lessonId == lessonID
-            && assignments[index].reviewedAt == nil && assignments[index].assignedAt <= date {
-            assignments[index].reviewedAt = date
-            changed = true
-        }
-        return changed
+    mutating func recordPassedReview(
+        _ lessonID: String, evidence: ReviewAttempt.Evidence, startedAt: Date, completedAt: Date
+    ) -> Bool {
+        guard startedAt <= completedAt,
+              let index = assignments.firstIndex(where: {
+                  $0.isReview && $0.lessonId == lessonID && $0.reviewedAt == nil && $0.assignedAt <= startedAt
+              })
+        else { return false }
+        assignments[index].reviewAttempt = ReviewAttempt(
+            id: UUID(), startedAt: startedAt, completedAt: completedAt, evidence: evidence
+        )
+        assignments[index].reviewedAt = completedAt
+        return true
     }
 }
 

@@ -91,6 +91,14 @@ enum LearningLinkSnapshot {
     }
 
     struct Assigned: Encodable, Equatable {
+        struct ReviewAttempt: Encodable, Equatable {
+            let attemptId: String
+            let startedAt: String
+            let completedAt: String
+            let evidence: TutorPlan.ReviewAttempt.Evidence
+            var result = "passed"
+        }
+
         let courseId: String
         let lessonId: String
         let assignedAt: String
@@ -98,6 +106,7 @@ enum LearningLinkSnapshot {
         let reason: String?
         /// Only `review`; left out otherwise, so existing snapshots stay byte-identical.
         var intent: String? = nil
+        var reviewAttempt: ReviewAttempt? = nil
 
         func encode(to encoder: Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
@@ -107,8 +116,9 @@ enum LearningLinkSnapshot {
             try container.encode(done, forKey: .done)
             try container.encode(reason, forKey: .reason)
             if let intent { try container.encode(intent, forKey: .intent) }
+            try container.encodeIfPresent(reviewAttempt, forKey: .reviewAttempt)
         }
-        private enum CodingKeys: String, CodingKey { case courseId, lessonId, assignedAt, done, reason, intent }
+        private enum CodingKeys: String, CodingKey { case courseId, lessonId, assignedAt, done, reason, intent, reviewAttempt }
     }
 
     struct Tutor: Encodable, Equatable {
@@ -234,7 +244,13 @@ enum LearningLinkSnapshot {
                              assignedAt: AILearningState.rfc3339($0.assignedAt),
                              done: $0.isReview ? $0.reviewedAt != nil : input.completed.contains($0.lessonId),
                              reason: $0.reason.flatMap { TutorMessageValidator.plainText($0, limit: TutorMessageValidator.reasonLimit) },
-                             intent: $0.isReview ? "review" : nil)
+                             intent: $0.isReview ? "review" : nil,
+                             reviewAttempt: $0.reviewAttempt.map { attempt in
+                                 Assigned.ReviewAttempt(attemptId: attempt.id.uuidString,
+                                                        startedAt: AILearningState.rfc3339(attempt.startedAt),
+                                                        completedAt: AILearningState.rfc3339(attempt.completedAt),
+                                                        evidence: attempt.evidence)
+                             })
                 }
         )
 

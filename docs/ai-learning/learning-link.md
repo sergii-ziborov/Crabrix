@@ -73,7 +73,14 @@ JSON. Random nonce per message.
 - No answers, no code, no project names, no room links, no XP, no account data.
 - ≤ 256 KB. IDs match the Academy id pattern.
 - `tutor` echoes what the app accepted from the inbox, so the agent sees its own plan and whether
-  assigned lessons are now completed. `done` is true when the lesson is in `completed`; for an assignment with `"intent": "review"` (sent only for reviews) it is true once the lesson was completed after it was assigned. Since app 1.2.3 and crabrix 0.8.0 both sides derive one state per assignment: review → `completed` or `review_requested`; otherwise `completed` if in `completed`, `credited` if in `credited`, else `pending`. Credited and completed assignments are not open. A tutor message may set `lessons[].intent` to `review`; any other value means study.
+  assigned lessons are now completed. For study assignments, a lesson in `completed` sets `done`.
+  A review assignment stays in `review_requested` until a new quick check or validated
+  compiler run passes. The attempt must start on or after `assignedAt`. New
+  completed reviews include a `reviewAttempt` with `attemptId`, `startedAt`,
+  `completedAt`, `result: "passed"` and `evidence: "quick_check"` or `"compiler_run"`.
+  Older completed reviews can omit this field. Other assignments are `completed`
+  if in `completed`, `credited` if in `credited`, and `pending` otherwise.
+  A tutor message may set `lessons[].intent` to `review`, with other values treated as study.
 
 ## Inbox message plaintext (`crabrix.tutor-message` v1, written only by the MCP server for the agent)
 
