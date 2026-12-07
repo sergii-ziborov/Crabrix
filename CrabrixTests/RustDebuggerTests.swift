@@ -259,6 +259,28 @@ final class RustDebuggerTests: XCTestCase {
         XCTAssertTrue(normal.succeeded, normal.detail)
         XCTAssertEqual(normal.stdout, "total=6\n", "Debug imports must not contaminate normal Run or its cache")
     }
+    func testDebugCanPauseAfterAnInferredBorrowWouldOutliveItsLastUse() async throws {
+        let source = """
+        fn main() {
+            let mut items = vec!["crab", "rust"];
+            let first = items.first().unwrap();
+            println!("{first}");
+            items.push("compiler");
+        }
+        """
+        let recorder = StepRecorder()
+        let session = RustDebugSession(
+            breakpoints: [RustDebugBreakpoint(file: "main.rs", line: 4)],
+            pauseAtEntry: false, onPlan: { _ in }, onPause: recorder.receive
+        )
+        recorder.session = session
+        let value = await WasmRustCompiler().debug(source: source, session: session)
+        XCTAssertTrue(value.succeeded, value.detail + "\n" + value.stderr)
+        XCTAssertEqual(value.stdout, "crab\n")
+        XCTAssertEqual(recorder.snapshots.first?.site.line, 4)
+        XCTAssertEqual(recorder.snapshots.first?.reason, "breakpoint")
+    }
+
     func testStopReleasesAPausedActualGuest() async throws {
         let paused = expectation(description: "actual guest paused")
         let session = RustDebugSession(onPlan: { _ in }, onPause: { _ in paused.fulfill() })

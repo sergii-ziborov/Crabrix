@@ -90,7 +90,7 @@ struct RustDebuggerInspector: View {
                         }
                     }
                     Text("Breakpoints").font(.headline)
-                    Text("Tap a line number in the Rust editor to toggle a breakpoint. Debug compiles a separate source snapshot; original files and normal Run stay unchanged.").font(.caption).foregroundStyle(CrabrixTheme.muted)
+                    Text("Tap a line number to toggle a breakpoint. Run stops at the first breakpoint it reaches. Debug pauses at the first executable line.").font(.caption).foregroundStyle(CrabrixTheme.muted)
                     ForEach(model.debugBreakpoints.sorted { ($0.file, $0.line) < ($1.file, $1.line) }, id: \.self) { breakpoint in
                         Button { model.toggleDebugBreakpoint(file: breakpoint.file, line: breakpoint.line) } label: { HStack { Image(systemName: "circle.fill").foregroundStyle(CrabrixTheme.coral); Text("\(breakpoint.file):\(breakpoint.line)").font(.callout.monospaced()); Spacer(); Image(systemName: "xmark") } }.buttonStyle(.plain)
                     }

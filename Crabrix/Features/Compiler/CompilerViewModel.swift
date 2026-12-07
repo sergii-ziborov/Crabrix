@@ -270,6 +270,7 @@ final class CompilerViewModel: ObservableObject {
     private let typeScriptChecker = BrowserTypeScriptChecker()
     private var typeScriptCheckPending = false
     private var debugSessionID: UUID?
+    private enum DebugStart { case entry, breakpoint }
 
     func toggleDebugBreakpoint(file: String, line: Int) {
         guard line > 0 else { return }
@@ -281,7 +282,7 @@ final class CompilerViewModel: ObservableObject {
     func pauseDebug() { debugSession?.requestPause() }
     func debug() {
         guard compilerProjectSnapshot(from: projectSnapshot()).entryPath.hasSuffix(".rs") else { result = .failure(phase: .setup, detail: "Debug is available for Rust source projects. Browser projects use normal Run and their Web Preview console."); return }
-        startBuild(.running, debugging: true)
+        startBuild(.running, debugging: .entry)
     }
     private var packageProgressWasPresented = false
     private var packageTransferID: UUID?
@@ -943,7 +944,12 @@ final class CompilerViewModel: ObservableObject {
 
     func check() { startBuild(.checking) }
 
-    func run() { startBuild(.running) }
+    func run() {
+        let hasBreakpoint = entryFile.hasSuffix(".rs") && debugBreakpoints.contains {
+            $0.file.hasSuffix(".rs") && fileNames.contains($0.file)
+        }
+        startBuild(.running, debugging: hasBreakpoint ? .breakpoint : nil)
+    }
     func runFromTerminal(_ input: RustProgramInput) { startBuild(.running, programInput: input) }
     func build() { startBuild(.building) }
 
@@ -1056,22 +1062,12 @@ final class CompilerViewModel: ObservableObject {
 
     private func startBuild(_ mode: Activity, browserDirectory: String? = nil,
                             prepareBrowserPackages: Bool = false, frozenBrowserPackages: Bool = false,
-                            debugging: Bool = false, unitTestRequest: RustUnitTestRequest? = nil,
+                            debugging: DebugStart? = nil, unitTestRequest: RustUnitTestRequest? = nil,
                             programInput: RustProgramInput = .init()) {
         guard canStartBuild else { return }
         let startedAt = Date()
         do { try ProjectFilePolicy.validate(currentProject().files, entryFile: entryFile) }
         catch { result = .failure(phase: .setup, detail: error.localizedDescription); return }
-        if debugging {
-            debugActive = true; debugPause = nil; debugSites = []
-            let identity = UUID(); debugSessionID = identity
-            let session = RustDebugSession(breakpoints: debugBreakpoints, onPlan: { [weak self] sites in
-                Task { @MainActor [weak self] in guard let self, debugSessionID == identity else { return }; debugSites = sites }
-            }, onPause: { [weak self] snapshot in
-                Task { @MainActor [weak self] in guard let self, debugSessionID == identity else { return }; debugPause = snapshot }
-            })
-            debugSession = session
-        }
         resetDiagnosticAdvice()
         let preparationRevision = workspaceRevision
         activity = mode
@@ -1106,6 +1102,15 @@ final class CompilerViewModel: ObservableObject {
             catch { activity = .idle; result = .failure(phase: .setup, detail: error.localizedDescription); return }
             appendBuildStage("Run attaches the project database \(name)")
         }
+        if let debugging {
+            debugActive = true; debugPause = nil; debugSites = []
+            let identity = UUID(); debugSessionID = identity
+            debugSession = RustDebugSession(breakpoints: debugBreakpoints, pauseAtEntry: debugging == .entry, onPlan: { [weak self] sites in
+                Task { @MainActor [weak self] in guard let self, debugSessionID == identity else { return }; debugSites = sites }
+            }, onPause: { [weak self] snapshot in
+                Task { @MainActor [weak self] in guard let self, debugSessionID == identity else { return }; debugPause = snapshot }
+            })
+        }
         let lockfileSource = project.entryPath == "Cargo.lock"
             ? project.main
             : project.supporting["Cargo.lock"]
@@ -1126,9 +1131,9 @@ final class CompilerViewModel: ObservableObject {
                 guard !Task.isCancelled, activeCompilationID == compilationID, isCurrent(preparationRevision) else {
                     discardCompilationIfActive(compilationID); return
                 }
-                let operation: ProjectVerifiedOperation = debugging ? .debug : mode == .checking ? .check : mode == .building ? .build : .run
+                let operation: ProjectVerifiedOperation = debugging != nil ? .debug : mode == .checking ? .check : mode == .building ? .build : .run
                 if let reason = inspection.blockingReason(for: operation) {
-                    finish(.failure(phase: .setup, detail: reason), revision: preparationRevision, isDebugExecution: debugging)
+                    finish(.failure(phase: .setup, detail: reason), revision: preparationRevision, isDebugExecution: debugging != nil)
                     return
                 }
             }
@@ -1400,7 +1405,7 @@ final class CompilerViewModel: ObservableObject {
                 value = value.replacingStdout(revealed.stdout)
                 harnessCompleted = revealed.completed
             }
-            finish(value, revision: revision, recordsLearningEvidence: mode != .testing, isDebugExecution: debugging,
+            finish(value, revision: revision, recordsLearningEvidence: mode != .testing, isDebugExecution: debugging != nil,
                    harnessCompleted: harnessCompleted, startedAt: startedAt)
             if mode == .running, plan.isEmpty, resourceFiles.isEmpty {
                 var sharedFiles = compilerProject.supporting; sharedFiles[compilerProject.entryPath] = compilerProject.main
@@ -2515,6 +2520,7 @@ final class CompilerViewModel: ObservableObject {
         resetDiagnosticAdvice()
         flushPendingAutosave()
         suppressAutosave = true
+        if projectID != id { debugBreakpoints.removeAll() }
         projectID = id
         projectResourceDigest = resourceTreeHash
         gitState = nil; gitAvailable = false; gitHistory = []; gitBranches = []

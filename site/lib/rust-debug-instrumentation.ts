@@ -32,7 +32,7 @@ function resourceLiteral(value: string): string | undefined {
   return result;
 }
 
-export function instrumentRust(files: Record<string, string>, entryFile: string, excludedRustFiles: string[] = []): DebugPlan {
+export function instrumentRust(files: Record<string, string>, entryFile: string, excludedRustFiles: string[] = [], captureLocals = true): DebugPlan {
   const paths = Object.keys(files).filter(path => path.endsWith(".rs") && !excludedRustFiles.includes(path)).sort();
   if (!paths.includes(entryFile) || paths.length > 256 || paths.reduce((n, p) => n + files[p].length, 0) > 4 * 1024 * 1024) throw new Error("Debug supports an editable Rust entry and up to 256 source files / 4 MiB.");
   const sites: DebugSite[] = [], output = { ...files };
@@ -283,10 +283,15 @@ export function instrumentRust(files: Record<string, string>, entryFile: string,
         }
         return false;
       };
+      const borrows = (node: SyntaxNode | undefined): boolean =>
+        !!node && (node.name === "ReferenceExpression" ||
+          node.name === "ParenthesizedExpression" && children(node).some(borrows));
       const checkpoint = (offset: number, scope: Environment) => {
         const id = site(offset, name, functionID, "statement");
         const sink = `${helperName}_sink`;
-        const variables = [...scope].filter(([variable, enabled]) => enabled && !unavailable.has(variable) && (enabled !== "owned" || !ownershipUses.has(variable) && offset < (opaqueAfter.get(variable) ?? Infinity))).slice(-32).map(([variable]) => `(${JSON.stringify(variable)}, crate::${helperName}::preview(&${variable}, |${sink}| {use crate::${helperName}::Inspect as _; (&crate::${helperName}::Probe(&${variable})).inspect(${sink},0);}), ::std::any::type_name_of_val(&${variable}))`).join(",");
+        const variables = captureLocals
+          ? [...scope].filter(([variable, enabled]) => enabled && !unavailable.has(variable) && (enabled !== "owned" || !ownershipUses.has(variable) && offset < (opaqueAfter.get(variable) ?? Infinity))).slice(-32).map(([variable]) => `(${JSON.stringify(variable)}, crate::${helperName}::preview(&${variable}, |${sink}| {use crate::${helperName}::Inspect as _; (&crate::${helperName}::Probe(&${variable})).inspect(${sink},0);}), ::std::any::type_name_of_val(&${variable}))`).join(",")
+          : "";
         add(offset, `crate::${helperName}::point(${id}, &[${variables}]);`);
       };
       const descend = (node: SyntaxNode, scope: Environment) => {
@@ -315,7 +320,12 @@ export function instrumentRust(files: Record<string, string>, entryFile: string,
             const bindings: string[] = []; walk(statement, n => { if (n.name === "BoundIdentifier") bindings.push(text(n)); if (n.name === "Block" || n.name === "ClosureExpression") return false; });
             const pieces = children(statement), equal = pieces.findIndex(n => n.name === "=");
             const binding = statement.getChild("BoundIdentifier"), type = statement.getChild("TypeIdentifier");
-            const enabled = equal >= 0 && !!binding && bindings.length === 1 && !unavailable.has(text(binding)) ? (type ? primitiveType(text(type)) : safe(pieces[equal + 1], scope)) ? true : "owned" : false;
+            const initializer = pieces[equal + 1];
+            // A preview after the last source use can keep a Rust borrow alive
+            // and prevent a later mutation of its owner.
+            const inspectable = equal >= 0 && !!binding && bindings.length === 1 &&
+              !unavailable.has(text(binding)) && !statement.getChild("ReferenceType") && !borrows(initializer);
+            const enabled = inspectable ? (type ? primitiveType(text(type)) : safe(initializer, scope)) ? true : "owned" : false;
             for (const variable of bindings) scope.set(variable, variable === (binding ? text(binding) : "") ? enabled : false);
           }
         }

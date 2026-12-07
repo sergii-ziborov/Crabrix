@@ -273,6 +273,24 @@ final class RustDebuggerUITests: XCTestCase {
         editor.typeText("focus_proof")
         XCTAssertTrue((editor.value as? String ?? "").contains("focus_proof"))
     }
+    func testRunStopsAtBreakpointInBorrowingExample() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--crabrix-auto-debug-borrow-fixture", "-crabrix.appearance", "dark"]
+        app.launch()
+        let add = app.buttons["Add breakpoint at line 4"]
+        XCTAssertTrue(add.waitForExistence(timeout: 60))
+        add.tap()
+
+        app.buttons["build-dock-problems"].tap()
+        app.buttons["Run project"].tap()
+        try waitLine(4, in: app, timeout: 120)
+        XCTAssertTrue(app.staticTexts["debugger-location"].label.hasPrefix("Breakpoint"))
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.staticTexts["STDOUT"].waitForExistence(timeout: 45))
+        let printed = app.staticTexts.matching(NSPredicate(format: "label == %@ OR label == %@", "crab", "crab\n"))
+        XCTAssertTrue(printed.firstMatch.waitForExistence(timeout: 10))
+    }
+
     func testDebuggerControlsSourceAndSharingOnNativeDevice() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--crabrix-auto-debug-fixture", "-crabrix.appearance", UIDevice.current.userInterfaceIdiom == .pad ? "cyberpunk" : "dark"]

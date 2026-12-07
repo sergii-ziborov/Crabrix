@@ -262,13 +262,36 @@ final class WasmRustCompiler: @unchecked Sendable {
                 guard checked.succeeded else { continuation.resume(returning: checked); return }
                 guard !session.isStopped, cancellation?.isCancelled != true else { continuation.resume(returning: .failure(phase: .setup, detail: "Debug stopped before execution.")); return }
                 do {
+                    func executeSnapshot(captureLocals: Bool) throws -> CompilationResult {
+                        var files = supportingFiles
+                        files[sourcePath] = source
+                        let instrumented = try RustDebugInstrumenter.instrument(
+                            files: files, entryFile: sourcePath, bundle: bundle, captureLocals: captureLocals
+                        )
+                        session.prepare(instrumented)
+                        files.merge(instrumented.files) { _, debug in debug }
+                        let main = files.removeValue(forKey: sourcePath)!
+                        return execute(action: .run, source: main, sourcePath: sourcePath, supportingFiles: files,
+                            resourceFiles: resourceFiles, edition: edition, plan: plan, input: input,
+                            cancellation: cancellation, onDependencyProgress: onDependencyProgress, onStage: onStage,
+                            debugSession: session)
+                    }
                     onStage?("Preparing separate local Debug snapshot")
-                    var files = supportingFiles; files[sourcePath] = source
-                    let instrumented = try RustDebugInstrumenter.instrument(files: files, entryFile: sourcePath, bundle: bundle)
-                    session.prepare(instrumented)
-                    files.merge(instrumented.files) { _, debug in debug }
-                    let main = files.removeValue(forKey: sourcePath)!
-                    continuation.resume(returning: execute(action: .run, source: main, sourcePath: sourcePath, supportingFiles: files, resourceFiles: resourceFiles, edition: edition, plan: plan, input: input, cancellation: cancellation, onDependencyProgress: onDependencyProgress, onStage: onStage, debugSession: session))
+                    let result = try executeSnapshot(captureLocals: true)
+                    let borrowErrors: Set<String> = [
+                        "E0381", "E0382", "E0499", "E0500", "E0501", "E0502", "E0503",
+                        "E0505", "E0506", "E0597", "E0716"
+                    ]
+                    // The clean source already passed Check. Retry compilation
+                    // without previews if a generated read changed ownership.
+                    if !result.succeeded, result.phase == .compile,
+                       !session.isStopped, cancellation?.isCancelled != true,
+                       result.diagnostics.contains(where: { $0.level == "error" && borrowErrors.contains($0.code ?? "") }) {
+                        onStage?("Retrying Debug with checkpoints and no local value previews")
+                        continuation.resume(returning: try executeSnapshot(captureLocals: false))
+                    } else {
+                        continuation.resume(returning: result)
+                    }
                 } catch { continuation.resume(returning: .failure(phase: .setup, detail: error.localizedDescription)) }
             }
         }

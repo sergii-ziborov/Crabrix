@@ -21,11 +21,13 @@ struct RustDebugFailure: LocalizedError { let message: String; var errorDescript
 enum RustDebugInstrumenter {
     /// Runs only the signed app's fixed Rust parser/transformer, on the compiler
     /// queue. Project text is data; no source is evaluated as JavaScript.
-    static func instrument(files: [String: String], entryFile: String, bundle: Bundle = .main) throws -> RustDebugPlan {
+    static func instrument(files: [String: String], entryFile: String, bundle: Bundle = .main, captureLocals: Bool = true) throws -> RustDebugPlan {
         guard let url = bundle.url(forResource: "RustDebugCompiler", withExtension: "js"), let context = JSContext() else { throw RustDebugFailure(message: "The bundled Debug compiler is unavailable.") }
         let buildScript = files["Cargo.toml"].flatMap { try? CratePackageManifest.parse($0) }?.buildScriptPath
         let excluded = files.keys.filter { $0 == buildScript || ($0 as NSString).lastPathComponent == "build.rs" }
-        let input = try JSONSerialization.data(withJSONObject: ["files": files, "entryFile": entryFile, "excludedRustFiles": excluded])
+        let input = try JSONSerialization.data(withJSONObject: [
+            "files": files, "entryFile": entryFile, "excludedRustFiles": excluded, "captureLocals": captureLocals
+        ])
         guard input.count <= 24 * 1024 * 1024 else { throw RustDebugFailure(message: "Debug source exceeds its preparation limit.") }
         context.evaluateScript(try String(contentsOf: url, encoding: .utf8))
         guard context.exception == nil,
@@ -48,7 +50,7 @@ final class RustDebugSession: @unchecked Sendable {
     private var frames: [RustDebugFrame] = []
     private var breakpoints: Set<RustDebugBreakpoint>
     private var boundBreakpoints: Set<RustDebugBreakpoint> = []
-    private var mode: Command = .into
+    private var mode: Command
     private var targetDepth = 0
     private var stoppedOnce = false
     private var stopped = false
@@ -59,8 +61,9 @@ final class RustDebugSession: @unchecked Sendable {
     private let onPlan: @Sendable ([RustDebugSite]) -> Void
     private let onPause: @Sendable (RustDebugPause) -> Void
 
-    init(breakpoints: Set<RustDebugBreakpoint> = [], onPlan: @escaping @Sendable ([RustDebugSite]) -> Void, onPause: @escaping @Sendable (RustDebugPause) -> Void) {
+    init(breakpoints: Set<RustDebugBreakpoint> = [], pauseAtEntry: Bool = true, onPlan: @escaping @Sendable ([RustDebugSite]) -> Void, onPause: @escaping @Sendable (RustDebugPause) -> Void) {
         self.breakpoints = breakpoints; self.onPlan = onPlan; self.onPause = onPause
+        mode = pauseAtEntry ? .into : .continue
     }
     func prepare(_ plan: RustDebugPlan) {
         condition.lock(); sites = Dictionary(uniqueKeysWithValues: plan.sites.map { ($0.id, $0) }); bindBreakpoints(); condition.unlock()
