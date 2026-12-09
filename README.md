@@ -7,13 +7,30 @@
 ## Screenshots
 
 <p>
+  <img src="docs/screenshots/2026-12-09/iphone-cards-decks.png" width="190" alt="Cards tab with the Review lessons, Rust syntax and Interview basics decks">
+  <img src="docs/screenshots/2026-12-09/iphone-cards-syntax.png" width="190" alt="Rust syntax flashcard answer showing let mut with code">
   <img src="docs/screenshots/2026-12-03/iphone-editor.png" width="190" alt="Local Rust editor with Check, Run, Problems, Output and Terminal">
-  <img src="docs/screenshots/2026-12-03/iphone-sqlite-lesson.png" width="190" alt="Academy lesson on using a project SQLite database from Rust and the terminal">
   <img src="docs/screenshots/2026-12-03/iphone-sqlite-diagram.png" width="190" alt="SQLite browser diagram showing the foreign key from books to authors">
-  <img src="docs/screenshots/2026-12-03/iphone-sqlite-query-plan.png" width="190" alt="SQLite Explain showing an index search with no full table scan">
 </p>
 
-Captured on an iPhone simulator from the current source. The SQLite screenshots use the test database from the database browser UI suite. [iPad and Duo screenshots](https://crabrix.com/guide/#devices).
+Captured on an iPhone simulator from the current source. The Cards screenshots come from the Flashcards UI test on a fresh install; the SQLite screenshot uses the test database from the database browser UI suite. [iPad and Duo screenshots](https://crabrix.com/guide/#devices).
+
+## Crabrix 1.2.5: Cards tab — 9 December 2026
+
+- **Cards, next to Learn.** Flashcards have their own tab (on iPad, in the top tab bar). It opens on three decks:
+  - **Review lessons:** questions from completed and credited lessons, with spaced review, as before.
+  - **Rust syntax:** 50 cards on how to write variables, strings, collections, functions, control flow, `match`, structs, enums, borrowing, errors, traits, generics, closures, iterators and modules. Every answer shows code, and every snippet compiles with rustc 1.99.
+  - **Interview basics:** 37 short first-round questions, from ownership and borrowing to smart pointers and async.
+  - The two new decks are built into the app, so they work before any course is downloaded. New cards come in order, simplest first.
+- **Faster cards.** Tap the card to flip it. A grade or a swipe sends the card away and the next one springs in; there is no separate Next step. The card follows your finger with an EASY or DON’T KNOW stamp, the next cards wait underneath, and flips and grades give haptic feedback. A card you didn’t know returns once later in the same session.
+- **Same history.** The new decks use the existing review database. Lesson cards keep their revisions, so saved schedules are unchanged.
+- Checked by `FlashcardStarterDeckTests` and the `FlashcardsUITests` UI tests on iPhone and iPad (iOS 27.2).
+
+## Crabrix 1.2.4 — 8 December 2026
+
+- **SQLite tools:** the table designer keeps NOT NULL on text primary keys, compound indexes keep the column order from the SQL preview, and CSV import detects separators outside quotes and lets you choose one.
+- **Debugger:** Run stops at Rust breakpoints. Debug no longer reports a false borrow error when an inspected reference is no longer used before its owner changes.
+- **Learn with AI:** a tutor-assigned review closes only after a new successful quick check or validated run.
 
 ## Crabrix 1.2.3: SQLite browser, checked labs, one catalog — 3 December 2026
 
@@ -268,7 +285,7 @@ signed course updates.
 
 Open **Learn**, choose a course to download, and read it offline. New signed lessons appear with an **Update** button on each installed course and an **Update all** action; pull down or use the refresh button to check again. Open a lesson starter as an editable project. In the project workspace, use **Check** to see compiler diagnostics, then **Run** to execute the program. The three-dot button opens project settings, save, and share. Code, Problems, Output, and Terminal switch from the bottom of the editor; hints appear in Output for lesson projects. A project is a durable copy: editing or deleting course material does not edit that project.
 
-**Projects** opens a short entry screen. **My Projects** opens the project manager; GitHub and Files imports live under **New Project**. The editor stays inside Projects, with Projects, Learn, and Settings available while editing or reading lessons. On iPhone, these primary tabs remain at the bottom. In Duo laptop posture, the workspace header shows the project name and in-file search, while Code, Problems, Output, and Terminal sit above the keyboard. The keyboard controls stay beside the code tabs, and the editor shortcuts stay directly above the keyboard. Build and dependency setup failures appear in **Problems**, including failures without a source location. **Output** contains the program’s text or visual result without a duplicate Run button. The strip above the ordinary editor identifies the current project. Arrange Code uses native drag handles in a fitted layout without a nested scrolling list. The workspace opens on **Code** and returns to Code when you select another file. Each folder's add menu creates nested Rust files, text files, or module folders. Project dependencies stay with that project. Settings offer Auto, Light, Dark, Amber Circuit and Cyberpunk, plus optional Face ID or device-passcode app protection. Amber Circuit retains the gold palette; the new Cyberpunk uses midnight blue, burgundy, red and cyan. The compact picker adapts to iPhone, iPad and larger text. [Theme previews and contrast verification](docs/appearance/2026-10-26/README.md) show the app’s theme picker and components. Rating and achievements are earned locally and are available from a lesson header. Profile offers an **off-by-default Game Center** switch for Apple's global rating leaderboard and all 37 achievement ladders (plus ten earlier individual milestones); turning it off keeps all local progress. Health and Energy are no longer part of learning or practice.
+**Projects** opens a short entry screen. **My Projects** opens the project manager; GitHub and Files imports live under **New Project**. The editor stays inside Projects, with Projects, Learn, Cards and Settings available while editing or reading lessons. On iPhone, these primary tabs remain at the bottom. In Duo laptop posture, the workspace header shows the project name and in-file search, while Code, Problems, Output, and Terminal sit above the keyboard. The keyboard controls stay beside the code tabs, and the editor shortcuts stay directly above the keyboard. Build and dependency setup failures appear in **Problems**, including failures without a source location. **Output** contains the program’s text or visual result without a duplicate Run button. The strip above the ordinary editor identifies the current project. Arrange Code uses native drag handles in a fitted layout without a nested scrolling list. The workspace opens on **Code** and returns to Code when you select another file. Each folder's add menu creates nested Rust files, text files, or module folders. Project dependencies stay with that project. Settings offer Auto, Light, Dark, Amber Circuit and Cyberpunk, plus optional Face ID or device-passcode app protection. Amber Circuit retains the gold palette; the new Cyberpunk uses midnight blue, burgundy, red and cyan. The compact picker adapts to iPhone, iPad and larger text. [Theme previews and contrast verification](docs/appearance/2026-10-26/README.md) show the app’s theme picker and components. Rating and achievements are earned locally and are available from a lesson header. Profile offers an **off-by-default Game Center** switch for Apple's global rating leaderboard and all 37 achievement ladders (plus ten earlier individual milestones); turning it off keeps all local progress. Health and Energy are no longer part of learning or practice.
 
 Project settings use **Save** at the top to persist changes and close the sheet, with a neutral X on the right to close it. The repeated save button below the fields is removed. Project names are unique across My Projects: repeated creations, imports and renames receive a numeric suffix. Existing duplicate names are repaired while retaining project IDs, source files, metadata and build history.
 

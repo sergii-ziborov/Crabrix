@@ -1,5 +1,19 @@
 # Changelog
 
+## 9 December — 1.2.5: Cards tab
+
+- **Cards tab** next to Learn, opening on three decks: Review lessons, Rust syntax (50 cards) and Interview basics (37 questions). The new decks are built in and work without a downloaded course.
+- **Flashcards interaction:** tap to flip; grades and swipes send the card away and bring the next one straight in; card stack, swipe stamps and haptics; a Don’t know card returns once in the same session; × ends a session early.
+- `Flashcard.answerCode` is hashed only when present, so lesson card revisions and schedules are unchanged.
+- Tests: `FlashcardStarterDeckTests`, `FlashcardsUITests`. Every syntax snippet compiles with rustc 1.99.
+
+## 8 December — 1.2.4: SQLite fixes, Run at breakpoints
+
+- SQLite: NOT NULL on text primary keys, compound index column order, CSV separator detection and choice.
+- Run stops at Rust breakpoints; Debug keeps borrow lifetimes when previewing locals.
+- Assigned reviews in Learn with AI need fresh evidence.
+- Build 152 was rejected by an automated launch check that could not be reproduced; the same commit rebuilt with Xcode 27.1 RC (build 153) was approved.
+
 ## 3 December — 1.2.3: SQLite browser, checked Cargo labs, one catalog
 
 - **SQLite browser**
