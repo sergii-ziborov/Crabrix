@@ -1,5 +1,26 @@
 # Crabrix website deployment
 
+## Cards tab in the guide and home page — 9 December 2026
+
+Production serves `localhost/crabrix-web-site:cards-20261209`
+(`sha256:721e4e5e10b3d23f920079ff1bf89fc5a4ea04e79c2f4b9a865644eabcd7d8fe`), built from
+commit `42f4e3b`. It also carries the Playground debugger change from `132c39c`.
+The SSH release overlays the compiled Next.js output, the root HTML pages and three
+new screenshots on `blog-dates-20261203`, which keeps its Linux `node_modules` and
+content. Site dependencies are unchanged since that image.
+
+A candidate on loopback 3213, with an empty data folder and throwaway caches, matched
+production on every checked route before cutover. The accounts backup service ran
+successfully first. The replacement keeps the production mounts, loopback port 3212,
+read-only root, user 1000 and resource limits. Rollback is retained in
+`crabrix-web-site-before-cards-20261209`. Public HTTPS checks passed for home, Guide,
+Learn, Blog, Playground, Support, login, `/ai/`, `/learn/with-ai/`, the Academy status
+endpoint, the sitemap (Guide lastmod 2026-12-09) and the new screenshots.
+
+The Hostwatch managed build is still blocked by the node's 10 GiB disk floor
+(9.23 GB free, 27 MB reclaimable). Include `f7df040`, `126d931`, `aec888a`, `132c39c`
+and `42f4e3b` in the next managed build.
+
 ## Blog publication dates — 3 December 2026
 
 Production serves `localhost/crabrix-web-site:blog-dates-20261203`
