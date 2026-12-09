@@ -15,11 +15,14 @@ struct Flashcard: Identifiable, Equatable, Sendable {
     let prompt: String
     let answer: String
     let code: String?
+    /// Code shown with the answer. Starter-deck syntax cards answer with code.
+    let answerCode: String?
 
     let revision: String
 
     init(id: String, courseID: String, courseTitle: String, lessonID: String,
-         lessonTitle: String, kind: Kind, prompt: String, answer: String, code: String?) {
+         lessonTitle: String, kind: Kind, prompt: String, answer: String, code: String?,
+         answerCode: String? = nil) {
         self.id = id
         self.courseID = courseID
         self.courseTitle = courseTitle
@@ -29,7 +32,10 @@ struct Flashcard: Identifiable, Equatable, Sendable {
         self.prompt = prompt
         self.answer = answer
         self.code = code
-        let bytes = (try? JSONEncoder().encode([prompt, answer, code ?? ""])) ?? Data()
+        self.answerCode = answerCode
+        // Lesson cards keep their existing revision, so saved schedules stay valid.
+        let parts = answerCode.map { [prompt, answer, code ?? "", $0] } ?? [prompt, answer, code ?? ""]
+        let bytes = (try? JSONEncoder().encode(parts)) ?? Data()
         revision = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
     }
 }

@@ -1,0 +1,5 @@
+Flashcards have their own Cards tab, next to Learn.
+
+Choose a deck when you open it: review ideas from your completed lessons, learn Rust syntax with 50 short cards, or practise 37 common interview questions. The syntax and interview decks work before you download a course.
+
+Tap a card to flip it. Swipe right if it was easy or left if you didn’t know, and the next card comes in straight away. Cards you didn’t know come back once later in the same session.

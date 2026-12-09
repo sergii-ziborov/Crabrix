@@ -1,0 +1,8 @@
+Crabrix is a Rust programming and learning environment. No account or sign-in is needed.
+
+This version adds a Cards tab next to Learn:
+1. Tap Cards in the tab bar.
+2. Choose Rust syntax or Interview basics. Both decks are built in and work without downloading a course.
+3. Tap the card to flip it. Swipe right for Easy or left for Don’t know, or use the three buttons. The next card appears immediately; the x button ends the session and shows a summary.
+
+Review lessons uses questions from lessons you have completed in Learn, so it is locked on a fresh install.

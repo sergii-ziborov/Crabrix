@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 private enum CrabrixDestination: Hashable {
     case projects
     case learn
+    case cards
     case settings
 
     /// Lets a launch argument open a tab directly, which is how the README and
@@ -20,6 +21,7 @@ private enum CrabrixDestination: Hashable {
         case "projects": return .projects
         case "build": return .projects
         case "learn": return .learn
+        case "cards": return .cards
         case "settings": return .settings
         default: return nil
         }
@@ -352,6 +354,12 @@ struct ContentView: View {
             )
             .tabItem { Label("Learn", systemImage: "graduationcap.fill") }
             .tag(CrabrixDestination.learn)
+
+            FlashcardsTab(completedLessonIDs: LessonCredits.learned(
+                completed: model.completedLessonIDs, credited: model.creditedLessonIDs
+            ))
+            .tabItem { Label("Cards", systemImage: "rectangle.stack.fill") }
+            .tag(CrabrixDestination.cards)
 
             SettingsView(
                 toolchain: model.toolchain

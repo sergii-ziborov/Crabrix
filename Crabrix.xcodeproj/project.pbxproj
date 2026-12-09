@@ -73,6 +73,7 @@
 		2809741AED98E746A8E8F83C /* LearningCloudBackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83EFF9A45C3D21C1132BADCD /* LearningCloudBackupTests.swift */; };
 		28454FB656318E0D5B9E3C3F /* CourseCatalogClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C621B6A608B74B2DCB8B6A0F /* CourseCatalogClient.swift */; };
 		29761F9954C534BC77785512 /* PlaygroundRuntimeProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1FBC1B0C3523B22A157BB9E /* PlaygroundRuntimeProtocol.swift */; };
+		29AC99A4B4C1BF1A42869875 /* FlashcardStarterDeckTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42450BBD3B8EC2B3CA991D6E /* FlashcardStarterDeckTests.swift */; };
 		2A129C11FCE30742F1CD2CE4 /* AlgorithmCourseData.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEE8D71E8F886A79DC5EF3FD /* AlgorithmCourseData.swift */; };
 		2AEE951350A08279CB646E51 /* WABT-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 2F90B2D7CF47286F181B33B6 /* WABT-LICENSE.txt */; };
 		2B4BE9C0F4102CCB8142F774 /* swift-system-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = E4B798EE784275F9C194D9B5 /* swift-system-LICENSE.txt */; };
@@ -131,6 +132,7 @@
 		48F4658BA262324E7B476879 /* BrowserProjectBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9F5F29ED903DD6057CADC06 /* BrowserProjectBuilderTests.swift */; };
 		496103BB6AAEBCD5D49F0625 /* BundledLicenseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8034113D3EF6270CBF8F84 /* BundledLicenseTests.swift */; };
 		49635034EEB251A812D6B7B0 /* PlaygroundRuntimeCryptography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16FD9770BBA725F5B0B52B11 /* PlaygroundRuntimeCryptography.swift */; };
+		4A11AC91329C7C8AC1D4DA6F /* FlashcardsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECA53D3CA649424CC7EDA7AA /* FlashcardsUITests.swift */; };
 		4A293E482B338DF5756C828C /* ProjectAuthoringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95560270A1A9BA1DCE96A9AB /* ProjectAuthoringTests.swift */; };
 		4AEBE02C51FC37BE241D16C9 /* CrabrixTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3FE59D76CC8EBC1BF4A988 /* CrabrixTheme.swift */; };
 		4B1D2BE75AA5AEABC18AF113 /* LearnLibrarySwipeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92509975E0A6F8E0AEB9E86F /* LearnLibrarySwipeUITests.swift */; };
@@ -347,6 +349,7 @@
 		D20492B36080AEDD1B45CF7A /* AppearanceRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A766BDDD55FB6BEBD30B38 /* AppearanceRenderingTests.swift */; };
 		D244136DFB4BDBC64690F600 /* ProjectTerminalSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44ABFA97B5DA7FD2FADA63C6 /* ProjectTerminalSessionTests.swift */; };
 		D2E27BC3543129F87530E89B /* DatabaseBrowserModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC159500B3E04E163777CB55 /* DatabaseBrowserModel.swift */; };
+		D3141F4B07751D903B942EEC /* HorizontalSwipeGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9B6F3E7479842F651D9B8F6 /* HorizontalSwipeGesture.swift */; };
 		D332759C9A40ED02EFCFF621 /* babel-standalone-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7B3F13A7DE7204F3C4BE384B /* babel-standalone-LICENSE.txt */; };
 		D49C98DD06AD42D9BD560349 /* CrabrixProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = C17305CBAACACB768E537F24 /* CrabrixProgress.swift */; };
 		D4D661BD52CBBCEA2290672F /* RustToolsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ACD874BCD4D6C936B47D0CF /* RustToolsTests.swift */; };
@@ -385,6 +388,7 @@
 		EB81AD60B278FAA2FEF472B9 /* CargoResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 970CA0FF8CF731730722B227 /* CargoResolver.swift */; };
 		EBD62547FBE19AA474A2AA89 /* DatabaseBrowserUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6843A9ADE3412ACF7473854D /* DatabaseBrowserUITests.swift */; };
 		ED1B7ECE4EA6C8519B9A2BE4 /* WasmProceduralMacroTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B7DEC5BEFC801A5493DF69D /* WasmProceduralMacroTests.swift */; };
+		EDBE4CDD5A7BBCB72E262B12 /* FlashcardStarterDecks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A28B4345692ABE2532E3115 /* FlashcardStarterDecks.swift */; };
 		EDD602BB2F5547C82174AD00 /* AppToolchainReleaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24851507366B69E1C89A070E /* AppToolchainReleaseTests.swift */; };
 		EF101C40AFF5C8D91F8EA769 /* CourseBootstrapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CFF7795F63D1B35CF6A62BE /* CourseBootstrapTests.swift */; };
 		EF6E4F4D78896221058AF10E /* ProjectTemplateRunUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06614134DD568BF158434078 /* ProjectTemplateRunUITests.swift */; };
@@ -545,6 +549,7 @@
 		411CD428BCB9D2FFD2D84A13 /* DatabaseImportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseImportSheet.swift; sourceTree = "<group>"; };
 		41A5B9EA24490E8E2ADABA38 /* CratesIOClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CratesIOClient.swift; sourceTree = "<group>"; };
 		421B0B354AC6593A4245C63D /* OfflineWebPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineWebPreview.swift; sourceTree = "<group>"; };
+		42450BBD3B8EC2B3CA991D6E /* FlashcardStarterDeckTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashcardStarterDeckTests.swift; sourceTree = "<group>"; };
 		42FDF389242383BD6EFFA464 /* PackageTransferProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageTransferProgress.swift; sourceTree = "<group>"; };
 		43399378DEFA3EFDB3368AF9 /* CourseRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseRepository.swift; sourceTree = "<group>"; };
 		43BC9814A5A0BBC245A4BFB6 /* CargoPackagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CargoPackagesView.swift; sourceTree = "<group>"; };
@@ -650,6 +655,7 @@
 		8832CBE2C15F09166CBB610F /* WasmSandboxPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WasmSandboxPolicyTests.swift; sourceTree = "<group>"; };
 		89EA67014F3DD1B2E42E0EDE /* ThirdPartyNotices.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ThirdPartyNotices.md; sourceTree = "<group>"; };
 		8A10BB944AD234E897548A76 /* CrateSourceBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrateSourceBrowser.swift; sourceTree = "<group>"; };
+		8A28B4345692ABE2532E3115 /* FlashcardStarterDecks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashcardStarterDecks.swift; sourceTree = "<group>"; };
 		8B3152771D24F948282C1C69 /* RustSemanticUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustSemanticUITests.swift; sourceTree = "<group>"; };
 		8B61E3671EFD881E08389F5E /* PracticeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeSheet.swift; sourceTree = "<group>"; };
 		8BA8750BF5000C8E1AB3AB63 /* AchievementCelebrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementCelebrationView.swift; sourceTree = "<group>"; };
@@ -791,6 +797,7 @@
 		D750FF719EB5B0AC11A7ECBF /* CargoManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CargoManifestTests.swift; sourceTree = "<group>"; };
 		D78CFC64D85AAA456A17738E /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		D86B3295B1D8B4BDDC2FCD75 /* ProjectDatabaseDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectDatabaseDirectory.swift; sourceTree = "<group>"; };
+		D9B6F3E7479842F651D9B8F6 /* HorizontalSwipeGesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorizontalSwipeGesture.swift; sourceTree = "<group>"; };
 		D9DCC4288BCBC22B167ACD45 /* RustCourseCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustCourseCatalog.swift; sourceTree = "<group>"; };
 		DA2F19A34ACE4A06486B48E5 /* AtlasSourceIndices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtlasSourceIndices.swift; sourceTree = "<group>"; };
 		DB2D37D461D0EDF4F84DD855 /* ProjectTerminalSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectTerminalSession.swift; sourceTree = "<group>"; };
@@ -817,6 +824,7 @@
 		E99B3257756AEEA188EB639C /* RustLessonDepthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustLessonDepthTests.swift; sourceTree = "<group>"; };
 		EB6726C568A483FC9192E391 /* CargoBuildScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CargoBuildScript.swift; sourceTree = "<group>"; };
 		EC1B3A3F659FB05698CBD237 /* ToolchainVendorNotices.zip */ = {isa = PBXFileReference; lastKnownFileType = archive.zip; path = ToolchainVendorNotices.zip; sourceTree = "<group>"; };
+		ECA53D3CA649424CC7EDA7AA /* FlashcardsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlashcardsUITests.swift; sourceTree = "<group>"; };
 		ECC4D007E00753BF5342A699 /* Crabrix.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Crabrix.entitlements; sourceTree = "<group>"; };
 		ED805A32682154958D4A1EC2 /* BorrowRepairTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BorrowRepairTests.swift; sourceTree = "<group>"; };
 		EDF6D10E22EFF60DA5095D8D /* NativeCompilerProxyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeCompilerProxyTests.swift; sourceTree = "<group>"; };
@@ -1015,6 +1023,7 @@
 				3EF7F87A4296D8AD7F4C3C2E /* CourseOverview.swift */,
 				4CEB138148FDAC5C6E8A3DC4 /* FlashcardBank.swift */,
 				86ABA0A863CD7E92E3F68342 /* FlashcardDeck.swift */,
+				8A28B4345692ABE2532E3115 /* FlashcardStarterDecks.swift */,
 				D591E30A006C14FE27CF6866 /* LearningLinkCrypto.swift */,
 				0F89F9463B35AD72C876610E /* LearningLinkDebugServer.swift */,
 				23CFE75DA304BEF8B272B4C1 /* LearningLinkSnapshot.swift */,
@@ -1244,6 +1253,7 @@
 				D095B5D9EECBE7F68551D12C /* DatabaseSchemaToolsTests.swift */,
 				A8433FE86ED600CDD3649695 /* EditorHorizontalScrollTests.swift */,
 				94610724CE9EE75AAFF01F90 /* FlashcardDeckTests.swift */,
+				42450BBD3B8EC2B3CA991D6E /* FlashcardStarterDeckTests.swift */,
 				72C0A9DB161BABC0D5AC50DA /* GitHubRepositoryReferenceTests.swift */,
 				BF8DEFEC25242225D1983D2C /* GitTransferTests.swift */,
 				3F7FB611E7693C23229E7F63 /* GitWorkspaceTests.swift */,
@@ -1340,6 +1350,7 @@
 				8811CE23D18FC4B914D532DF /* CrateSourceView.swift */,
 				B98998F880D00A6AECC9B5C9 /* FlashcardsView.swift */,
 				610A135ADD4192782FBD84D3 /* GitWorkspaceView.swift */,
+				D9B6F3E7479842F651D9B8F6 /* HorizontalSwipeGesture.swift */,
 				E28616F40A43EF200A8D0265 /* InspectorViews.swift */,
 				2F1D4F5C74EE8A49272C3C46 /* LearningBackupView.swift */,
 				2ABA30545D5EEB41F7D73D2F /* LearningHubView.swift */,
@@ -1492,6 +1503,7 @@
 				112BF83F7F871D6B6FFB835B /* BridgeCourseTests.swift */,
 				5CEBD152D5381C70622EDD87 /* BuildWorkspaceTests.swift */,
 				6843A9ADE3412ACF7473854D /* DatabaseBrowserUITests.swift */,
+				ECA53D3CA649424CC7EDA7AA /* FlashcardsUITests.swift */,
 				0E8433E5CA28FBB7BF186562 /* LearnFeedbackUITests.swift */,
 				DE1AF72549816139EA476063 /* LearningLinkUITests.swift */,
 				92509975E0A6F8E0AEB9E86F /* LearnLibrarySwipeUITests.swift */,
@@ -1761,6 +1773,7 @@
 				A05F1E60A4E67D0A249A9429 /* BridgeCourseTests.swift in Sources */,
 				D62CE9F33D5CD754B6052DB4 /* BuildWorkspaceTests.swift in Sources */,
 				EBD62547FBE19AA474A2AA89 /* DatabaseBrowserUITests.swift in Sources */,
+				4A11AC91329C7C8AC1D4DA6F /* FlashcardsUITests.swift in Sources */,
 				D9FBF9CC48447E9B861BAAD2 /* LearnFeedbackUITests.swift in Sources */,
 				4B1D2BE75AA5AEABC18AF113 /* LearnLibrarySwipeUITests.swift in Sources */,
 				D59BB77DDAAC3DAE5B904268 /* LearnWithAIDesignUITests.swift in Sources */,
@@ -1874,6 +1887,7 @@
 				CA825F034341FB119243B066 /* FlashcardBank.swift in Sources */,
 				73C40BF9A53E2824F7CA102C /* FlashcardDeck.swift in Sources */,
 				A6C631BC68DD14B785D21CE1 /* FlashcardReviewStore.swift in Sources */,
+				EDBE4CDD5A7BBCB72E262B12 /* FlashcardStarterDecks.swift in Sources */,
 				81DDFC09A81157B2A1D218E4 /* FlashcardsView.swift in Sources */,
 				653BFA6F12724C8C29B018C9 /* GameCenterService.swift in Sources */,
 				251ED7CF9301309005B02E29 /* GitCredentialVault.swift in Sources */,
@@ -1881,6 +1895,7 @@
 				CA6298656CA96584D5791FAB /* GitHubRepositoryReference.swift in Sources */,
 				7401BC044F459D37A2BDD72B /* GitRepositoryTransfer.swift in Sources */,
 				07A4E989FB0CC80282D9FD6A /* GitWorkspaceView.swift in Sources */,
+				D3141F4B07751D903B942EEC /* HorizontalSwipeGesture.swift in Sources */,
 				C7C8B5BA51A4A63B29454B56 /* InspectorViews.swift in Sources */,
 				23560A181485665C5325D292 /* InstalledCourseRepository.swift in Sources */,
 				F0B9BBE785A01AD1ACC83D6F /* LearnPathView.swift in Sources */,
@@ -2043,6 +2058,7 @@
 				9A4DBBEBA29C146F92E7C12E /* DatabaseSchemaToolsTests.swift in Sources */,
 				80256634DBDBD9C0C47CBAF8 /* EditorHorizontalScrollTests.swift in Sources */,
 				7CAE5EEF353CF1894BB126BD /* FlashcardDeckTests.swift in Sources */,
+				29AC99A4B4C1BF1A42869875 /* FlashcardStarterDeckTests.swift in Sources */,
 				26138CBF6B814EFC7A25482B /* GitHubRepositoryReferenceTests.swift in Sources */,
 				3DF3B052EAF8F78FF9389CC5 /* GitTransferTests.swift in Sources */,
 				0F392C6E026B23A1A93A675E /* GitWorkspaceTests.swift in Sources */,
@@ -2240,14 +2256,14 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = CrabrixShare/CrabrixShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 135;
+				CURRENT_PROJECT_VERSION = 155;
 				INFOPLIST_FILE = CrabrixShare/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sergiiziborov.Crabrix.Share;
 				PRODUCT_NAME = CrabrixShare;
 				SDKROOT = iphoneos;
@@ -2299,7 +2315,7 @@
 				CODE_SIGN_ENTITLEMENTS = Crabrix/Crabrix.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 135;
+				CURRENT_PROJECT_VERSION = 155;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Crabrix/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Crabrix;
@@ -2313,7 +2329,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sergiiziborov.Crabrix;
 				PRODUCT_NAME = Crabrix;
 				SDKROOT = iphoneos;
@@ -2415,14 +2431,14 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = CrabrixShare/CrabrixShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 135;
+				CURRENT_PROJECT_VERSION = 155;
 				INFOPLIST_FILE = CrabrixShare/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sergiiziborov.Crabrix.Share;
 				PRODUCT_NAME = CrabrixShare;
 				SDKROOT = iphoneos;
@@ -2457,7 +2473,7 @@
 				CODE_SIGN_ENTITLEMENTS = Crabrix/Crabrix.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 135;
+				CURRENT_PROJECT_VERSION = 155;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Crabrix/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Crabrix;
@@ -2471,7 +2487,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sergiiziborov.Crabrix;
 				PRODUCT_NAME = Crabrix;
 				SDKROOT = iphoneos;
@@ -2487,7 +2503,7 @@
 				CODE_SIGN_ENTITLEMENTS = Crabrix/Crabrix.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 135;
+				CURRENT_PROJECT_VERSION = 155;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Crabrix/Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Crabrix;
@@ -2501,7 +2517,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sergiiziborov.Crabrix;
 				PRODUCT_NAME = Crabrix;
 				PROVISIONING_PROFILE_SPECIFIER = "$(CRABRIX_APP_PROFILE)";
@@ -2582,14 +2598,14 @@
 				CODE_SIGN_ENTITLEMENTS = CrabrixShare/CrabrixShare.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 135;
+				CURRENT_PROJECT_VERSION = 155;
 				INFOPLIST_FILE = CrabrixShare/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.2.2;
+				MARKETING_VERSION = 1.2.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sergiiziborov.Crabrix.Share;
 				PRODUCT_NAME = CrabrixShare;
 				PROVISIONING_PROFILE_SPECIFIER = "$(CRABRIX_SHARE_PROFILE)";
