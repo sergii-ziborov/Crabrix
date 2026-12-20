@@ -21,7 +21,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} /></head>
+      <head>
+        <link rel="stylesheet" href="/seasonal/season-2027.css" />
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
+        { /* The seasonal script sets calendar state before the first paint. */ }
+        <script src="/seasonal/season-2027.js" />
+      </head>
       <body>
         <SiteHeader />
         <main id="main-content">{children}</main>

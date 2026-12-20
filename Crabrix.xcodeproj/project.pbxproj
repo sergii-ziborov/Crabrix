@@ -135,6 +135,7 @@
 		4A11AC91329C7C8AC1D4DA6F /* FlashcardsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECA53D3CA649424CC7EDA7AA /* FlashcardsUITests.swift */; };
 		4A293E482B338DF5756C828C /* ProjectAuthoringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95560270A1A9BA1DCE96A9AB /* ProjectAuthoringTests.swift */; };
 		4AEBE02C51FC37BE241D16C9 /* CrabrixTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3FE59D76CC8EBC1BF4A988 /* CrabrixTheme.swift */; };
+		D40AD8130818437B9F3C2102 /* HolidayAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = D40AD8130818437B9F3C2101 /* HolidayAppearance.swift */; };
 		4B1D2BE75AA5AEABC18AF113 /* LearnLibrarySwipeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92509975E0A6F8E0AEB9E86F /* LearnLibrarySwipeUITests.swift */; };
 		4F0F2BB8BA44F3561B320E78 /* production-keyring.json in Resources */ = {isa = PBXBuildFile; fileRef = EECD124647A0A13CCBE341FE /* production-keyring.json */; };
 		4F2CD25FA774D401FC368E55 /* RustDiagnosticParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02D5F2FB12886D9E89DDD12A /* RustDiagnosticParserTests.swift */; };
@@ -694,6 +695,7 @@
 		9A933B2B0009B98281F32A47 /* toolchain.lock.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = toolchain.lock.json; sourceTree = "<group>"; };
 		9AA225CF00A922F2C203C36A /* CargoBuildScriptTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CargoBuildScriptTests.swift; sourceTree = "<group>"; };
 		9B3FE59D76CC8EBC1BF4A988 /* CrabrixTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrabrixTheme.swift; sourceTree = "<group>"; };
+		D40AD8130818437B9F3C2101 /* HolidayAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HolidayAppearance.swift; sourceTree = "<group>"; };
 		9B771273BE9E83B35B042C13 /* TOMLParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TOMLParserTests.swift; sourceTree = "<group>"; };
 		9B7DEC5BEFC801A5493DF69D /* WasmProceduralMacroTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WasmProceduralMacroTests.swift; sourceTree = "<group>"; };
 		9C023BFC1BF760B92B847B9D /* QuickPracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickPracticeView.swift; sourceTree = "<group>"; };
@@ -1347,6 +1349,7 @@
 				FDBC8475D7DC66EBD798E277 /* ContentView.swift */,
 				8C5D28C1342A211D54061683 /* CrabrixLoadingView.swift */,
 				9B3FE59D76CC8EBC1BF4A988 /* CrabrixTheme.swift */,
+				D40AD8130818437B9F3C2101 /* HolidayAppearance.swift */,
 				8811CE23D18FC4B914D532DF /* CrateSourceView.swift */,
 				B98998F880D00A6AECC9B5C9 /* FlashcardsView.swift */,
 				610A135ADD4192782FBD84D3 /* GitWorkspaceView.swift */,
@@ -1866,6 +1869,7 @@
 				60390C36C619675DCA53E9E3 /* CrabrixProject.swift in Sources */,
 				FE77A6E9CE5D66CE12DA11FD /* CrabrixProjectDocument.swift in Sources */,
 				4AEBE02C51FC37BE241D16C9 /* CrabrixTheme.swift in Sources */,
+				D40AD8130818437B9F3C2102 /* HolidayAppearance.swift in Sources */,
 				176D4AA2F72B07A0A78FCB1E /* CrateArchive.swift in Sources */,
 				861BEAD427E3E475F1331EB1 /* CrateCompatibilityLedger.swift in Sources */,
 				91ECB094FD58185239CF957C /* CrateGuide.swift in Sources */,
@@ -2311,6 +2315,7 @@
 		6559ADBF004B878B261DA8B1 /* CompilerCandidate */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = NewYearLights;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Crabrix/Crabrix.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -2469,6 +2474,7 @@
 		D41EC020D4C06EBC55F98962 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = NewYearLights;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Crabrix/Crabrix.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -2499,6 +2505,7 @@
 		D640978FF601D643E29D136D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = NewYearLights;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Crabrix/Crabrix.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution";

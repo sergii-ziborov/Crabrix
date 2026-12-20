@@ -1,3 +1,4 @@
+import { HolidayControls } from "./holiday-controls";
 import Link from "next/link";
 
 export function SiteFooter() {
@@ -19,6 +20,8 @@ export function SiteFooter() {
           <Link prefetch={false} href="/terms">Terms</Link>
           <Link prefetch={false} href="/licenses">Licenses</Link>
           <a href="https://github.com/sergii-ziborov/Crabrix">GitHub</a>
+          <a href="https://apps.apple.com/app/id6809502653">App Store</a>
+          <HolidayControls />
         </nav>
       </div>
       <p className="site-shell trademark">Rust and the Rust logo are trademarks of the Rust Foundation. Crabrix is independent of the Rust Foundation and Apple.</p>

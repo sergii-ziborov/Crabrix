@@ -438,3 +438,25 @@ html[data-theme="light"] .contact-form select, html[data-theme="light"] .contact
 .with-ai-hero img { display:block; width:100%; height:auto; border-radius:18px; border:1px solid var(--border); }
 .with-ai-faq h3 { font-size:17px; margin:16px 0 4px; }
 .with-ai-faq p { margin:0; color:var(--muted); }
+
+/* The seasonal overlay leaves the saved theme and editor token colors intact. */
+html:is([data-season="snow"], [data-season="night"]) {
+  --bg: var(--season-bg);
+  --panel: var(--season-surface);
+  --raised: color-mix(in srgb, var(--season-surface) 80%, var(--season-border));
+  --border: var(--season-border);
+  --text: var(--season-ink);
+  --muted: var(--season-muted);
+  --blue: var(--season-accent);
+  --mint: var(--season-accent);
+  --amber: var(--season-warm);
+  --header-bg: color-mix(in srgb, var(--season-bg) 93%, transparent);
+}
+html[data-season="snow"] { --coral: #a73618; --on-accent: #fff; }
+html[data-season="night"] { --coral: #ffa17e; --on-accent: #17110f; }
+html:is([data-season="snow"], [data-season="night"]) .home-page .hero { padding-block: 52px 42px; }
+@media (max-width: 720px) {
+  html:is([data-season="snow"], [data-season="night"]) .home-page .hero { padding-block: 30px; }
+  .site-header .season-control > span { display: none; }
+  .site-header .season-control select { max-width: 6.2rem; }
+}

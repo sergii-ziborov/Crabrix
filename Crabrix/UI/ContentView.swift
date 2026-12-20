@@ -372,7 +372,6 @@ struct ContentView: View {
         .toolbar((tabletop && isWorkspaceOpen) || workspaceHidesTabs ? .hidden : .visible, for: .tabBar)
         .toolbarBackground(CrabrixTheme.panel, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
-        .id(appearanceRaw)
         .tint(CrabrixTheme.coral)
         .foregroundStyle(CrabrixTheme.primary)
         .preferredColorScheme(

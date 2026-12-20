@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ProjectsHomeView: View {
+    @AppStorage("crabrix.appearance") private var appearance = CrabrixAppearance.system
+    @AppStorage("crabrix.holidayDecorationsOff") private var holidayDecorationsOff = false
     let projectName: String
     let fileCount: Int
     let lastBuild: ProjectBuildRecord?
@@ -21,6 +23,7 @@ struct ProjectsHomeView: View {
             VStack(alignment: .leading, spacing: 20) {
                 if transfer.isFailure, readFailures.isEmpty { ProjectTransferStrip(transfer: transfer) }
                 ProjectReadIssuesView(issues: readFailures, onExport: onExportRecovery)
+                HolidayLights(appearance: holidayAppearance, baseIsAutomatic: appearance == .system)
                 currentProject
                 LazyVGrid(columns: columns, spacing: 14) {
                     actionCard(
@@ -55,6 +58,15 @@ struct ProjectsHomeView: View {
                     .frame(width: 30, height: 30)
                     .clipShape(RoundedRectangle(cornerRadius: 7))
             }
+        }
+    }
+
+    private var holidayAppearance: HolidayAppearance {
+        if holidayDecorationsOff { return .off }
+        switch appearance {
+        case .firstSnow: return .snow
+        case .newYearNight: return .night
+        default: return .calendar
         }
     }
 

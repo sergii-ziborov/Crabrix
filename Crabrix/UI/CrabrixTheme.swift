@@ -23,6 +23,8 @@ enum CrabrixAppearance: String, CaseIterable, Identifiable {
     // Preserve the saved gold theme while giving the new palette its own ID.
     case amberCircuit = "cyberpunk"
     case cyberpunk = "cyberpunkNeon"
+    case firstSnow
+    case newYearNight
 
     var id: String { rawValue }
 
@@ -33,6 +35,8 @@ enum CrabrixAppearance: String, CaseIterable, Identifiable {
         case .dark: "Dark"
         case .amberCircuit: "Amber Circuit"
         case .cyberpunk: "Cyberpunk"
+        case .firstSnow: "First Snow"
+        case .newYearNight: "New Year Night"
         }
     }
 
@@ -43,14 +47,16 @@ enum CrabrixAppearance: String, CaseIterable, Identifiable {
         case .dark: "moon.stars.fill"
         case .amberCircuit: "cpu.fill"
         case .cyberpunk: "bolt.shield.fill"
+        case .firstSnow: "snowflake"
+        case .newYearNight: "sparkles"
         }
     }
 
     var colorScheme: ColorScheme? {
         switch self {
         case .system: nil
-        case .light: .light
-        case .dark, .amberCircuit, .cyberpunk: .dark
+        case .light, .firstSnow: .light
+        case .dark, .amberCircuit, .cyberpunk, .newYearNight: .dark
         }
     }
 }
@@ -65,77 +71,85 @@ enum CrabrixTheme {
     static var isAmberCircuit: Bool { appearance == .amberCircuit }
     static var usesAngularPanels: Bool { isCyberpunk || isAmberCircuit }
 
-    static var background: Color { adaptive(
+    private static func seasonal(snow: UInt32, night: UInt32, regular: @autoclosure () -> Color) -> Color {
+        switch appearance {
+        case .firstSnow: Color(holidayHex: snow)
+        case .newYearNight: Color(holidayHex: night)
+        default: regular()
+        }
+    }
+
+    static var background: Color { seasonal(snow: 0xF4F8FC, night: 0x0D1726, regular: adaptive(
         light: UIColor(red: 0.956, green: 0.969, blue: 0.984, alpha: 1),
         dark: UIColor(red: 0.045, green: 0.063, blue: 0.083, alpha: 1),
         amber: UIColor(red: 0.035, green: 0.031, blue: 0.020, alpha: 1),
         neon: UIColor(red: 0.025, green: 0.047, blue: 0.080, alpha: 1)
-    ) }
+    )) }
     static var editor: Color { adaptive(
         light: UIColor(red: 0.985, green: 0.990, blue: 0.996, alpha: 1),
         dark: UIColor(red: 0.052, green: 0.071, blue: 0.092, alpha: 1),
         amber: UIColor(red: 0.047, green: 0.043, blue: 0.031, alpha: 1),
         neon: UIColor(red: 0.027, green: 0.043, blue: 0.071, alpha: 1)
     ) }
-    static var panel: Color { adaptive(
+    static var panel: Color { seasonal(snow: 0xFFFFFF, night: 0x15243A, regular: adaptive(
         light: .white,
         dark: UIColor(red: 0.071, green: 0.094, blue: 0.122, alpha: 1),
         amber: UIColor(red: 0.090, green: 0.078, blue: 0.051, alpha: 1),
         neon: UIColor(red: 0.082, green: 0.055, blue: 0.090, alpha: 1)
-    ) }
-    static var raised: Color { adaptive(
+    )) }
+    static var raised: Color { seasonal(snow: 0xE9F1F8, night: 0x20334D, regular: adaptive(
         light: UIColor(red: 0.902, green: 0.929, blue: 0.957, alpha: 1),
         dark: UIColor(red: 0.095, green: 0.125, blue: 0.157, alpha: 1),
         amber: UIColor(red: 0.145, green: 0.122, blue: 0.075, alpha: 1),
         neon: UIColor(red: 0.165, green: 0.078, blue: 0.125, alpha: 1)
-    ) }
-    static var border: Color { adaptive(
+    )) }
+    static var border: Color { seasonal(snow: 0xCDDCE8, night: 0x374B64, regular: adaptive(
         light: UIColor.black.withAlphaComponent(0.11),
         dark: UIColor.white.withAlphaComponent(0.11),
         amber: UIColor(red: 1.0, green: 0.73, blue: 0.0, alpha: 0.36),
         neon: UIColor(red: 0.95, green: 0.25, blue: 0.37, alpha: 0.44)
-    ) }
-    static var primary: Color { adaptive(
+    )) }
+    static var primary: Color { seasonal(snow: 0x17283B, night: 0xF2F6FB, regular: adaptive(
         light: UIColor(red: 0.075, green: 0.102, blue: 0.145, alpha: 1),
         dark: .white,
         amber: UIColor(red: 1.0, green: 0.965, blue: 0.87, alpha: 1),
         neon: UIColor(red: 0.92, green: 0.97, blue: 0.99, alpha: 1)
-    ) }
-    static var muted: Color { adaptive(
+    )) }
+    static var muted: Color { seasonal(snow: 0x43566D, night: 0xB9C9DC, regular: adaptive(
         light: UIColor(red: 0.35, green: 0.40, blue: 0.47, alpha: 1),
         dark: UIColor(red: 0.53, green: 0.58, blue: 0.64, alpha: 1),
         amber: UIColor(red: 0.81, green: 0.76, blue: 0.64, alpha: 1),
         neon: UIColor(red: 0.70, green: 0.79, blue: 0.84, alpha: 1)
-    ) }
+    )) }
     /// Ink for bright filled controls, independent of light/dark surface text.
     static let onAccent = Color(red: 0.005, green: 0.008, blue: 0.012)
 
-    static var coral: Color { accent(
+    static var coral: Color { seasonal(snow: 0xE07353, night: 0xFFA081, regular: accent(
         regular: Color(red: 1.0, green: 0.39, blue: 0.27),
         amber: Color(red: 1.0, green: 0.75, blue: 0.20),
         neon: Color(red: 0.98, green: 0.30, blue: 0.36)
-    ) }
-    static var mint: Color { accent(
+    )) }
+    static var mint: Color { seasonal(snow: 0x4AB49E, night: 0x77DFCC, regular: accent(
         regular: Color(red: 0.42, green: 0.83, blue: 0.66),
         amber: Color(red: 0.60, green: 0.85, blue: 0.64),
         neon: Color(red: 0.40, green: 0.91, blue: 0.79)
-    ) }
-    static var blue: Color { accent(
+    )) }
+    static var blue: Color { seasonal(snow: 0x5EA9E1, night: 0x8CC9FF, regular: accent(
         regular: Color(red: 0.41, green: 0.70, blue: 1.0),
         amber: Color(red: 0.90, green: 0.79, blue: 0.54),
         neon: Color(red: 0.31, green: 0.88, blue: 0.95)
-    ) }
+    )) }
     static var lessonCode: Color { adaptive(
         light: UIColor(red: 0.04, green: 0.32, blue: 0.65, alpha: 1),
         dark: UIColor(red: 0.55, green: 0.79, blue: 1.0, alpha: 1),
         amber: UIColor(red: 1.0, green: 0.83, blue: 0.43, alpha: 1),
         neon: UIColor(red: 0.40, green: 0.89, blue: 0.96, alpha: 1)
     ) }
-    static var amber: Color { accent(
+    static var amber: Color { seasonal(snow: 0xC48742, night: 0xFFD18D, regular: accent(
         regular: Color(red: 0.95, green: 0.72, blue: 0.34),
         amber: Color(red: 1.0, green: 0.75, blue: 0.20),
         neon: Color(red: 0.96, green: 0.85, blue: 0.44)
-    ) }
+    )) }
     static var violet: Color { accent(
         regular: Color(red: 0.67, green: 0.45, blue: 0.98),
         amber: Color(red: 0.85, green: 0.69, blue: 0.50),

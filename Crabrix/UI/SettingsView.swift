@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var appLock: AppLockController
     @AppStorage("crabrix.appearance") private var appearanceRaw = CrabrixAppearance.system.rawValue
+    @AppStorage("crabrix.holidayDecorationsOff") private var holidayDecorationsOff = false
     @AppStorage("crabrix.editorFontSize") private var editorFontSize = 14.0
     @AppStorage("crabrix.keepAwakeDuringBuild") private var keepAwakeDuringBuild = true
     @AppStorage("crabrix.appleIntelligenceCompletion") private var appleIntelligenceCompletion = true
@@ -53,7 +54,11 @@ struct SettingsView: View {
             title: "Appearance",
             detail: "Auto follows your device. Amber Circuit pairs graphite with gold; Cyberpunk uses midnight blue, red panels and cyan accents."
         ) {
-            AppearancePicker(selection: $appearanceRaw)
+            VStack(alignment: .leading, spacing: 16) {
+                AppearancePicker(selection: $appearanceRaw)
+                Toggle("No holiday decorations", isOn: $holidayDecorationsOff)
+                HolidayAppIconPicker()
+            }
         }
     }
 

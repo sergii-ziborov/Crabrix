@@ -266,7 +266,9 @@
 </header>
 
 <main>
-  <div class="wrap hero">
+  <div class="wrap hero season-hero">
+    <div>
+    <p class="season-kicker">New Year. New Skills.</p>
     <div class="eyebrow">iPhone &amp; iPad · one-time purchase</div>
     <h1>A real Rust compiler,<br><span class="grad">in your pocket.</span><span class="cursor" aria-hidden="true"></span></h1>
     <p class="lede">
@@ -280,6 +282,13 @@
       <a class="btn ghost" href="https://apps.apple.com/app/id6809502653">Continue on iPhone or iPad</a>
       <span class="cta-note">Playground needs no login. Organize source folders, prepare supported Cargo libraries, Run locally and share an encrypted room. <a href="/learn/">Browse the Academy →</a></span>
     </div>
+    </div>
+    <picture class="season-art">
+      <source media="(max-width: 720px)" srcset="/seasonal/winter-mobile.webp" type="image/webp" width="900" height="1125">
+      <source media="(max-width: 720px)" srcset="/seasonal/winter-mobile.jpg" width="900" height="1125">
+      <source srcset="/seasonal/winter-desktop.webp" type="image/webp" width="1600" height="900">
+      <img src="/seasonal/winter-desktop.jpg" width="1600" height="900" alt="" loading="lazy">
+    </picture>
   </div>
 
   <section id="browser-playground"><div class="wrap">
@@ -399,11 +408,14 @@
         Buy it once. It is yours, on iPhone and iPad, with every update included.
       </p>
       <div class="price">
-        <span class="badge">Launch price</span>
-        <div class="amount">$9.99 <s class="was-price"><span class="visually-hidden">instead of </span>$14.99</s> <span>· goes up as Crabrix grows</span></div>
+        <div class="season-outside">
+          <span class="badge">Launch price</span>
+          <div class="amount">$9.99 <s class="was-price"><span class="visually-hidden">instead of </span>$14.99</s> <span>· goes up as Crabrix grows</span></div>
+        </div>
+        <div class="season-during"><a class="btn" href="https://apps.apple.com/app/id6809502653">View price on the App Store</a></div>
         <ul>
           <li>One-time purchase — no subscription, ever</li>
-          <li>Buy at the launch price and later increases never touch you</li>
+          <li class="season-outside">Buy at the launch price and later increases never touch you</li>
           <li>Universal: iPhone and iPad, one buy</li>
           <li>No in-app purchases and no paywalled features</li>
           <li>No ads or analytics SDK in the app; no account required</li>

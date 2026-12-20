@@ -1,0 +1,65 @@
+:root {
+  --season-warm: #92510c;
+  --season-surface: #fff;
+  --season-bg: #f4f8fc;
+  --season-ink: #17283b;
+  --season-muted: #43566d;
+  --season-accent: #12605c;
+  --season-border: #cddce8;
+  --season-shadow: 0 14px 42px #0c28401f;
+  --season-glow: #ffd18d75;
+}
+html[data-season="night"] {
+  --season-warm: #ffd18d;
+  --season-surface: #15243a;
+  --season-bg: #0d1726;
+  --season-ink: #f2f6fb;
+  --season-muted: #b9c9dc;
+  --season-accent: #77dfcc;
+  --season-border: #374b64;
+  --season-shadow: 0 14px 42px #0008;
+  --season-glow: #ffd18d50;
+}
+html[data-season="snow"] { color-scheme: light !important; }
+html[data-season="night"] { color-scheme: dark !important; }
+
+.season-control { display: none; align-items: center; gap: .45rem; color: inherit; min-width: 0; }
+html[data-season] .season-control { display: inline-flex; }
+.season-control select {
+  padding: .35rem .4rem; min-height: 34px; max-width: 10rem;
+  color: inherit; font: inherit; font-size: .78rem;
+  border: 1px solid currentColor; border-radius: .5rem; background: transparent;
+}
+.season-control select:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.season-art, .season-kicker, .season-during { display: none; }
+html[data-season-campaign="active"] .season-during { display: block; }
+html[data-season-campaign="active"] .season-outside { display: none; }
+
+html:is([data-season="snow"], [data-season="night"]) .season-header { position: relative; }
+html:is([data-season="snow"], [data-season="night"]) .site-header.season-header { position: sticky; }
+html:is([data-season="snow"], [data-season="night"]) .season-header::after {
+  content: ""; position: absolute; inset: auto 0 -6px; height: 12px; pointer-events: none;
+  background: url("season-2027-garland.svg") center top / 390px 12px repeat-x;
+}
+html:is([data-season="snow"], [data-season="night"]) .season-art {
+  display: block; width: 100%; overflow: hidden; border-radius: 1rem;
+  border: 1px solid var(--season-border); box-shadow: var(--season-shadow);
+  background: var(--season-surface);
+}
+.season-art img { width: 100%; height: auto; display: block; }
+html[data-season-campaign="active"]:is([data-season="snow"], [data-season="night"]) .season-kicker {
+  display: block; color: var(--season-warm); margin: 0 0 .5rem; font-weight: 750;
+}
+html:is([data-season="snow"], [data-season="night"]) .season-hero {
+  display: grid; gap: clamp(1rem, 4vw, 3.25rem); align-items: center;
+}
+@media (min-width: 721px) {
+  html:is([data-season="snow"], [data-season="night"]) .season-hero { grid-template-columns: 1.08fr minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .season-art img { max-height: 14rem; object-fit: cover; }
+}
+@media (prefers-contrast: more) {
+  .season-art { box-shadow: none !important; }
+}
+:fullscreen .season-header::after { display: none; }

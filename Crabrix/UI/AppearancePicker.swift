@@ -72,6 +72,8 @@ private extension CrabrixAppearance {
         case .dark: ["#0C1015", "#FF6345", "#69B3FF"]
         case .amberCircuit: ["#17140D", "#FFBF33", "#D19E47"]
         case .cyberpunk: ["#081420", "#FA4D5C", "#4FE0F2"]
+        case .firstSnow: ["#F4F8FC", "#12605C", "#92510C"]
+        case .newYearNight: ["#0D1726", "#77DFCC", "#FFD18D"]
         }
         return hex.map(Color.init(crabrixHex:))
     }
