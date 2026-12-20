@@ -68,7 +68,7 @@ struct PracticeSheet: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .foregroundStyle(CrabrixTheme.onAccent)
-                .tint(passed ? CrabrixTheme.mint.opacity(0.6) : CrabrixTheme.coral)
+                .tint(passed ? CrabrixTheme.mint.opacity(CrabrixTheme.appearance == .firstSnow ? 1 : 0.6) : CrabrixTheme.coral)
                 .disabled(isChecking || passed)
             }
             .padding(20)

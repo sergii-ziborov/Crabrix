@@ -121,20 +121,22 @@ enum CrabrixTheme {
         amber: UIColor(red: 0.81, green: 0.76, blue: 0.64, alpha: 1),
         neon: UIColor(red: 0.70, green: 0.79, blue: 0.84, alpha: 1)
     )) }
-    /// Ink for bright filled controls, independent of light/dark surface text.
-    static let onAccent = Color(red: 0.005, green: 0.008, blue: 0.012)
+    /// Foreground for filled controls. First Snow uses darker fills to keep colored text legible.
+    static var onAccent: Color {
+        appearance == .firstSnow ? .white : Color(red: 0.005, green: 0.008, blue: 0.012)
+    }
 
-    static var coral: Color { seasonal(snow: 0xE07353, night: 0xFFA081, regular: accent(
+    static var coral: Color { seasonal(snow: 0xA73618, night: 0xFFA081, regular: accent(
         regular: Color(red: 1.0, green: 0.39, blue: 0.27),
         amber: Color(red: 1.0, green: 0.75, blue: 0.20),
         neon: Color(red: 0.98, green: 0.30, blue: 0.36)
     )) }
-    static var mint: Color { seasonal(snow: 0x4AB49E, night: 0x77DFCC, regular: accent(
+    static var mint: Color { seasonal(snow: 0x12605C, night: 0x77DFCC, regular: accent(
         regular: Color(red: 0.42, green: 0.83, blue: 0.66),
         amber: Color(red: 0.60, green: 0.85, blue: 0.64),
         neon: Color(red: 0.40, green: 0.91, blue: 0.79)
     )) }
-    static var blue: Color { seasonal(snow: 0x5EA9E1, night: 0x8CC9FF, regular: accent(
+    static var blue: Color { seasonal(snow: 0x1D5790, night: 0x8CC9FF, regular: accent(
         regular: Color(red: 0.41, green: 0.70, blue: 1.0),
         amber: Color(red: 0.90, green: 0.79, blue: 0.54),
         neon: Color(red: 0.31, green: 0.88, blue: 0.95)
@@ -145,37 +147,37 @@ enum CrabrixTheme {
         amber: UIColor(red: 1.0, green: 0.83, blue: 0.43, alpha: 1),
         neon: UIColor(red: 0.40, green: 0.89, blue: 0.96, alpha: 1)
     ) }
-    static var amber: Color { seasonal(snow: 0xC48742, night: 0xFFD18D, regular: accent(
+    static var amber: Color { seasonal(snow: 0x92510C, night: 0xFFD18D, regular: accent(
         regular: Color(red: 0.95, green: 0.72, blue: 0.34),
         amber: Color(red: 1.0, green: 0.75, blue: 0.20),
         neon: Color(red: 0.96, green: 0.85, blue: 0.44)
     )) }
-    static var violet: Color { accent(
+    static var violet: Color { seasonal(snow: 0x5A3CA4, night: 0xC6A8FF, regular: accent(
         regular: Color(red: 0.67, green: 0.45, blue: 0.98),
         amber: Color(red: 0.85, green: 0.69, blue: 0.50),
         neon: Color(red: 0.79, green: 0.64, blue: 1.0)
-    ) }
-    static var cyan: Color { accent(
+    )) }
+    static var cyan: Color { seasonal(snow: 0x095C65, night: 0x71D8DB, regular: accent(
         regular: Color(red: 0.25, green: 0.82, blue: 0.82),
         amber: Color(red: 0.60, green: 0.84, blue: 0.80),
         neon: Color(red: 0.31, green: 0.88, blue: 0.95)
-    ) }
-    static var indigo: Color { accent(
+    )) }
+    static var indigo: Color { seasonal(snow: 0x4538A2, night: 0xA4B4FF, regular: accent(
         regular: Color(red: 0.45, green: 0.49, blue: 1.0),
         amber: Color(red: 0.80, green: 0.75, blue: 0.57),
         neon: Color(red: 0.58, green: 0.72, blue: 1.0)
-    ) }
+    )) }
     /// Bridge courses: a colour no Rust course already uses.
-    static var bridgeRose: Color { accent(
+    static var bridgeRose: Color { seasonal(snow: 0x922E54, night: 0xF8A4C6, regular: accent(
         regular: Color(red: 0.98, green: 0.55, blue: 0.68),
         amber: Color(red: 0.95, green: 0.66, blue: 0.52),
         neon: Color(red: 1.0, green: 0.52, blue: 0.78)
-    ) }
-    static var danger: Color { accent(
+    )) }
+    static var danger: Color { seasonal(snow: 0xA6242E, night: 0xFF8391, regular: accent(
         regular: Color(red: 0.77, green: 0.14, blue: 0.18),
         amber: Color(red: 0.64, green: 0.12, blue: 0.16),
         neon: Color(red: 0.62, green: 0.12, blue: 0.26)
-    ) }
+    )) }
 
     private static func accent(regular: Color, amber: Color, neon: Color) -> Color {
         switch appearance {
