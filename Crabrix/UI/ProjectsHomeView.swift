@@ -48,6 +48,7 @@ struct ProjectsHomeView: View {
         }
         .background(CrabrixTheme.background.ignoresSafeArea())
         .foregroundStyle(CrabrixTheme.primary)
+        .overlay { HolidaySnowfall(appearance: holidayAppearance, baseIsAutomatic: appearance == .system) }
         .navigationTitle("Crabrix")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
