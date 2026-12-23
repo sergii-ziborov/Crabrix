@@ -32,6 +32,9 @@ html:is([data-season="snow"], [data-season="night"]) .season-header::after {
   content: ""; position: absolute; inset: 100% 0 auto; height: 66px; margin-top: -4px; pointer-events: none;
   background: url("season-2027-garland.svg") center top / 660px 66px repeat-x;
 }
+html:is([data-season="snow"], [data-season="night"]) .season-live.season-header::after { display: none; }
+.season-garland { position: absolute; left: 0; top: 100%; width: 100%; height: 72px; margin-top: -4px; pointer-events: none; }
+.season-garland[hidden], html[data-season="off"] .season-garland, :fullscreen .season-garland { display: none; }
 html:is([data-season="snow"], [data-season="night"]) .season-art {
   display: block; position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 1.75rem;
   box-shadow: 0 0 0 1px #ffffff40, 0 28px 70px -18px #06182d8c, 0 0 90px var(--season-glow);

@@ -91,6 +91,66 @@
     } };
   }
 
+  // The garland under the header: the wire rocks, the bulbs swing and every few seconds they blink.
+  function garland(canvas) {
+    const pen = canvas.getContext("2d");
+    const colours = ["255,75,62", "255,201,60", "47,209,122", "58,168,255", "255,123,208"];
+    let width = 0, frame = 0, last = 0;
+    function resize() {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      width = canvas.clientWidth;
+      canvas.width = width * ratio; canvas.height = 72 * ratio;
+      pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+    function brightness(index, time) {
+      const moment = time % 14;
+      if (moment >= 4 && moment < 8) {
+        const side = index % 2 ? -1 : 1;
+        return .5 + .5 * Math.max(-1, Math.min(1, 2.2 * side * Math.cos((moment - 4) * 2 * Math.PI)));
+      }
+      if (moment >= 11) return Math.max(.08, 1 - .45 * ((moment * 6 - index % 5 + 5) % 5));
+      return .72 + .28 * Math.sin(time * 1.9 + index * 2.4);
+    }
+    function draw(stamp) {
+      frame = requestAnimationFrame(draw);
+      if (stamp - last < 30) return;
+      last = stamp;
+      if (canvas.clientWidth !== width) resize();
+      const time = stamp / 1000, swags = Math.max(2, Math.round(width / 220)), span = width / swags;
+      const wire = x => {
+        const swag = Math.min(swags - 1, Math.floor(x / span)), part = x / span - swag, beat = time * 1.7 + swag * 2.1;
+        return 5 + (19 + 7 * Math.sin(beat)) * 4 * part * (1 - part) * (1 + .35 * Math.sin(beat * .6) * (2 * part - 1));
+      };
+      pen.clearRect(0, 0, width, 72);
+      pen.strokeStyle = "#2f6b4c"; pen.lineWidth = 2.2; pen.lineJoin = "round";
+      pen.beginPath(); pen.moveTo(0, wire(0));
+      for (let x = 4; x < width + 4; x += 4) pen.lineTo(Math.min(x, width), wire(Math.min(x, width)));
+      pen.stroke();
+      const count = swags * 5;
+      for (let index = 0; index < count; index++) {
+        const x = (index + .5) * width / count, colour = colours[index % 5], light = brightness(index, time);
+        pen.save(); pen.translate(x, wire(x)); pen.rotate(.26 * Math.sin(time * 2.1 + index * .7));
+        const halo = pen.createRadialGradient(0, 13, 1, 0, 13, 19);
+        halo.addColorStop(0, `rgba(${colour},${.75 * light})`); halo.addColorStop(1, `rgba(${colour},0)`);
+        pen.fillStyle = halo; pen.fillRect(-19, -6, 38, 38);
+        pen.fillStyle = "#2c4a3b"; pen.fillRect(-3, -1, 6, 6);
+        pen.beginPath(); pen.moveTo(-4.4, 5); pen.lineTo(4.4, 5);
+        pen.quadraticCurveTo(9.2, 13, 0, 20.5); pen.quadraticCurveTo(-9.2, 13, -4.4, 5);
+        pen.fillStyle = `rgb(${colour})`; pen.fill();
+        pen.fillStyle = `rgba(0,0,0,${.5 * (1 - light)})`; pen.fill();
+        pen.fillStyle = `rgba(255,255,255,${.3 * light})`; pen.fill();
+        pen.fillStyle = "rgba(255,255,255,.75)"; pen.fillRect(-3, 8, 1.9, 5);
+        pen.restore();
+      }
+    }
+    return { run(on) {
+      canvas.hidden = !on;
+      canvas.parentElement.classList.toggle("season-live", on);
+      if (on && !frame) { resize(); frame = requestAnimationFrame(draw); }
+      if (!on && frame) { cancelAnimationFrame(frame); frame = 0; }
+    } };
+  }
+
   // Runs after load, so nothing is inserted while the page framework is still attaching.
   function decorate() {
     const russian = root.lang.startsWith("ru");
@@ -120,11 +180,18 @@
       });
     }
     const snow = snowfall(canvas);
+    const lights = [...document.querySelectorAll(".season-header")].map(header => {
+      const wire = document.createElement("canvas");
+      wire.className = "season-garland"; wire.setAttribute("aria-hidden", "true"); wire.hidden = true;
+      header.append(wire);
+      return garland(wire);
+    });
     layer = { sync() {
       const on = root.dataset.season !== "off";
       button.setAttribute("aria-pressed", String(on));
       button.setAttribute("aria-label", russian ? "Праздничное оформление" : "Holiday decorations");
       snow.run(on && !quiet && !calm.matches && !document.hidden);
+      lights.forEach(item => item.run(on && !calm.matches));
     } };
     layer.sync();
     calm.addEventListener("change", layer.sync);

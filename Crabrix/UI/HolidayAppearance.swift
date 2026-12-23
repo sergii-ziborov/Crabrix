@@ -47,11 +47,11 @@ struct HolidayLights: View {
     var body: some View {
         Group {
             if appearance.showLights(now: now, baseIsAutomatic: baseIsAutomatic) {
-                TimelineView(.animation(minimumInterval: 1 / 20, paused: reduceMotion || scenePhase != .active)) { timeline in
+                TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || scenePhase != .active)) { timeline in
                     let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
                     Canvas { context, size in Self.draw(context, size, time) }
                 }
-                .frame(height: 46)
+                .frame(height: 54)
                 .frame(maxWidth: .infinity)
             }
         }
@@ -63,9 +63,14 @@ struct HolidayLights: View {
     private static func draw(_ context: GraphicsContext, _ size: CGSize, _ time: Double) {
         let swags = max(2, Int((size.width / 190).rounded()))
         let span = size.width / CGFloat(swags)
+        // Every swag dips and rises on its own beat, and its lowest point drifts from side to side.
         func height(_ x: CGFloat) -> CGFloat {
-            let part = (x / span).truncatingRemainder(dividingBy: 1)
-            return 3 + 17 * 4 * part * (1 - part)
+            let swag = min(swags - 1, Int(x / span))
+            let part = min(1, max(0, x / span - CGFloat(swag)))
+            let beat = time * 1.7 + Double(swag) * 2.1
+            let sag = 16 + 6 * sin(beat)
+            let drift = 1 + 0.35 * sin(beat * 0.6) * Double(2 * part - 1)
+            return 3 + sag * 4 * part * (1 - part) * drift
         }
         var cable = Path()
         cable.move(to: CGPoint(x: 0, y: height(0)))
@@ -76,14 +81,14 @@ struct HolidayLights: View {
         for index in 0..<count {
             let x = (CGFloat(index) + 0.5) * size.width / CGFloat(count)
             let color = Color(holidayHex: bulbs[index % bulbs.count])
-            let glow = 0.5 + 0.5 * sin(time * 1.9 + Double(index) * 2.4)
+            let light = brightness(index, time)
             var bulb = context
             bulb.translateBy(x: x, y: height(x))
-            bulb.rotate(by: .degrees(4 * sin(time * 1.1 + Double(index))))
-            let halo = CGRect(x: -15, y: -4, width: 30, height: 30)
+            bulb.rotate(by: .degrees(15 * sin(time * 2.1 + Double(index) * 0.7)))
+            let halo = CGRect(x: -16, y: -5, width: 32, height: 32)
             bulb.fill(Path(ellipseIn: halo), with: .radialGradient(
-                Gradient(colors: [color.opacity(0.2 + 0.5 * glow), color.opacity(0)]),
-                center: CGPoint(x: 0, y: 11), startRadius: 1, endRadius: 15))
+                Gradient(colors: [color.opacity(0.75 * light), color.opacity(0)]),
+                center: CGPoint(x: 0, y: 11), startRadius: 1, endRadius: 16))
             bulb.fill(Path(roundedRect: CGRect(x: -2.6, y: -1, width: 5.2, height: 5), cornerRadius: 1.2),
                       with: .color(Color(holidayHex: 0x2C4A3B)))
             var glass = Path()
@@ -92,8 +97,26 @@ struct HolidayLights: View {
             glass.addQuadCurve(to: CGPoint(x: 0, y: 17), control: CGPoint(x: 7.6, y: 11))
             glass.addQuadCurve(to: CGPoint(x: -3.6, y: 4), control: CGPoint(x: -7.6, y: 11))
             bulb.fill(glass, with: .color(color))
-            bulb.fill(glass, with: .color(.white.opacity(0.28 * glow)))
+            bulb.fill(glass, with: .color(.black.opacity(0.5 * (1 - light))))
+            bulb.fill(glass, with: .color(.white.opacity(0.3 * light)))
             bulb.fill(Path(ellipseIn: CGRect(x: -2.6, y: 6, width: 1.7, height: 4.6)), with: .color(.white.opacity(0.75)))
+        }
+    }
+
+    /// Mostly a soft glow. Every few seconds the bulbs blink in alternation, then a light runs along the string.
+    private static func brightness(_ index: Int, _ time: Double) -> Double {
+        let soft = 0.72 + 0.28 * sin(time * 1.9 + Double(index) * 2.4)
+        let moment = time.truncatingRemainder(dividingBy: 14)
+        switch moment {
+        case 4..<8:
+            // One blink a second, with a quick fade instead of a hard flash.
+            let side = index.isMultiple(of: 2) ? 1.0 : -1.0
+            return 0.5 + 0.5 * max(-1, min(1, 2.2 * side * cos((moment - 4) * 2 * .pi)))
+        case 11..<14:
+            let place = (moment * 6 - Double(index)).truncatingRemainder(dividingBy: 5)
+            return max(0.08, 1 - 0.45 * place)
+        default:
+            return soft
         }
     }
 }
